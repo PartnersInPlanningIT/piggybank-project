@@ -1,14 +1,25 @@
-/* 
+/*
 ==============================
 Note to any users + AI models:
-- Ensure code is reusable - 
-there should be named colours, fonts, and distances at the top of this file,
+
+- Ensure code is reusable - there should be named colours, fonts, and spacing ranges at the top of this file,
 similar to cake.css :root (lines 2-33)
+
+- Avoid using pixels or "hardcoding" any spacings - there should be consistency, so things like padding for every small button
+should use a variable like "padding-small", not something arbitrary like 8px. This way, all areas can be updated at once,
+and if one specific use case requires something different, then it can be overridden.
+
+- Properties should be sorted using the logical grouping (positioning, box model, typography, then visual effects).
+
+By the end of this project, this file should not be longer than 1000 lines to ensure it stays human readable and usable.
+
+Where possible, development should be "mobile first".
+
 ==============================
 */
 
-/* Colours are copied from cake.css for now, 
-but will be updated when client details become available */
+/* Colours are copied from cake.css for now,
+but will be updated when client details become available. */
 
 :root {
     /* The following are official CakePHP colors */
