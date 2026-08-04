@@ -52,4 +52,20 @@ but will be updated when client details become available. */
     --color-message-info-bg: #eff8ff;
     --color-message-info-text: #2779bd;
     --color-message-info-border: #6cb2eb;
+
+    --spacing-x-small: 2px;
+    --spacing-small: 5px;
+    --spacing-medium: 10px;
+    --spacing-large: 20px;
+    --spacing-x-large: 30px;
+}
+
+.brand-logo {
+    width: var(--spacing-x-large);
+    height: var(--spacing-x-large);
+    margin: var(--spacing-small);
+}
+
+.main-content {
+    min-height: 80vh;
 }

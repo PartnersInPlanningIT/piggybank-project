@@ -14,30 +14,11 @@
  * @license   https://opensource.org/licenses/mit-license.php MIT License
  * @var \App\View\AppView $this
  */
-$this->assign('title', 'Partners in Planning Foundation');
+$this->assign('title', 'The Piggy Bank Project');
 $this->set('activeNav', 'home');
 
-
 ?>
-<!DOCTYPE html>
-<html>
 
-<head>
-    <?= $this->Html->charset() ?>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <?= $this->Html->meta('icon') ?>
-
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake']) ?>
-
-    <?= $this->fetch('meta') ?>
-    <?= $this->fetch('css') ?>
-    <?= $this->fetch('script') ?>
-</head>
-
-<body>
-    <main class="main">
-        Main
-    </main>
-</body>
-
-</html>
+<main class="main-content">
+    Main
+</main>

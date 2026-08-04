@@ -7,8 +7,6 @@ $activeNav = $activeNav ?? '';
 
 $layoutConfig = [
     'home' => ['label' => 'Home', 'url' => '/'],
-    'resources' => ['label' => 'Resources', 'url' => '/'],
-    'contact' => ['label' => 'Contact Us', 'url' => '/'],
 ];
 ?>
 
@@ -16,7 +14,10 @@ $layoutConfig = [
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
 
         <a href="/" class="navbar-brand">
-            💰
+            <?= $this->Html->image('piggyBankProjectLogo.png', [
+                'alt' => 'Logo for the Piggy Bank Project',
+                'class' => 'brand-logo',
+            ]) ?>
         </a>
 
         <button class="navbar-toggler" type="button" data-site-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,11 +38,6 @@ $layoutConfig = [
                         ) ?>
                     <?php endforeach; ?>
                 </ul>
-            </div>
-
-            <div class="site-header-actions">
-                <?= $this->Html->link('Register', '/', ['class' => 'btn btn-outline-info', 'data-site-nav-close' => '1']) ?>
-                <?= $this->Html->link('Log in', '/', ['class' => 'btn btn-info', 'data-site-nav-close' => '1']) ?>
             </div>
         </div>
     </nav>
