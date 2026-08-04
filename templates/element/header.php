@@ -7,6 +7,8 @@ $activeNav = $activeNav ?? '';
 
 $layoutConfig = [
     'home' => ['label' => 'Home', 'url' => '/'],
+    'about-us' => ['label' => 'About us', 'url' => '/about-us'],
+    'courses' => ['label' => 'Courses', 'url' => '/courses'], // TODO - rename to Modules?
 ];
 ?>
 
