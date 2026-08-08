@@ -60,6 +60,7 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/', ['controller' => 'Pages', 'action' => 'display', 'home']);
         $builder->connect('/about-us', ['controller' => 'Pages', 'action' => 'display', 'about-us']);
         $builder->connect('/courses', ['controller' => 'Pages', 'action' => 'display', 'courses']);
+        $builder->connect('/contact-us', ['controller' => 'Pages', 'action' => 'display', 'contact-us']);
 
 
         /*

@@ -17,7 +17,7 @@
 
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <?= $this->Html->charset() ?>
@@ -27,7 +27,6 @@
     </title>
     <?= $this->Html->meta('icon') ?>
 
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'global']) ?>
 
     <?= $this->fetch('meta') ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
@@ -35,6 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://kit.fontawesome.com/9af2e5b07e.js" crossorigin="anonymous"></script>
     <?= $this->fetch('css') ?>
+    <?= $this->Html->css(['fonts', 'global']) ?>
     <?= $this->fetch('script') ?>
 </head>
 
