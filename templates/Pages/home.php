@@ -20,5 +20,30 @@ $this->set('activeNav', 'home');
 ?>
 
 <main class="main-content">
-    Main
+    <div class="jumbotron jumbotron-fluid my-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h1 class="display-4">Learn money <i>skills for life.</i></h1>
+                    <p class="hero-copy">
+                        Fun, practical online courses that help kids, teens and families build confidence with money.
+                    </p>
+                    <div class="hero-actions">
+                        <?= $this->Html->link('Explore courses', '/courses', ['class' => 'btn btn-info btn-lg mr-5']) ?>
+                        <?= $this->Html->link('Start learning', '/', ['class' => 'btn btn-secondary btn-lg']) ?>
+                        <!-- ^ could link to "my profile"? -->
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-image-card">
+                        <?= $this->Html->image('child-with-piggy-bank.jpg', [
+                            'alt' => 'Young boy smiling while saving money in a crowned piggy bank, demonstrating financial responsibility.',
+                            'class' => 'img-fluid rounded-lg shadow-sm',
+                            // Image sourced from https://www.pexels.com/photo/boy-in-gray-long-sleeve-shirt-putting-coins-in-a-piggy-bank-12955547/
+                        ]) ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </main>
