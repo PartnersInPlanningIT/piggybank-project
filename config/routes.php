@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Routes configuration.
  *
@@ -29,6 +30,7 @@ use Cake\Routing\RouteBuilder;
  * So you can use `$this` to reference the application class instance
  * if required.
  */
+
 return function (RouteBuilder $routes): void {
     /*
      * The default class to use for all routes
@@ -56,6 +58,10 @@ return function (RouteBuilder $routes): void {
          * to use (in this case, templates/Pages/home.php)...
          */
         $builder->connect('/', ['controller' => 'Pages', 'action' => 'display', 'home']);
+        $builder->connect('/about-us', ['controller' => 'Pages', 'action' => 'display', 'about-us']);
+        $builder->connect('/courses', ['controller' => 'Pages', 'action' => 'display', 'courses']);
+        $builder->connect('/contact-us', ['controller' => 'Pages', 'action' => 'display', 'contact-us']);
+
 
         /*
          * ...and connect the rest of 'Pages' controller's URLs.
