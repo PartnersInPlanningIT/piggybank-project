@@ -46,4 +46,61 @@ $this->set('activeNav', 'home');
             </div>
         </div>
     </div>
+
+
+    <div class="jumbotron jumbotron-fluid my-5">
+        <div class="container">
+            <h2>What You'll Learn</h2>
+            <h3 class="mb-3">Four essential modules. Real life skills.</h3>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4">
+                <div class="card border-0">
+                    <h2 class="text-center"><span class="badge text-bg-info rounded-pill">1</span></h2>
+                    <?= $this->Html->image('icons/wallet.png', [
+                        'alt' => 'Flaticon icon of a wallet.',
+                        'class' => 'card-img-top mt-3 px-5',
+                    ]) ?>
+                    <div class="card-body">
+                        <h5 class="card-title">Budgeting</h5>
+                        <p class="card-text">Understand needs vs. wants and plan with confidence.</p>
+                    </div>
+                </div>
+                <div class="card border-0">
+                    <h2 class="text-center"><span class="badge text-bg-info rounded-pill">2</span></h2>
+                    <?= $this->Html->image('icons/save-money.png', [
+                        'alt' => 'Flaticon icon of a piggy bank.',
+                        'class' => 'card-img-top mt-3 px-5',
+                    ]) ?>
+                    <div class="card-body">
+                        <h5 class="card-title">Saving</h5>
+                        <p class="card-text">Build saving habits and watch your money grow.</p>
+                    </div>
+                </div>
+                <div class="card border-0">
+                    <h2 class="text-center"><span class="badge text-bg-info rounded-pill">3</span></h2>
+                    <?= $this->Html->image('icons/shopping-cart.png', [
+                        'alt' => 'Flaticon icon of a shopping cart.',
+                        'class' => 'card-img-top mt-3 px-5',
+                    ]) ?>
+                    <div class="card-body">
+                        <h5 class="card-title">Smart Spending</h5>
+                        <p class="card-text">Make thoughtful choices and get the best value.</p>
+                    </div>
+                </div>
+                <div class="card border-0">
+                    <h2 class="text-center"><span class="badge text-bg-info rounded-pill">4</span></h2>
+                    <?= $this->Html->image('icons/target.png', [
+                        'alt' => 'Flaticon icon of a target with an arrow in it.',
+                        'class' => 'card-img-top mt-3 px-5',
+                    ]) ?>
+                    <div class="card-body">
+                        <h5 class="card-title">Goal Setting</h5>
+                        <p class="card-text">Set goals, stay motivated and achieve more.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="https://www.flaticon.com/free-animated-icons/business-and-finance" title="business and finance animated icons">Business and finance animated icons created by Magnific - Flaticon</a>
+        </div>
+
+    </div>
+
 </main>
