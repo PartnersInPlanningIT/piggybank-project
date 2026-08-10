@@ -23,7 +23,8 @@ CREATE TABLE `users` (
     `nonce` CHAR(128) DEFAULT NULL,
     `nonce_expiry` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `users_email_unique` (`email`)
+    UNIQUE KEY `users_email_unique` (`email`),
+    CONSTRAINT `chk_role` CHECK (`role` IN ('learner', 'admin'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Keep CakePHP Migrations aware that this imported schema already contains
