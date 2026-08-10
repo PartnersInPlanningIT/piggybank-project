@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -14,9 +15,12 @@ declare(strict_types=1);
  * @since     0.2.9
  * @license   https://opensource.org/licenses/mit-license.php MIT License
  */
+
 namespace App\Controller;
 
 use Cake\Controller\Controller;
+use App\Model\Entity\User;
+use Cake\Http\Response;
 
 /**
  * Application Controller
@@ -52,5 +56,73 @@ class AppController extends Controller
 
         // Load the component supplied by the Authentication plugin.
         $this->loadComponent('Authentication.Authentication');
+    }
+
+    protected function getCurrentUser(): ?array
+    {
+        if (!$this->components()->has('Authentication')) {
+            return null;
+        }
+
+        /** @var \Authentication\IdentityInterface|null $identity */
+        $identity = $this->Authentication->getIdentity();
+        if ($identity === null || $identity->get('id') === null) {
+            return null;
+        }
+
+        return [
+            'id' => $identity->get('id'),
+            'full_name' => (string)$identity->get('full_name'),
+            'email' => (string)$identity->get('email'),
+            'role' => (string)$identity->get('role'),
+            'phone' => (string)$identity->get('phone'),
+            'status' => (string)$identity->get('status'),
+            'avatar_path' => (string)$identity->get('avatar_path'),
+        ];
+    }
+
+    protected function isLoggedIn(): bool
+    {
+        return $this->getCurrentUser() !== null;
+    }
+
+    protected function hasRole(string|array $roles): bool
+    {
+        $user = $this->getCurrentUser();
+        if ($user === null) {
+            return false;
+        }
+
+        $roleList = is_array($roles) ? $roles : [$roles];
+
+        return in_array((string)($user['role'] ?? ''), $roleList, true);
+    }
+
+    protected function requireLogin(): ?Response
+    {
+        if ($this->isLoggedIn()) {
+            return null;
+        }
+
+        $this->Flash->error(__('Please log in to access the portal.'));
+
+        return $this->redirect('/login');
+    }
+
+    protected function requireRole(string|array $roles): ?Response
+    {
+        $loginRedirect = $this->requireLogin();
+        if ($loginRedirect !== null) {
+            return $loginRedirect;
+        }
+
+        if ($this->hasRole($roles)) {
+            return null;
+        }
+
+        $this->Flash->error(__('You do not have permission to access that area.'));
+        // TODO: check if all flashes have been replaced with toasts
+
+        return $this->redirect('/login');
     }
 }

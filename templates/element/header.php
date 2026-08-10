@@ -8,11 +8,11 @@ $activeNav = $activeNav ?? '';
 $layoutConfig = [
     'home' => [
         'label' => 'Home',
-        'url' => ['controller' => 'Pages', 'action' => 'display', 'home'],
+        'url' => '/',
     ],
     'about-us' => [
         'label' => 'About us',
-        'url' => ['controller' => 'Pages', 'action' => 'display', 'about-us'],
+        'url' => '/about-us',
     ],
     // TODO: Epic 4 (Rename to modules?)
     // 'courses' => [
@@ -67,16 +67,28 @@ $displayName = trim(implode(' ', array_filter([
                         ],
                     ) ?>
                 <?php endforeach; ?>
+                <?php if ((string)$this->Identity->get('role') == 'admin') : ?>
+
+                    <?= $this->Html->link(
+                        'Manage Content',
+                        [
+                            'plugin' => 'ContentBlocks',
+                            'controller' => 'ContentBlocks',
+                            'action' => 'index'
+                        ],
+                        [
+                            'class' => 'nav-item nav-link' . ($activeNav === 'manage-content' ? ' active' : ''),
+                            'data-sidebar-close' => '1',
+                        ],
+                    ) ?>
+                <?php endif; ?>
             </ul>
             <div class="d-grid gap-2 d-lg-flex my-2 mx-2 my-lg-0">
                 <?php if ($isLoggedIn) : ?>
                     <span class="navbar-text align-self-center">
                         <?= h($displayName !== '' ? $displayName : (string)$this->Identity->get('email')) ?>
                     </span>
-                    <?= $this->Html->link('Log out', [
-                        'controller' => 'Auth',
-                        'action' => 'logout',
-                    ], [
+                    <?= $this->Html->link('Log out', '/auth/logout', [
                         'class' => 'btn btn-outline-secondary',
                         'data-site-nav-close' => '1',
                     ]) ?>
