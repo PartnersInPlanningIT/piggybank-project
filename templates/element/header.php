@@ -14,14 +14,16 @@ $layoutConfig = [
         'label' => 'About us',
         'url' => ['controller' => 'Pages', 'action' => 'display', 'about-us'],
     ],
-    'courses' => [
-        'label' => 'Courses',
-        'url' => ['controller' => 'Pages', 'action' => 'display', 'courses'],
-    ], // TODO - rename to Modules?
-    'contact' => [
-        'label' => 'Contact us',
-        'url' => ['controller' => 'Pages', 'action' => 'display', 'contact-us'],
-    ],
+    // TODO: Epic 4 (Rename to modules?)
+    // 'courses' => [
+    //     'label' => 'Courses',
+    //     'url' => ['controller' => 'Pages', 'action' => 'display', 'courses'],
+    // ],
+    // TODO: Epic 6
+    // 'contact' => [
+    //     'label' => 'Contact us',
+    //     'url' => ['controller' => 'Pages', 'action' => 'display', 'contact-us'],
+    // ],
 ];
 
 $isLoggedIn = $this->Identity->isLoggedIn();
@@ -35,14 +37,11 @@ $displayName = trim(implode(' ', array_filter([
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
 
         <a href="<?= h($this->Url->build([
-            'controller' => 'Pages',
-            'action' => 'display',
-            'home',
-        ])) ?>" class="navbar-brand">
-            <?= $this->Html->image('piggyBankProjectLogo.png', [
-                'alt' => 'Logo for the Piggy Bank Project',
-                'class' => 'brand-logo',
-            ]) ?>
+                        'controller' => 'Pages',
+                        'action' => 'display',
+                        'home',
+                    ])) ?>" class="navbar-brand">
+            <?= $this->ContentBlock->image('header-logo', ['alt' => 'Logo for the Piggy Bank Project', 'class' => 'brand-logo']); ?>
             The Piggy Bank Project
         </a>
 
@@ -52,8 +51,7 @@ $displayName = trim(implode(' ', array_filter([
             data-site-nav-toggle
             aria-controls="site-nav"
             aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
+            aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 

@@ -7,9 +7,9 @@
 
 $this->assign('title', 'Edit Content');
 
-$this->setLayout('portal');
-$this->set('portalRole', 'admin');
-$this->set('activeNav', 'manageContent');
+// $this->setLayout('portal');
+// $this->set('portalRole', 'admin');
+// $this->set('activeNav', 'manageContent');
 
 echo $this->Html->script('ContentBlocks.ckeditor/ckeditor');
 

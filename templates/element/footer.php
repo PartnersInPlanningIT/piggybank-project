@@ -1,16 +1,26 @@
 <footer class="row border-top">
     <div class="col-12 col-md-6 p-5">
-        <p class="text-body-secondary">The Piggy Bank Project acknowledges the traditional custodians of the land and waterways on which our charity operates. We pay respect to them, their culture, their Elders past and present, and uphold their relationship to this land.</p>
+        <p class="text-body-secondary"><?= $this->ContentBlock->text('footer-acknowledgement-of-country'); ?></p>
         <a href="https://www.flaticon.com/icons" title="animated icons">Animated icons created by Magnific - Flaticon</a>
 
     </div>
-    <div class="col-12 col-md-6 p-5">
+    <div class="col-12 col-md-3 p-5">
         <h5>Quick links</h5>
         <ul class="nav flex-column">
             <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-body-secondary">Home</a></li>
             <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-body-secondary">About us</a></li>
-            <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-body-secondary">Courses</a></li>
-            <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-body-secondary">Contact us</a></li>
+            <!-- TODO: Epic 4 -->
+            <!-- <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-body-secondary">Courses</a></li> -->
+            <!-- TODO: Epic 6 -->
+            <!-- <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-body-secondary">Contact us</a></li> -->
+        </ul>
+    </div>
+
+    <div class="col-12 col-md-3 p-5">
+        <h5>Need help?</h5>
+        <ul class="list-unstyled text-secondary mb-0">
+            <li>Email: <a href="mailto:<?= $this->ContentBlock->text('footer-email-address'); ?>"><?= $this->ContentBlock->text('footer-email-address'); ?></a></li>
+            <li>Phone: <a href="tel:<?= $this->ContentBlock->text('footer-phone-number'); ?>"><?= $this->ContentBlock->text('footer-phone-number'); ?></a></li>
         </ul>
     </div>
 </footer>
