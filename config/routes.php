@@ -62,6 +62,7 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/courses', ['controller' => 'Pages', 'action' => 'display', 'courses']);
         $builder->connect('/contact-us', ['controller' => 'Pages', 'action' => 'display', 'contact-us']);
 
+        $builder->connect('/manage-content', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']);
 
         /*
          * ...and connect the rest of 'Pages' controller's URLs.
