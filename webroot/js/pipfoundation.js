@@ -204,6 +204,37 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+        const inputId = button.getAttribute("aria-controls");
+        const input = inputId ? document.getElementById(inputId) : null;
+        if (!(input instanceof HTMLInputElement)) {
+            return;
+        }
+
+        const icon = button.querySelector("i");
+        const showLabel =
+            button.getAttribute("data-show-label") || "Show password";
+        const hideLabel =
+            button.getAttribute("data-hide-label") || "Hide password";
+        button.setAttribute("title", showLabel);
+
+        button.addEventListener("click", () => {
+            const isVisible = input.type === "text";
+            input.type = isVisible ? "password" : "text";
+
+            const isNowVisible = input.type === "text";
+            const nextLabel = isNowVisible ? hideLabel : showLabel;
+            button.setAttribute("aria-label", nextLabel);
+            button.setAttribute("aria-pressed", isNowVisible ? "true" : "false");
+            button.setAttribute("title", nextLabel);
+
+            if (icon) {
+                icon.classList.toggle("fa-eye", !isNowVisible);
+                icon.classList.toggle("fa-eye-slash", isNowVisible);
+            }
+        });
+    });
+
     document.querySelectorAll("[data-fill-target]").forEach((button) => {
         button.addEventListener("click", () => {
             const targetSelector = button.getAttribute("data-fill-target");
