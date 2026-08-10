@@ -46,10 +46,6 @@ but will be updated when client details become available. */
     min-height: 50vh;
 }
 
-h1 {
-    font-size: 1.5rem; /* 24px by default */
-}
-
 /* .btn-secondary {
     --bs-btn-color: var(--dark-ultramarine);
     --bs-btn-bg: var(--light-pink);
@@ -58,4 +54,43 @@ h1 {
 
 .btn-secondary:hover {
     --bs-btn-color: #ff0000;
+} */
+
+.page-section {
+    margin: var(--spacing-x-large);
+    min-height: 60vh;
+}
+
+.toolbar {
+    display: flex;
+    margin-bottom: 18px;
+    justify-content: end;
+    gap: 10px;
+}
+
+.toolbar-actions {
+    /* display: flex;
+    align-items: center; */
+}
+
+/* .toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.toolbar-search {
+    position: relative;
+    flex: 1 1 320px;
+}
+
+.toolbar-search .form-control,
+.toolbar-field .form-control,
+.topbar-search input {
+    border: 1px solid #d7deea;
+    border-radius: 12px;
+    min-height: 46px;
+    padding: 0 14px 0 42px;
+    background: #fff;
 } */

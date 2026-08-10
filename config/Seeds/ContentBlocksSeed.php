@@ -50,7 +50,7 @@ class ContentBlocksSeed extends BaseSeed
             [
                 'parent' => 'Global Website Content',
                 'slug' => 'header-logo',
-                'label' => 'Logo (with text)',
+                'label' => 'Logo',
                 'description' => 'Logo that appears in the top and bottom parts of the public-facing website.',
                 'type' => 'image',
                 'value' => '/img/piggyBankProjectLogo.png'

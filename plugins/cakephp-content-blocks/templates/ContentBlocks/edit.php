@@ -23,52 +23,42 @@ echo $this->Html->css('ContentBlocks.content-blocks');
     }
 </style>
 
-<div class="page-head page-head-split">
-    <div>
-        <div class="crumb-row">
-            <span class="crumb-light"><?= $this->Html->link('Manage Content', '/admin/manageContent') ?></span>
-            <span>/</span>
-            <span class="crumb-strong">Edit</span>
-        </div>
-        <h1>Editing '<?= $contentBlock->label ?>'</h1>
-        <p>Edit an existing piece of content.</p>
-        <?php if (!empty($contentBlock->description)): ?> <br>
-            <p>Description: <?= $contentBlock->description ?></p>
-        <?php endif; ?>
-    </div>
-    <div class="page-head-actions">
-        <?= $this->Html->link('Back to list', '/admin/manageContent', ['class' => 'btn btn-outline-secondary', 'confirm' => __("Are you sure you want to go back to the list? \nYour changes will not be saved.")]) ?>
-        <!-- TODO: add similar confirmation to go back when any data could be lost e.g. account creation / editing -->
-    </div>
-</div>
+<div class="page-section">
+    <h2>Editing '<?= $contentBlock->label ?>'</h2>
+    <?php if (!empty($contentBlock->description)): ?> <br>
+        <p>Description: <?= $contentBlock->description ?></p>
+    <?php endif; ?>
 
-<section class="panel">
     <?= $this->Form->create($contentBlock, ['type' => 'file']) ?>
 
     <?php
 
     echo $this->Form->control('label', [
-        'type' => 'text',
+        'type' => 'textarea',
         'label' => 'Label for resource (internal use only): ',
         'id' => 'content-label-input',
-        'class' => 'form-control'
+        'class' => 'form-control',
+        'rows' => '1'
     ]);
 
     echo $this->Form->control('description', [
-        'type' => 'text',
+        'type' => 'textarea',
         'label' => 'Description for resource (internal use only): ',
         'id' => 'content-description-input',
-        'class' => 'form-control'
+        'class' => 'form-control',
+        'rows' => '1'
     ]);
 
     ?>
     <?php
     if ($contentBlock->type === 'text') {
         echo $this->Form->control('value', [
-            'type' => 'text',
+            'type' => 'textarea',
             'value' => html_entity_decode($contentBlock->value),
             'label' => 'Text to display:',
-            'class' => 'form-control'
+            'class' => 'form-control',
+            'rows' => '1'
+
         ]);
     } else if ($contentBlock->type === 'html') {
         echo $this->Form->control('value', [
@@ -127,10 +117,15 @@ echo $this->Html->css('ContentBlocks.content-blocks');
     }
 
     ?>
-    <div class="toolbar-actions mt-4">
-        <?= $this->Html->link('Back', '/admin/manageContent/', ['class' => 'btn btn-outline-secondary']) ?>
+    <div class="toolbar mt-4">
+        <?= $this->Html->link('Back', '/admin/manage-content/', ['class' => 'btn btn-outline-secondary']) ?>
         <!-- [<opening tag commented out]?= $this->Form->button(__('Save as draft [?] [do we want to have drafts?]'), ['type' => 'button']) ?> -->
         <?= $this->Form->button('Save changes', ['class' => 'btn btn-info']) ?>
     </div>
     <?= $this->Form->end() ?>
+
+</div>
+
+<section class="panel">
+
 </section>
