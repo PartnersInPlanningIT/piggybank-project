@@ -55,6 +55,12 @@
         ],
         "cs-check": "phpcs --colors -p",
         "cs-fix": "phpcbf --colors -p",
-        "test": "phpunit --colors=always"
+        "test": "phpunit --colors=always",
+        "drop-database": "mysql -u emclean -ptest_password -e 'DROP DATABASE piggy_bank_project;'",
+        "run-schema": [
+            "mysql -u emclean -ptest_password < config/schema/piggyBankProject.sql",
+            "bin/cake migrations migrate --plugin=ContentBlocks",
+            "bin/cake seeds run ContentBlocksSeed"
+        ]
     }
 }

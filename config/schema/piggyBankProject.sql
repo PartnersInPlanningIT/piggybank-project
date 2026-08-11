@@ -5,11 +5,11 @@
 -- No sample user is inserted: create one through /auth/register so CakePHP
 -- hashes the password correctly and always assigns the learner role.
 
-CREATE DATABASE IF NOT EXISTS `team151_app`
+CREATE DATABASE IF NOT EXISTS `piggy_bank_project`
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE `team151_app`;
+USE `piggy_bank_project`;
 
 CREATE TABLE `users` (
     `id` CHAR(36) NOT NULL,
