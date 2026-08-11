@@ -62,6 +62,9 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/courses', ['controller' => 'Pages', 'action' => 'display', 'courses']);
         $builder->connect('/contact-us', ['controller' => 'Pages', 'action' => 'display', 'contact-us']);
 
+        $builder->connect('/admin/manage-content', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']);
+        $builder->connect('/admin/manage-content/edit/{id}', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'edit'], ['pass' => ['id'], 'id' => '\\d+']);
+
 
         /*
          * ...and connect the rest of 'Pages' controller's URLs.
@@ -81,7 +84,7 @@ return function (RouteBuilder $routes): void {
          * It is NOT recommended to use fallback routes after your initial prototyping phase!
          * See https://book.cakephp.org/5/en/development/routing.html#fallbacks-method for more information
          */
-        $builder->fallbacks();
+        $builder->fallbacks(DashedRoute::class);
     });
 
     /*
