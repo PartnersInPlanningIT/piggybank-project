@@ -58,11 +58,10 @@ class ContentBlocksController extends AppController
     public function index()
     {
 
-        // TODO: Add authentication
-        // $redirect = $this->requireRole('admin');
-        // if ($redirect !== null) {
-        //     return $redirect;
-        // }
+        $redirect = $this->requireRole('admin');
+        if ($redirect !== null) {
+            return $redirect;
+        }
 
         $educationalResources = $this->ContentBlocks->find()
             ->where(['parent' => 'Educational Resources'])
@@ -89,11 +88,11 @@ class ContentBlocksController extends AppController
     public function edit(string $id = null)
     {
 
-        // TODO: Add authentication
-        // $redirect = $this->requireRole('admin');
-        // if ($redirect !== null) {
-        //     return $redirect;
-        // }
+
+        $redirect = $this->requireRole('admin');
+        if ($redirect !== null) {
+            return $redirect;
+        }
 
         $contentBlock = $this->ContentBlocks->get($id, contain: []);
 
@@ -144,11 +143,11 @@ class ContentBlocksController extends AppController
     public function upload()
     {
 
-        // TODO: Add authentication
-        // $redirect = $this->requireRole('admin');
-        // if ($redirect !== null) {
-        //     return $redirect;
-        // }
+
+        $redirect = $this->requireRole('admin');
+        if ($redirect !== null) {
+            return $redirect;
+        }
 
         $file = $this->request->getUploadedFile('upload');
         $uploadedPath = $this->uploadFile($file, 'editor');
@@ -173,11 +172,11 @@ class ContentBlocksController extends AppController
     private function uploadFile(UploadedFileInterface $file, string $filenamePrefix = null)
     {
 
-        // TODO: Add authentication
-        // $redirect = $this->requireRole('admin');
-        // if ($redirect !== null) {
-        //     return $redirect;
-        // }
+
+        $redirect = $this->requireRole('admin');
+        if ($redirect !== null) {
+            return $redirect;
+        }
 
         if ($file->getError() !== 0) {
 
@@ -221,11 +220,11 @@ class ContentBlocksController extends AppController
     public function restore($id = null)
     {
 
-        // TODO: Add authentication
-        // $redirect = $this->requireRole('admin');
-        // if ($redirect !== null) {
-        //     return $redirect;
-        // }
+
+        $redirect = $this->requireRole('admin');
+        if ($redirect !== null) {
+            return $redirect;
+        }
 
         $this->request->allowMethod(['post', 'delete']);
         $contentBlock = $this->ContentBlocks->get($id);
@@ -245,11 +244,11 @@ class ContentBlocksController extends AppController
 
     public function create()
     {
-        // TODO: Add authentication
-        // $redirect = $this->requireRole('admin');
-        // if ($redirect !== null) {
-        //     return $redirect;
-        // }
+
+        $redirect = $this->requireRole('admin');
+        if ($redirect !== null) {
+            return $redirect;
+        }
 
         $now = DateTime::now();
 
