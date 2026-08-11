@@ -55,6 +55,16 @@ class ContentBlocksSeed extends BaseSeed
                 'type' => 'image',
                 'value' => '/img/piggyBankProjectLogo.png'
             ],
+              [
+                'parent' => 'Global Website Content',
+                'slug' => 'about-us-content',
+                'label' => 'About Us content',
+                'description' => 'Content that appears in the "About Us" page.',
+                'type' => 'html',
+                'value' => '<p>
+    [About the Piggy Bank Project]
+    </p>'
+            ],
             // Homepage
 
         ];

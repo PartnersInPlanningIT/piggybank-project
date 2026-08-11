@@ -12,7 +12,7 @@ $this->set('activeNav', 'about-us');
     <div class="section-heading text-center mt-5">
         <h2>About the Piggy Bank Project</h2>
     </div>
-    <!-- <section class="panel content-block mb-5">
-        //?= $this->ContentBlock->html('about-us'); ?>
-    </section> -->
+    <section class="page-section">
+        <?= $this->ContentBlock->html('about-us-content'); ?>
+    </section>
 </div>
