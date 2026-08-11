@@ -36,6 +36,8 @@ $this->Html->css('auth', ['block' => true]);
                             'autocomplete' => 'current-password',
                             'value' => '',
                         ]) ?>
+
+                        <?= $this->Flash->render() ?>
                     </fieldset>
 
                     <?= $this->Form->button('Log in', [

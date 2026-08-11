@@ -52,7 +52,9 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         flashToasts.forEach((toast) => {
-            host.appendChild(toast);
+            if (!toast.closest(".auth-card")) {
+                host.appendChild(toast);
+            }
 
             if (hasBootstrapToast) {
                 const $toast = window.jQuery(toast);

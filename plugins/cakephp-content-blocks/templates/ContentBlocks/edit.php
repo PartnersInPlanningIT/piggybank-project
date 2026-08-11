@@ -6,126 +6,82 @@
  */
 
 $this->assign('title', 'Edit Content');
-
-// $this->setLayout('portal');
-// $this->set('portalRole', 'admin');
-// $this->set('activeNav', 'manageContent');
+$TEAL = '#00C0B8';
 
 echo $this->Html->script('ContentBlocks.ckeditor/ckeditor');
-
 echo $this->Html->css('ContentBlocks.content-blocks');
 ?>
 
-<style>
-    .ck-editor__editable_inline {
-        min-height: 25rem;
-        /* CKEditor field minimal height */
-    }
-</style>
-
-<div class="page-section">
-    <h2>Editing '<?= $contentBlock->label ?>'</h2>
-    <?php if (!empty($contentBlock->description)): ?> <br>
-        <p>Description: <?= $contentBlock->description ?></p>
+<div style="max-width: 900px; margin: 48px auto; padding: 0 32px;">
+    <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Editing '<?= h($contentBlock->label) ?>'</h2>
+    <?php if (!empty($contentBlock->description)): ?>
+        <p style="color: #6B7280; margin-bottom: 32px;"><?= h($contentBlock->description) ?></p>
     <?php endif; ?>
 
-    <?= $this->Form->create($contentBlock, ['type' => 'file']) ?>
+    <div style="background: white; padding: 32px; border-radius: 12px; border: 1px solid #E5E7EB; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <?= $this->Form->create($contentBlock, ['type' => 'file']) ?>
 
-    <?php
-
-    echo $this->Form->control('label', [
-        'type' => 'textarea',
-        'label' => 'Label for resource (internal use only): ',
-        'id' => 'content-label-input',
-        'class' => 'form-control',
-        'rows' => '1'
-    ]);
-
-    echo $this->Form->control('description', [
-        'type' => 'textarea',
-        'label' => 'Description for resource (internal use only): ',
-        'id' => 'content-description-input',
-        'class' => 'form-control',
-        'rows' => '1'
-    ]);
-
-    ?>
-    <?php
-    if ($contentBlock->type === 'text') {
-        echo $this->Form->control('value', [
+        <?php
+        echo $this->Form->control('label', [
             'type' => 'textarea',
-            'value' => html_entity_decode($contentBlock->value),
-            'label' => 'Text to display:',
+            'label' => 'Label:',
             'class' => 'form-control',
-            'rows' => '1'
-
+            'rows' => '1',
+            'style' => 'width: 100%; padding: 12px; margin: 8px 0 20px; border: 1px solid #D1D5DB; border-radius: 6px;'
         ]);
-    } else if ($contentBlock->type === 'html') {
-        echo $this->Form->control('value', [
+
+        echo $this->Form->control('description', [
             'type' => 'textarea',
-            'label' => 'Content to display:',
-            'id' => 'content-value-input'
+            'label' => 'Description:',
+            'class' => 'form-control',
+            'rows' => '1',
+            'style' => 'width: 100%; padding: 12px; margin: 8px 0 20px; border: 1px solid #D1D5DB; border-radius: 6px;'
         ]);
-
-    ?>
-        <!-- Load CKEditor. -->
-        <script>
-            /*
-                    Create our CKEditor instance in a DOMContentLoaded event callback, to ensure
-                    the library is available when we call `create()`.
-                    Fixes https://github.com/ugie-cake/cakephp-content-blocks/issues/4.
-                    */
-            document.addEventListener("DOMContentLoaded", (event) => {
-                CKSource.Editor.create(
-                    document.getElementById('content-value-input'), {
-                        toolbar: [
-                            "heading", "|",
-                            "bold", "italic", "underline", "|",
-                            "bulletedList", "numberedList", "|",
-                            "alignment", "blockQuote", "|",
-                            "indent", "outdent", "|",
-                            "link", "|",
-                            "insertTable", "imageInsert", "horizontalLine", "|",
-                            "removeFormat", "|",
-                            "sourceEditing", "|",
-                            "undo", "redo",
-                        ],
-                        simpleUpload: {
-                            uploadUrl: <?= json_encode($this->Url->build(['action' => 'upload'])) ?>,
-                            headers: {
-                                'X-CSRF-TOKEN': <?= json_encode($this->request->getAttribute('csrfToken')) ?>,
+        ?>
+        <?php
+        if ($contentBlock->type === 'text') {
+            echo $this->Form->control('value', [
+                'type' => 'textarea',
+                'value' => html_entity_decode($contentBlock->value),
+                'label' => 'Content:',
+                'class' => 'form-control',
+                'rows' => '3',
+                'style' => 'width: 100%; padding: 12px; margin: 8px 0 20px; border: 1px solid #D1D5DB; border-radius: 6px;'
+            ]);
+        } else if ($contentBlock->type === 'html') {
+            echo $this->Form->control('value', [
+                'type' => 'textarea',
+                'label' => 'Content:',
+                'id' => 'content-value-input',
+                'style' => 'margin: 8px 0 20px;'
+            ]);
+        ?>
+            <!-- Load CKEditor. -->
+            <script>
+                document.addEventListener("DOMContentLoaded", (event) => {
+                    CKSource.Editor.create(
+                        document.getElementById('content-value-input'), {
+                            toolbar: ["heading", "|", "bold", "italic", "underline", "|", "bulletedList", "numberedList", "|", "alignment", "blockQuote", "|", "link", "|", "insertTable", "imageInsert", "horizontalLine", "|", "sourceEditing", "|", "undo", "redo"],
+                            simpleUpload: {
+                                uploadUrl: <?= json_encode($this->Url->build(['action' => 'upload'])) ?>,
+                                headers: {'X-CSRF-TOKEN': <?= json_encode($this->request->getAttribute('csrfToken')) ?>}
                             }
                         }
-                    }
-                ).then(editor => {
-                    console.log(Array.from(editor.ui.componentFactory.names()));
+                    );
                 });
-            });
-        </script>
-    <?php
-    } else if ($contentBlock->type === 'image') {
-
-        if ($contentBlock->value) {
-            echo $this->Html->image($contentBlock->value, ['class' => 'content-blocks--image-preview']);
+            </script>
+        <?php
+        } else if ($contentBlock->type === 'image') {
+            if ($contentBlock->value) {
+                echo $this->Html->image($contentBlock->value, ['style' => 'max-width: 200px; display: block; margin-bottom: 16px; border: 1px solid #E5E7EB; border-radius: 4px;']);
+            }
+            echo $this->Form->control('value', ['type' => 'file', 'accept' => 'image/*', 'label' => 'Upload New Image:', 'style' => 'margin: 8px 0 20px;']);
         }
-
-        echo $this->Form->control('value', [
-            'type' => 'file',
-            'accept' => 'image/*',
-            'label' => false,
-        ]);
-    }
-
-    ?>
-    <div class="toolbar mt-4">
-        <?= $this->Html->link('Back', '/admin/manage-content/', ['class' => 'btn btn-outline-secondary']) ?>
-        <!-- [<opening tag commented out]?= $this->Form->button(__('Save as draft [?] [do we want to have drafts?]'), ['type' => 'button']) ?> -->
-        <?= $this->Form->button('Save changes', ['class' => 'btn btn-info']) ?>
+        ?>
+        <div style="margin-top: 32px; display: flex; gap: 12px;">
+            <?= $this->Html->link('Back', '/admin/manage-content/', ['style' => 'padding: 10px 20px; background: #E5E7EB; color: #374151; border-radius: 6px; text-decoration: none; font-weight: 500;']) ?>
+            <?= $this->Form->button('Save changes', ['style' => 'padding: 10px 20px; background: ' . $TEAL . '; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;']) ?>
+        </div>
+        <?= $this->Form->end() ?>
     </div>
-    <?= $this->Form->end() ?>
-
 </div>
-
-<section class="panel">
-
-</section>

@@ -4,53 +4,43 @@
  * @var \App\View\AppView $this
  * @var iterable<\ContentBlocks\Model\Entity\ContentBlock> $educationalResources
  * @var iterable<\ContentBlocks\Model\Entity\ContentBlock> $globalWebsiteContent
-
  */
 
 $this->assign('title', 'Manage Content');
-
-// $this->setLayout('portal');
-// $this->set('portalRole', 'admin');
-// $this->set('activeNav', 'manageContent');
+$TEAL = '#00C0B8';
 
 ?>
 
-<div class="page-section">
-    <h1>Manage Content</h1>
-    <p>Adjust global website content such as logo, footer, and terms and conditions.</p>
+<div style="max-width: 1200px; margin: 0 auto; padding: 48px 32px;">
+    <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 8px;">Manage Content</h1>
+    <p style="color: #6B7280; margin-bottom: 40px;">Adjust global website content such as logo, footer, and terms and conditions.</p>
 
-    <h2>Global Website Content</h2>
+    <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 24px;">Global Website Content</h2>
 
-    <table class="table">
-        <thead>
+    <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; border: 1px solid #E5E7EB;">
+        <thead style="background: #F9FAFB;">
             <tr>
-                <th>Label</th>
-                <th>Description</th>
-                <th>Last edited</th>
-                <th>Actions</th>
+                <th style="padding: 16px; text-align: left; font-size: 14px; color: #374151;">Label</th>
+                <th style="padding: 16px; text-align: left; font-size: 14px; color: #374151;">Description</th>
+                <th style="padding: 16px; text-align: left; font-size: 14px; color: #374151;">Last edited</th>
+                <th style="padding: 16px; text-align: left; font-size: 14px; color: #374151;">Actions</th>
             </tr>
         </thead>
         <tbody>
             <?php foreach ($globalWebsiteContent as $webContent): ?>
-                <tr>
-                    <td>
-                        <div class="table-secondary-text"><?= h($webContent->label) ?></div>
-                    </td>
-                    <td>
-                        <div class="table-secondary-text"><?= h($webContent->description) ?></div>
-                    </td>
-                    <td>
-                        <div class="table-secondary-text"><?= h($webContent->modified->i18nFormat(\IntlDateFormatter::SHORT, 'Australia/Melbourne')) ?></div>
-                    </td>
-                    <td>
-                        <div class="inline-actions wrap-actions">
-                            <?= $this->Html->link(__('Edit'), ['action' => 'edit', $webContent->id], ['class' => 'btn btn-sm btn-info']) ?>
+                <tr style="border-top: 1px solid #E5E7EB;">
+                    <td style="padding: 16px; color: #111827; font-weight: 500;"><?= h($webContent->label) ?></td>
+                    <td style="padding: 16px; color: #6B7280;"><?= h($webContent->description) ?></td>
+                    <td style="padding: 16px; color: #6B7280;"><?= h($webContent->modified->i18nFormat(\IntlDateFormatter::SHORT, 'Australia/Melbourne')) ?></td>
+                    <td style="padding: 16px;">
+                        <div style="display: flex; gap: 8px;">
+                            <?= $this->Html->link(__('Edit'), ['action' => 'edit', $webContent->id], ['style' => 'padding: 6px 12px; background: ' . $TEAL . '; color: white; border-radius: 4px; text-decoration: none; font-size: 13px;']) ?>
                             <?php if (!empty($webContent->previous_value)) echo $this->Form->postLink(
                                 __('Restore'),
                                 ['action' => 'restore', $webContent->id],
                                 [
-                                    'class' => 'btn btn-sm btn-outline-warning',
-                                    'confirm' => __("Are you sure you want to revert to the previous version for this item?\nNote: You cannot undo this action!")
+                                    'style' => 'padding: 6px 12px; border: 1px solid #F59E0B; color: #D97706; border-radius: 4px; text-decoration: none; font-size: 13px;',
+                                    'confirm' => __("Are you sure you want to revert to the previous version?")
                                 ]
                             ) ?>
                         </div>
@@ -59,5 +49,4 @@ $this->assign('title', 'Manage Content');
             <?php endforeach; ?>
         </tbody>
     </table>
-
 </div>
