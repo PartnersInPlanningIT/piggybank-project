@@ -1,58 +1,33 @@
-<footer class="row border-top">
-    <div class="col-12 col-lg-6 col-md-5 p-4">
-        <p class="text-body-secondary"><?= $this->ContentBlock->text('footer-acknowledgement-of-country'); ?></p>
-        <a href="https://www.flaticon.com/icons" title="animated icons">Animated icons created by Magnific - Flaticon</a>
-
-    </div>
-    <div class="col-12 col-lg-3 col-md-2 p-4">
-        <h5>Quick links</h5>
-        <ul class="nav flex-column">
-            <li class="nav-item mb-2"><a href="/" class="nav-link p-0 text-body-secondary">Home</a></li>
-            <li class="nav-item mb-2"><a href="/about-us" class="nav-link p-0 text-body-secondary">About us</a></li>
-            <!-- TODO: Epic 4 -->
-            <!-- <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-body-secondary">Courses</a></li> -->
-            <!-- TODO: Epic 6 -->
-            <!-- <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-body-secondary">Contact us</a></li> -->
-        </ul>
-    </div>
-
-    <div class="col-12 col-lg-3 col-md-5 p-4">
-        <h5>Need help?</h5>
-        <ul class="list-unstyled text-secondary text-wrap mb-0">
-            <li class="text-wrap">Email: <a href="mailto:<?= $this->ContentBlock->text('footer-email-address'); ?>"><?= $this->ContentBlock->text('footer-email-address'); ?></a></li>
-            <li>Phone: <a href="tel:<?= $this->ContentBlock->text('footer-phone-number'); ?>"><?= $this->ContentBlock->text('footer-phone-number'); ?></a></li>
-        </ul>
-    </div>
-</footer>
-<footer style="border-top: 1px solid #E5E7EB; background: #FAFAFA; padding: 56px 24px 40px">
-    <div style="max-width: 1140px; margin: 0 auto">
-        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; margin-bottom: 48px" class="footer-grid">
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid-layout">
             <div>
-                <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'display', 'home', 'plugin' => null]) ?>" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1C1C2E; font-weight: 700; font-size: 16px; margin-bottom: 16px;">
-                    <?= $this->ContentBlock->image('header-logo', ['alt' => 'Logo', 'style' => 'height: 28px; width: auto;']) ?>
+                <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'display', 'home', 'plugin' => null]) ?>" class="nav-brand mb-lg">
+                    <?= $this->ContentBlock->image('header-logo', ['alt' => 'Logo', 'class' => 'footer-logo-img']) ?>
                     <span>The Piggy Bank Project</span>
                 </a>
-
-                <p style="font-size: 13px; color: #9CA3AF; line-height: 1.7; margin-top: 16px; max-width: 380px;">
+                <p class="text-muted footer-acknowledgement">
                     <?= $this->ContentBlock->text('footer-acknowledgement-of-country'); ?>
                 </p>
             </div>
             <div>
-                <div style="font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #374151; margin-bottom: 20px;">Need Help?</div>
-                <div style="color: #6B7280; font-size: 14px; margin-bottom: 8px;">
-                    Email: <a href="mailto:<?= $this->ContentBlock->text('footer-email-address'); ?>"><?= $this->ContentBlock->text('footer-email-address'); ?></a>
+                <div class="footer-heading">Need Help?</div>
+                <div class="text-muted mb-md">
+                    Email: <a href="mailto:<?= $this->ContentBlock->text('footer-email-address'); ?>" class="footer-link"><?= $this->ContentBlock->text('footer-email-address'); ?></a>
                 </div>
-                <div style="color: #6B7280; font-size: 14px;">
+                <div class="text-muted">
                     Phone: <?= $this->ContentBlock->text('footer-phone-number'); ?>
                 </div>
             </div>
             <div>
-                <div style="font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #374151; margin-bottom: 20px;">Popular Courses</div>
-                <?= $this->ContentBlock->html('footer-popular-courses'); ?>
+                <div class="footer-heading">Popular Courses</div>
+                <div class="text-muted footer-course-list">
+                    <?= $this->ContentBlock->html('footer-popular-courses'); ?>
+                </div>
             </div>
         </div>
-        <div style="border-top: 1px solid #E5E7EB; padding-top: 24px; display: flex; align-items: center; justify-content: center;">
-            <p style="color: #9CA3AF; font-size: 13px; margin: 0;">
+        <div class="footer-bottom">
+            <p class="text-muted">
                 © 2026 The Piggy Bank Project · All rights reserved
             </p>
         </div>
