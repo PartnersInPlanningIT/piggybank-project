@@ -5,7 +5,7 @@ $this->assign('title', 'The Piggy Bank Project');
 <!-- TODO: Turn inline svgs into own files to make code more reusable; also adjust styling for auth sections -->
 
 <!-- HERO -->
-<section class="hero-section container grid-2">
+<section class="hero-section container grid-2" id="content" aria-label="Hero section with introduction to the Piggy Bank Project">
     <!-- TEXT BLOCK (Appears on Top on Mobile) -->
     <div>
         <div class="badge badge-teal">Free financial education</div>

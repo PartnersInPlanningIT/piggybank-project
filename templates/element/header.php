@@ -36,6 +36,8 @@ $displayName = trim(implode(' ', array_filter([
 <header class="site-nav header-relative">
     <nav class="container-lg nav-layout">
 
+    <a class="link-teal visually-hidden-focusable" href="#content">Skip to main content</a>
+
         <a href="<?= h($this->Url->build('/')) ?>" class="nav-brand">
             <?= $this->Html->image('piggyBankProjectLogo.png', ['alt' => 'Logo']) ?>
             <span>The Piggy Bank Project</span>
@@ -75,11 +77,11 @@ $displayName = trim(implode(' ', array_filter([
 
             <div class="nav-auth-panel ms-lg-auto">
                 <?php if ($isLoggedIn) : ?>
-                    <span class="text-muted text-nowrap">
+                    <span class="text-muted">
                         Welcome, <?= h((string)$this->Identity->get('first_name')) ?>
                     </span>
                     <?= $this->Html->link('Log out', '/auth/logout', [
-                        'class' => 'nav-item text-danger',
+                        'class' => 'btn btn-outline-danger btn-sm',
                         'data-site-nav-close' => '1',
                     ]) ?>
                 <?php else : ?>
