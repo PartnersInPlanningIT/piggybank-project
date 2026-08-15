@@ -15,15 +15,15 @@ $layoutConfig = [
         'url' => '/about-us',
     ],
     // TODO: Epic 4 (Rename to modules?)
-    // 'courses' => [
-    //     'label' => 'Courses',
-    //     'url' => ['controller' => 'Pages', 'action' => 'display', 'courses'],
-    // ],
+    'courses' => [
+        'label' => 'Courses',
+        'url' => '/courses',
+    ],
     // TODO: Epic 6
-    // 'contact' => [
-    //     'label' => 'Contact us',
-    //     'url' => ['controller' => 'Pages', 'action' => 'display', 'contact-us'],
-    // ],
+    'contact' => [
+        'label' => 'Contact us',
+        'url' => '/contact-us',
+    ],
 ];
 
 $isLoggedIn = $this->Identity->isLoggedIn();
@@ -33,80 +33,62 @@ $displayName = trim(implode(' ', array_filter([
 ])));
 ?>
 
-<header class="site-header">
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+<header class="site-nav header-relative">
+    <nav class="container-lg nav-layout">
 
-        <a href="<?= h($this->Url->build([
-                        'controller' => 'Pages',
-                        'action' => 'display',
-                        'home',
-                    ])) ?>" class="navbar-brand">
-            <?= $this->ContentBlock->image('header-logo', ['alt' => 'Logo for the Piggy Bank Project', 'class' => 'brand-logo']); ?>
-            The Piggy Bank Project
+    <a class="link-teal visually-hidden-focusable" href="#content">Skip to main content</a>
+
+        <a href="<?= h($this->Url->build('/')) ?>" class="nav-brand">
+            <?= $this->Html->image('piggyBankProjectLogo.png', ['alt' => 'Logo']) ?>
+            <span>The Piggy Bank Project</span>
         </a>
 
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-site-nav-toggle
-            aria-controls="site-nav"
-            aria-expanded="false"
-            aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+        <button class="navbar-toggler" type="button" data-site-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon">≡</span>
         </button>
 
-        <div class="collapse navbar-collapse" id="site-nav" data-site-nav>
-            <ul class="navbar-nav me-auto ms-3 ms-lg-0">
+        <div class="collapse navbar-collapse nav-links" id="site-nav" data-site-nav>
+            <ul class="nav-links-list">
                 <?php foreach ($layoutConfig as $key => $item) : ?>
-                    <?= $this->Html->link(
-                        $item['label'],
-                        $item['url'],
-                        [
-                            'class' => 'nav-item nav-link' . ($activeNav === $key ? ' active' : ''),
-                            'data-sidebar-close' => '1',
-                        ],
-                    ) ?>
+                    <li>
+                        <?= $this->Html->link(
+                            $item['label'],
+                            $item['url'],
+                            [
+                                'class' => 'nav-item' . ($activeNav === $key ? ' active' : ''),
+                                'data-site-nav-close' => '1',
+                            ],
+                        ) ?>
+                    </li>
                 <?php endforeach; ?>
                 <?php if ((string)$this->Identity->get('role') == 'admin') : ?>
-
-                    <?= $this->Html->link(
-                        'Manage Content',
-                        [
-                            'plugin' => 'ContentBlocks',
-                            'controller' => 'ContentBlocks',
-                            'action' => 'index'
-                        ],
-                        [
-                            'class' => 'nav-item nav-link' . ($activeNav === 'manage-content' ? ' active' : ''),
-                            'data-sidebar-close' => '1',
-                        ],
-                    ) ?>
+                    <li>
+                        <?= $this->Html->link(
+                            'Manage Content',
+                            ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index'],
+                            [
+                                'class' => 'nav-item' . ($activeNav === 'manage-content' ? ' active' : ''),
+                                'data-sidebar-close' => '1',
+                            ],
+                        ) ?>
+                    </li>
                 <?php endif; ?>
             </ul>
-            <div class="d-grid gap-2 d-lg-flex my-2 mx-2 my-lg-0">
+
+            <div class="nav-auth-panel ms-lg-auto">
                 <?php if ($isLoggedIn) : ?>
-                    <span class="navbar-text align-self-center">
-                        <?= h($displayName !== '' ? $displayName : (string)$this->Identity->get('email')) ?>
+                    <span class="text-muted">
+                        Welcome, <?= h((string)$this->Identity->get('first_name')) ?>
                     </span>
                     <?= $this->Html->link('Log out', '/auth/logout', [
-                        'class' => 'btn btn-outline-secondary',
+                        'class' => 'btn btn-outline-danger btn-sm',
                         'data-site-nav-close' => '1',
                     ]) ?>
                 <?php else : ?>
-                    <?= $this->Html->link('Log in', [
-                        'controller' => 'Auth',
-                        'action' => 'login',
-                    ], [
-                        'class' => 'btn btn-outline-secondary',
-                        'data-site-nav-close' => '1',
-                    ]) ?>
-                    <?= $this->Html->link('Start learning', [
-                        'controller' => 'Auth',
-                        'action' => 'register',
-                    ], [
-                        'class' => 'btn btn-info',
-                        'data-site-nav-close' => '1',
-                    ]) ?>
+                 <div class="nav-auth-panel">
+                <?= $this->Html->link('Log in', ['controller' => 'Auth', 'action' => 'login'], ['class' => 'btn btn-secondary btn-sm']) ?>
+                <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-primary btn-sm']) ?>
+            </div>
                 <?php endif; ?>
             </div>
         </div>

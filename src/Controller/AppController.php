@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 /**
@@ -47,12 +46,6 @@ class AppController extends Controller
         parent::initialize();
 
         $this->loadComponent('Flash');
-
-        /*
-         * Enable the following component for recommended CakePHP form protection settings.
-         * see https://book.cakephp.org/5/en/controllers/components/form-protection.html
-         */
-        //$this->loadComponent('FormProtection');
 
         // Load the component supplied by the Authentication plugin.
         $this->loadComponent('Authentication.Authentication');

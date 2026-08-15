@@ -14,7 +14,8 @@ use Cake\I18n\DateTime;
 use Cake\Http\Response;
 use Cake\I18n\FrozenTime;
 use Cake\Mailer\Mailer;
-
+use HTMLPurifier;
+use HTMLPurifier_Config;
 
 /**
  * ContentBlocks Controller
@@ -109,15 +110,19 @@ class ContentBlocksController extends AppController
 
                 $contentBlock->value = $uploadedPath;
             } else if ($contentBlock->type === 'text') {
-
                 $contentBlock->value = htmlentities($this->request->getData('value'));
             } else if ($contentBlock->type === 'html') {
-
                 // Sanitize the input to make it safe from XSS vulnerabilities.
-                $html = \HTMLPurifier::getInstance()->purify($this->request->getData('value'));
-                $contentBlock->label = $this->request->getData('label');
+                $config = \HTMLPurifier_Config::createDefault();
+                $purifier = new \HTMLPurifier($config);
+                $html = $purifier->purify($this->request->getData('value'));
                 $contentBlock->value = $html;
             }
+
+            // Save common fields
+            $contentBlock->label = $this->request->getData('label');
+            $contentBlock->description = $this->request->getData('description');
+
 
             // Update previous_value when value field has been updated
             if ($contentBlock->isDirty('value'))
@@ -274,7 +279,9 @@ class ContentBlocksController extends AppController
         if ($this->request->is(['patch', 'post', 'put'])) {
 
             // Sanitize the input to make it safe from XSS vulnerabilities.
-            $html = \HTMLPurifier::getInstance()->purify($this->request->getData('value'));
+            $config = \HTMLPurifier_Config::createDefault();
+            $purifier = new \HTMLPurifier($config);
+            $html = $purifier->purify($this->request->getData('value'));
             $newContentBlock->value = $html;
             $newContentBlock->label = $this->request->getData('label');
             $newContentBlock->description = $this->request->getData('description');

@@ -1,27 +1,19 @@
 <?php
-
 /**
  * @var \App\View\AppView $this
  * @var iterable<\ContentBlocks\Model\Entity\ContentBlock> $educationalResources
  * @var iterable<\ContentBlocks\Model\Entity\ContentBlock> $globalWebsiteContent
-
  */
-
 $this->assign('title', 'Manage Content');
-
-// $this->setLayout('portal');
-// $this->set('portalRole', 'admin');
-// $this->set('activeNav', 'manageContent');
-
 ?>
 
-<div class="page-section">
-    <h1>Manage Content</h1>
-    <p>Adjust global website content such as logo, footer, and terms and conditions.</p>
+<div class="container-lg section-padding">
+    <h1 class="admin-header">Manage Content</h1>
+    <p class="text-muted admin-subtitle">Adjust global website content such as logo, footer, and terms and conditions.</p>
 
-    <h2>Global Website Content</h2>
+    <h2 class="admin-header admin-header-sm">Global Website Content</h2>
 
-    <table class="table">
+    <table class="admin-table">
         <thead>
             <tr>
                 <th>Label</th>
@@ -33,24 +25,18 @@ $this->assign('title', 'Manage Content');
         <tbody>
             <?php foreach ($globalWebsiteContent as $webContent): ?>
                 <tr>
+                    <td class="text-strong"><?= h($webContent->label) ?></td>
+                    <td><?= h($webContent->description) ?></td>
+                    <td><?= h($webContent->modified->i18nFormat(\IntlDateFormatter::SHORT, 'Australia/Melbourne')) ?></td>
                     <td>
-                        <div class="table-secondary-text"><?= h($webContent->label) ?></div>
-                    </td>
-                    <td>
-                        <div class="table-secondary-text"><?= h($webContent->description) ?></div>
-                    </td>
-                    <td>
-                        <div class="table-secondary-text"><?= h($webContent->modified->i18nFormat(\IntlDateFormatter::SHORT, 'Australia/Melbourne')) ?></div>
-                    </td>
-                    <td>
-                        <div class="inline-actions wrap-actions">
-                            <?= $this->Html->link(__('Edit'), ['action' => 'edit', $webContent->id], ['class' => 'btn btn-sm btn-info']) ?>
+                        <div class="action-buttons">
+                            <?= $this->Html->link(__('Edit'), ['action' => 'edit', $webContent->id], ['class' => 'btn btn-primary btn-sm']) ?>
                             <?php if (!empty($webContent->previous_value)) echo $this->Form->postLink(
                                 __('Restore'),
                                 ['action' => 'restore', $webContent->id],
                                 [
-                                    'class' => 'btn btn-sm btn-outline-warning',
-                                    'confirm' => __("Are you sure you want to revert to the previous version for this item?\nNote: You cannot undo this action!")
+                                    'class' => 'btn btn-sm btn-warning-outline',
+                                    'confirm' => __("Are you sure you want to revert to the previous version?")
                                 ]
                             ) ?>
                         </div>
@@ -59,5 +45,6 @@ $this->assign('title', 'Manage Content');
             <?php endforeach; ?>
         </tbody>
     </table>
-
 </div>
+
+<!-- TODO: Fix styling of table (not enough padding, table border has disappeared - same for Edit page) -->

@@ -32,8 +32,5 @@ if (!empty($params['class'])) {
     <div class="toast-body flash-toast-body">
         <span class="flash-toast-icon" aria-hidden="true"></span>
         <span class="flash-toast-message"><?= $message ?></span>
-        <button type="button" class="flash-toast-close" data-dismiss="toast" data-toast-close aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
     </div>
 </div>

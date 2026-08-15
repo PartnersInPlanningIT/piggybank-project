@@ -65,6 +65,20 @@ class ContentBlocksSeed extends BaseSeed
     [About the Piggy Bank Project]
     </p>'
             ],
+            // TODO: Adjust these to be links - this needs to be remade
+            [
+                'parent' => 'Global Website Content',
+                'slug' => 'footer-popular-courses',
+                'label' => 'Popular Courses Links',
+                'description' => 'List of popular courses shown in the footer.',
+                'type' => 'html',
+                'value' => '<p>
+    Budgeting Basics
+    Smart Saving Strategies
+    Superannuation Explained
+    Investing 101
+    </p>'
+            ],
             // Homepage
 
         ];
