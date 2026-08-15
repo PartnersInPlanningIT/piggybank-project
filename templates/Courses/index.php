@@ -8,6 +8,8 @@ $this->Html->css('courses', ['block' => true]);
 $this->set('activeNav', 'courses');
 
 $courseCount = count($courses);
+$search = $this->request->getQuery('search');
+$tag = $this->request->getQuery('tag');
 ?>
 
 <div class="courses-page">
@@ -123,48 +125,41 @@ $courseCount = count($courses);
 
             <div class="course-search-panel">
                 <div class="course-search">
+                    <?= $this->Form->create(null, ['type' => 'get', 'valueSources' => 'query']) ?>
+                        <span class="search-icon" aria-hidden="true">
+                            <?= $this->element('icons/search') ?>
+                        </span>
 
-                    <span class="search-icon" aria-hidden="true">
-                        <?= $this->element('icons/search') ?>
-                    </span>
-
-                    <input
-                        type="text"
-                        class="form-control"
-                        placeholder="Search courses..."
-                        aria-label="Search courses"
-                    >
-
+                        <?= $this->Form->control('search', [
+                            'label' => false,
+                            'class' => 'form-control',
+                            'placeholder' => 'Search courses...',
+                            'aria-label' => 'Search courses',
+                            'value' => $search,
+                            'templates' => ['inputContainer' => '{{content}}']
+                        ]) ?>
+                    <?= $this->Form->end() ?>
                 </div>
             </div>
 
             <div class="course-filters">
-                <button class="course-filter active" type="button">
-                    <span>All courses</span>
-                </button>
-
-                <button class="course-filter" type="button">
-                    <span class="filter-icon">💳</span>
-                    <span>Budgeting</span>
-                </button>
-
-                <button class="course-filter" type="button">
-                    <span class="filter-icon">🐷</span>
-                    <span>Saving</span>
-                </button>
-
-                <button class="course-filter" type="button">
-                    <span class="filter-icon">🎯</span>
-                    <span>Superannuation</span>
-                </button>
-
-                <button class="course-filter" type="button">
-                    <span class="filter-icon">📈</span>
-                    <span>Investing</span>
-                </button>
+                <?= $this->Html->link(
+                    __('All courses'),
+                    ['action' => 'index'],
+                    ['class' => 'course-filter' . (empty($tag) ? ' active' : '')]
+                ) ?>
+                
+                <?php foreach ($tags as $t): ?>
+                    <?= $this->Html->link(
+                        '<span>' . h($t->name) . '</span>',
+                        ['action' => 'index', '?' => ['tag' => $t->slug, 'search' => $search]],
+                        ['class' => 'course-filter' . ($tag === $t->slug ? ' active' : ''), 'escape' => false]
+                    ) ?>
+                <?php endforeach; ?>
             </div>
 
             <div class="course-grid courses-page-grid">
+                <!-- Course grid rendering logic -->
 
                 <?php if ($courseCount > 0): ?>
 

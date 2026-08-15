@@ -13,30 +13,27 @@ VALUES (1, 'Budgeting', 'budgeting', 1),
 
 -- Insert tags
 INSERT INTO `tags` (`id`, `name`, `slug`)
-VALUES (1, 'Beginner', 'beginner'),
-       (2, 'Intermediate', 'intermediate'),
-       (3, 'Advanced', 'advanced'),
-       (4, 'Budgeting', 'budgeting'),
-       (5, 'Saving', 'saving'),
-       (6, 'Superannuation', 'superannuation'),
-       (7, 'Investing', 'investing');
+VALUES (1, 'Budgeting', 'budgeting'),
+       (2, 'Saving', 'saving'),
+       (3, 'Superannuation', 'superannuation'),
+       (4, 'Investing', 'investing');
 
 -- Insert courses (6 total)
-INSERT INTO `courses` (`id`, `category_id`, `title`, `slug`, `short_description`, `difficulty`, `status`, `published_at`, `created_by`)
-VALUES (1, 1, 'Budgeting 101', 'budgeting-101', 'Learn the basics of budgeting.', 'beginner', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
-       (2, 2, 'Saving Strategies', 'saving-strategies', 'Advanced techniques for saving money.', 'intermediate', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
-       (3, 3, 'Superannuation Simplified', 'superannuation-simplified', 'Everything you need to know about Super.', 'beginner', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
-       (4, 4, 'Investing for the Future', 'investing-future', 'Long term wealth creation.', 'advanced', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
-       (5, 1, 'Advanced Budgeting', 'advanced-budgeting', 'Take control of your finances.', 'advanced', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
-       (6, 4, 'Investing Basics', 'investing-basics', 'Introduction to investing.', 'beginner', 'draft', NULL, '550e8400-e29b-41d4-a716-446655440000');
+INSERT INTO `courses` (`id`, `category_id`, `title`, `slug`, `short_description`, `status`, `published_at`, `created_by`)
+VALUES (1, 1, 'Budgeting 101', 'budgeting-101', 'Learn the basics of budgeting.', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
+       (2, 2, 'Saving Strategies', 'saving-strategies', 'Advanced techniques for saving money.', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
+       (3, 3, 'Superannuation Simplified', 'superannuation-simplified', 'Everything you need to know about Super.', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
+       (4, 4, 'Investing for the Future', 'investing-future', 'Long term wealth creation.', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
+       (5, 1, 'Advanced Budgeting', 'advanced-budgeting', 'Take control of your finances.', 'published', NOW(), '550e8400-e29b-41d4-a716-446655440000'),
+       (6, 4, 'Investing Basics', 'investing-basics', 'Introduction to investing.', 'draft', NULL, '550e8400-e29b-41d4-a716-446655440000');
 
 -- Insert tag relations
 INSERT INTO `courses_tags` (`course_id`, `tag_id`)
-VALUES (1, 1), (1, 4), -- Budgeting 101: Beginner, Budgeting
-       (2, 2), (2, 5), -- Saving Strategies: Intermediate, Saving
-       (3, 1), (3, 6), -- Superannuation: Beginner, Superannuation
-       (4, 3), (4, 7), -- Investing for Future: Advanced, Investing
-       (5, 3), (5, 4); -- Advanced Budgeting: Advanced, Budgeting
+VALUES (1, 1), -- Budgeting 101: Budgeting
+       (2, 2), -- Saving Strategies: Saving
+       (3, 3), -- Superannuation: Superannuation
+       (4, 4), -- Investing for Future: Investing
+       (5, 31); -- Advanced Budgeting: Budgeting
 
 -- Insert reviews
 INSERT INTO `course_reviews` (`user_id`, `course_id`, `rating`, `review_text`, `status`)

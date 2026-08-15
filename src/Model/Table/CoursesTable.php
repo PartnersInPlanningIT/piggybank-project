@@ -128,26 +128,11 @@ class CoursesTable extends Table
     {
         $query = $this->findPublished($query);
 
-        if (!empty($options['search'])) {
-            $search = $options['search'];
-            $query->where(['OR' => [
-                'Courses.title LIKE' => '%' . $search . '%',
-                'Courses.short_description LIKE' => '%' . $search . '%',
-            ]])
-            ->leftJoinWith('Tags')
-            ->orWhere(['Tags.name LIKE' => '%' . $search . '%']);
-            // Distinct is required due to the join with tags potentially creating duplicates
-            $query->distinct(['Courses.id']);
-        }
-
         if (!empty($options['tag'])) {
-            $query->matching('Tags', function (SelectQuery $q) use ($options) {
-                return $q->where(['Tags.slug' => $options['tag']]);
-            });
-        }
-
-        if (!empty($options['difficulty'])) {
-            $query->where(['Courses.difficulty' => $options['difficulty']]);
+            $query->innerJoinWith('Tags')
+                ->where([
+                    'Tags.slug' => $options['tag']
+                ]);
         }
 
         return $query;

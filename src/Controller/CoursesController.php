@@ -17,11 +17,25 @@ class CoursesController extends AppController
      */
     public function index()
     {
-        $query = $this->Courses->find('published')
+        $search = $this->request->getQuery('search');
+        $tag = $this->request->getQuery('tag');
+
+        $options = [];
+        if ($search) {
+            $options['search'] = $search;
+        }
+        if ($tag) {
+            $options['tag'] = $tag;
+        }
+
+        $query = $this->Courses->find('filtered', $options)
             ->contain(['Categories', 'Tags', 'Lessons']);
+
         $courses = $this->paginate($query);
 
-        $this->set(compact('courses'));
+        $tags = $this->Courses->Tags->find('all')->toArray();
+
+        $this->set(compact('courses', 'tags', 'search', 'tag'));
     }
 
     /**
