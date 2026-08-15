@@ -18,7 +18,7 @@ class CoursesController extends AppController
     public function index()
     {
         $query = $this->Courses->find('published')
-            ->contain(['Categories']);
+            ->contain(['Categories', 'Tags', 'Lessons']);
         $courses = $this->paginate($query);
 
         $this->set(compact('courses'));
