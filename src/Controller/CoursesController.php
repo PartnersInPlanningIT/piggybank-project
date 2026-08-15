@@ -33,7 +33,15 @@ class CoursesController extends AppController
 
         $courses = $this->paginate($query);
 
-        $tags = $this->Courses->Tags->find('all')->toArray();
+        $tags = $this->Courses->Tags->find()
+            ->matching('Courses', function ($query) {
+                return $query->where([
+                    'Courses.status' => 'published'
+                ]);
+            })
+            ->distinct(['Tags.id'])
+            ->orderBy(['Tags.name' => 'ASC'])
+            ->all();
 
         $this->set(compact('courses', 'tags', 'search', 'tag'));
     }
