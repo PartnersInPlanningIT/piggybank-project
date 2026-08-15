@@ -148,7 +148,7 @@ $tag = $this->request->getQuery('tag');
                     ['action' => 'index'],
                     ['class' => 'course-filter' . (empty($tag) ? ' active' : '')]
                 ) ?>
-                
+
                 <?php foreach ($tags as $t): ?>
                     <?= $this->Html->link(
                         '<span>' . h($t->name) . '</span>',
@@ -158,7 +158,11 @@ $tag = $this->request->getQuery('tag');
                 <?php endforeach; ?>
             </div>
 
-            <div class="course-grid courses-page-grid">
+            <div id="loading-state">
+                <p>🎯 Finding the right money skills for you<span class="dots"></span></p>
+            </div>
+
+            <div id="course-grid" class="course-grid courses-page-grid">
                 <!-- Course grid rendering logic -->
 
                 <?php if ($courseCount > 0): ?>
@@ -198,7 +202,7 @@ $tag = $this->request->getQuery('tag');
                     </div>
 
                     <div>
-                        <strong><?= h($courseCount) ?></strong>
+                        <strong id="course-count-value"><?= h($courseCount) ?></strong>
                         <span>Courses available</span>
                     </div>
                 </div>
@@ -254,3 +258,46 @@ $tag = $this->request->getQuery('tag');
     </section>
 
 </div>
+
+<style>
+    #course-grid { transition: opacity 0.3s ease; }
+    #loading-state { display: none; text-align: center; padding: 2rem; }
+    .dots::after { content: '.'; animation: blink 1.5s infinite; }
+    @keyframes blink { 0% { content: '.'; } 33% { content: '..'; } 66% { content: '...'; } }
+</style>
+
+
+
+<script>
+    document.querySelectorAll('.course-filter').forEach(link => {
+        link.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const url = e.currentTarget.href;
+            const grid = document.getElementById('course-grid');
+            const loader = document.getElementById('loading-state');
+
+            grid.style.opacity = '0.5';
+            loader.style.display = 'block';
+
+            try {
+                const response = await fetch(url);
+                const text = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(text, 'text/html');
+
+                grid.innerHTML = doc.getElementById('course-grid').innerHTML;
+                document.getElementById('course-count-value').textContent = doc.getElementById('course-count-value').textContent;
+
+                document.querySelectorAll('.course-filter').forEach(f => f.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+
+                history.pushState(null, '', url);
+            } catch (error) {
+                console.error('Error fetching courses:', error);
+            } finally {
+                grid.style.opacity = '1';
+                loader.style.display = 'none';
+            }
+        });
+    });
+</script>
