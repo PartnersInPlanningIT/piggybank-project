@@ -56,10 +56,9 @@
         "cs-check": "phpcs --colors -p",
         "cs-fix": "phpcbf --colors -p",
         "test": "phpunit --colors=always",
-        "drop-database": "mysql -u emclean -ptest_password -e 'DROP DATABASE piggy_bank_project;'",
+        "drop-database": "mysql -u emclean -ptest_password -e 'DROP DATABASE team151_app;'",
         "run-schema": [
-            "mysql -u emclean -ptest_password < config/schema/piggyBankProject.sql",
-            "bin/cake migrations migrate --plugin=ContentBlocks",
+            "mysql -u emclean -ptest_password < config/schema/team151_app.sql",
             "bin/cake seeds run ContentBlocksSeed"
         ]
     }
