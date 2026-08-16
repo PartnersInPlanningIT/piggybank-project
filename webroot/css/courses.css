@@ -632,12 +632,77 @@
         padding: 55px 0 45px;
     }
 
+    .courses-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 0 20px;
+    }
+
+    .courses-hero-content {
+        max-width: none;
+    }
+
     .courses-hero-content .title-primary {
         font-size: 2.65rem;
     }
 
     .courses-hero-subtitle {
         font-size: 0.95rem;
+    }
+
+    /* Smaller mobile hero visual */
+    .courses-hero-visual {
+        min-height: 285px;
+        width: 100%;
+        max-width: 360px;
+        margin: 0 auto;
+    }
+
+    .course-hero-card {
+        width: 280px;
+    }
+
+    .shape-one {
+        width: 210px;
+        height: 210px;
+        right: 5%;
+        top: 20px;
+    }
+
+    .shape-two {
+        width: 105px;
+        height: 105px;
+        left: 5%;
+        bottom: 5px;
+    }
+
+    .floating-course-stat {
+        padding: 9px 11px;
+        gap: 8px;
+    }
+
+    .floating-course-stat-one {
+        left: 0;
+        top: 30px;
+    }
+
+    .floating-course-stat-two {
+        right: 0;
+        bottom: 30px;
+    }
+
+    .floating-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+
+    .floating-course-stat strong {
+        font-size: 0.68rem;
+    }
+
+    .floating-course-stat small {
+        font-size: 0.58rem;
     }
 
     .course-search {
@@ -671,8 +736,54 @@
 }
 
 @media (max-width: 480px) {
+    .courses-hero-grid {
+        padding: 0 24px;
+    }
+
     .courses-hero-content .title-primary {
         font-size: 2.35rem;
+    }
+
+    .courses-hero-visual {
+        min-height: 255px;
+        max-width: 320px;
+    }
+
+    .course-hero-card {
+        width: 250px;
+    }
+
+    .course-hero-card-top {
+        min-height: 125px;
+        padding: 16px;
+    }
+
+    .course-hero-card-content {
+        padding: 20px 22px 22px;
+    }
+
+    .course-hero-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+
+    .floating-course-stat {
+        padding: 7px 9px;
+    }
+
+    .floating-course-stat strong {
+        font-size: 0.62rem;
+    }
+
+    .floating-course-stat small {
+        font-size: 0.54rem;
+    }
+
+    .floating-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
     }
 
     .courses-heading .title-secondary {
