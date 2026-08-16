@@ -5,8 +5,9 @@
             <p class="cta-text">Take our free 2-minute quiz and we'll recommend the best course for your situation.</p>
         </div>
         <div class="cta-actions">
-            <button class="btn btn-white">Take the quiz →</button>
-            <button class="btn btn-outline-white">Browse all</button>
+            <?= $this->Html->link('Take the quiz →', ['controller' => 'Courses', 'action' => 'index', 'plugin' => null], ['class' => 'btn btn-white']) ?>
+            <!-- TODO: Adjust the link above to point to the quiz page when it is created. -->
+            <?= $this->Html->link('Browse all', ['controller' => 'Courses', 'action' => 'index', 'plugin' => null], ['class' => 'btn btn-outline-white']) ?>
         </div>
     </div>
 </section>
