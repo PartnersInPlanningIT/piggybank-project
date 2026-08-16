@@ -10,7 +10,16 @@ namespace App\Controller;
  */
 class CoursesController extends AppController
 {
-    /**
+
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        $this->Authentication->allowUnauthenticated(['index']);
+    }
+
+
+/**
      * Index method
      *
      * @return \Cake\Http\Response|null|void Renders view
