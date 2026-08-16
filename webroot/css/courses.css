@@ -74,7 +74,7 @@
 
 .courses-hero-visual {
     position: relative;
-    min-height: 390px;
+    min-height: 420px;
 
     display: flex;
     align-items: center;
@@ -113,7 +113,8 @@
     position: relative;
     z-index: 2;
 
-    width: min(370px, 82%);
+    width: 370px;
+    max-width: 100%;
 
     overflow: hidden;
     border-radius: 26px;
@@ -124,7 +125,7 @@
         0 28px 65px rgba(31, 55, 72, 0.14),
         0 5px 20px rgba(31, 55, 72, 0.06);
 
-    transform: rotate(2deg);
+    transform: rotate(1deg);
 }
 
 .course-hero-card-top {
@@ -267,71 +268,6 @@
 }
 
 /* =========================================================
-   FLOATING HERO CARDS
-========================================================= */
-
-.floating-course-stat {
-    position: absolute;
-    z-index: 4;
-
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    padding: 12px 15px;
-
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    border-radius: 15px;
-
-    background: rgba(255, 255, 255, 0.94);
-
-    box-shadow:
-        0 14px 32px rgba(31, 55, 72, 0.11);
-
-    backdrop-filter: blur(10px);
-}
-
-.floating-course-stat-one {
-    left: 0;
-    top: 45px;
-}
-
-.floating-course-stat-two {
-    right: 0;
-    bottom: 45px;
-}
-
-.floating-icon {
-    width: 36px;
-    height: 36px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 10px;
-    background: #e9fafb;
-
-    font-size: 1rem;
-}
-
-.floating-course-stat strong,
-.floating-course-stat small {
-    display: block;
-}
-
-.floating-course-stat strong {
-    font-size: 0.72rem;
-}
-
-.floating-course-stat small {
-    margin-top: 2px;
-
-    color: var(--text-muted);
-    font-size: 0.62rem;
-}
-
-/* =========================================================
    EXPLORE & LEARN
 ========================================================= */
 
@@ -464,13 +400,23 @@
         0 4px 12px rgba(31, 55, 72, 0.06);
 }
 
-.course-filter.active {
+.course-filter.active,
+.course-filter[aria-current="page"] {
     border-color: var(--teal);
     background: var(--teal);
     color: #fff;
 
     box-shadow:
         0 5px 14px rgba(25, 190, 207, 0.18);
+}
+
+.course-filter.active:hover,
+.course-filter[aria-current="page"]:hover {
+    border-color: var(--teal);
+    background: var(--teal);
+    color: #fff;
+
+    transform: translateY(-1px);
 }
 
 .filter-icon {
@@ -650,9 +596,8 @@
         font-size: 0.95rem;
     }
 
-    /* Smaller mobile hero visual */
     .courses-hero-visual {
-        min-height: 285px;
+        min-height: 310px;
         width: 100%;
         max-width: 360px;
         margin: 0 auto;
@@ -660,50 +605,23 @@
 
     .course-hero-card {
         width: 280px;
+        max-width: 100%;
     }
 
     .shape-one {
         width: 210px;
         height: 210px;
         right: 5%;
-        top: 20px;
+        top: 80px;
     }
 
     .shape-two {
         width: 105px;
         height: 105px;
         left: 5%;
-        bottom: 5px;
+        bottom: 70px;
     }
 
-    .floating-course-stat {
-        padding: 9px 11px;
-        gap: 8px;
-    }
-
-    .floating-course-stat-one {
-        left: 0;
-        top: 30px;
-    }
-
-    .floating-course-stat-two {
-        right: 0;
-        bottom: 30px;
-    }
-
-    .floating-icon {
-        width: 32px;
-        height: 32px;
-        font-size: 0.9rem;
-    }
-
-    .floating-course-stat strong {
-        font-size: 0.68rem;
-    }
-
-    .floating-course-stat small {
-        font-size: 0.58rem;
-    }
 
     .course-search {
         width: 100%;
@@ -740,12 +658,13 @@
         padding: 0 24px;
     }
 
+
     .courses-hero-content .title-primary {
         font-size: 2.35rem;
     }
 
     .courses-hero-visual {
-        min-height: 255px;
+        min-height: 280px;
         max-width: 320px;
     }
 
@@ -768,23 +687,6 @@
         font-size: 1.5rem;
     }
 
-    .floating-course-stat {
-        padding: 7px 9px;
-    }
-
-    .floating-course-stat strong {
-        font-size: 0.62rem;
-    }
-
-    .floating-course-stat small {
-        font-size: 0.54rem;
-    }
-
-    .floating-icon {
-        width: 28px;
-        height: 28px;
-        font-size: 0.8rem;
-    }
 
     .courses-heading .title-secondary {
         font-size: 1.8rem;

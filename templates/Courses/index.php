@@ -75,28 +75,6 @@ $tag = $this->request->getQuery('tag');
 
                 </div>
 
-                <div class="floating-course-stat floating-course-stat-one">
-                    <span class="floating-icon">
-                        📚
-                    </span>
-
-                    <div>
-                        <strong>Learn at your pace</strong>
-                        <small>Short, practical lessons</small>
-                    </div>
-                </div>
-
-                <div class="floating-course-stat floating-course-stat-two">
-                    <span class="floating-icon">
-                        ✨
-                    </span>
-
-                    <div>
-                        <strong>Made for real life</strong>
-                        <small>Skills you can use today</small>
-                    </div>
-                </div>
-
             </div>
 
         </div>
@@ -152,7 +130,7 @@ $tag = $this->request->getQuery('tag');
                 <?php foreach ($tags as $t): ?>
                     <?= $this->Html->link(
                         '<span>' . h($t->name) . '</span>',
-                        ['action' => 'index', '?' => ['tag' => $t->slug, 'search' => $search]],
+                        ['action' => 'index', '?' => ['tag' => $t->slug]],
                         ['class' => 'course-filter' . ($tag === $t->slug ? ' active' : ''), 'escape' => false]
                     ) ?>
                 <?php endforeach; ?>
@@ -266,38 +244,178 @@ $tag = $this->request->getQuery('tag');
     @keyframes blink { 0% { content: '.'; } 33% { content: '..'; } 66% { content: '...'; } }
 </style>
 
-
-
 <script>
-    document.querySelectorAll('.course-filter').forEach(link => {
-        link.addEventListener('click', async (e) => {
-            e.preventDefault();
-            const url = e.currentTarget.href;
-            const grid = document.getElementById('course-grid');
-            const loader = document.getElementById('loading-state');
 
-            grid.style.opacity = '0.5';
-            loader.style.display = 'block';
+    /*
+     * =========================================================
+     * COURSE FILTERING
+     * Handles both:
+     * - Tag filters
+     * - Search
+     * =========================================================
+     */
 
-            try {
-                const response = await fetch(url);
-                const text = await response.text();
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(text, 'text/html');
+    const courseGrid = document.getElementById('course-grid');
+    const loadingState = document.getElementById('loading-state');
+    const courseCount = document.getElementById('course-count-value');
+    const searchForm = document.querySelector('.course-search form');
 
-                grid.innerHTML = doc.getElementById('course-grid').innerHTML;
-                document.getElementById('course-count-value').textContent = doc.getElementById('course-count-value').textContent;
+    /*
+     * ---------------------------------------------------------
+     * Load filtered courses
+     * ---------------------------------------------------------
+     */
+    async function loadCourses(url, activeFilter = null) {
 
-                document.querySelectorAll('.course-filter').forEach(f => f.classList.remove('active'));
-                e.currentTarget.classList.add('active');
+        if (!courseGrid || !loadingState) {
+            console.error('Course filtering elements could not be found.');
+            return;
+        }
 
-                history.pushState(null, '', url);
-            } catch (error) {
-                console.error('Error fetching courses:', error);
-            } finally {
-                grid.style.opacity = '1';
-                loader.style.display = 'none';
+        courseGrid.style.opacity = '0.5';
+        loadingState.style.display = 'block';
+
+        try {
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error('Failed to load courses.');
             }
+
+            const text = await response.text();
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(text, 'text/html');
+
+            const newGrid = doc.getElementById('course-grid');
+            const newCount = doc.getElementById('course-count-value');
+
+            if (newGrid) {
+                courseGrid.innerHTML = newGrid.innerHTML;
+            }
+
+            /*
+             * Update the course count.
+             */
+            if (newCount && courseCount) {
+                courseCount.textContent = newCount.textContent;
+            }
+
+            /*
+             * -------------------------------------------------
+             * Update active tag
+             * -------------------------------------------------
+             */
+            const urlObject = new URL(url, window.location.origin);
+            const selectedTag = urlObject.searchParams.get('tag');
+
+            document.querySelectorAll('.course-filter').forEach(filter => {
+
+                filter.classList.remove('active');
+                filter.removeAttribute('aria-current');
+
+                const filterUrl = new URL(
+                    filter.href,
+                    window.location.origin
+                );
+
+                const filterTag = filterUrl.searchParams.get('tag');
+
+
+                if (
+                    (!selectedTag && !filterTag) ||
+                    (selectedTag && filterTag === selectedTag)
+                ) {
+                    filter.classList.add('active');
+                    filter.setAttribute('aria-current', 'page');
+                }
+            });
+
+
+            history.pushState(null, '', url);
+
+        } catch (error) {
+
+            console.error('Error fetching courses:', error);
+
+        } finally {
+
+            courseGrid.style.opacity = '1';
+            loadingState.style.display = 'none';
+        }
+    }
+
+
+    /*
+     * =========================================================
+     * TAG FILTERS
+     * =========================================================
+     */
+
+    document.querySelectorAll('.course-filter').forEach(filter => {
+
+        filter.addEventListener('click', function (event) {
+
+            event.preventDefault();
+
+
+            const url = this.href;
+
+
+            loadCourses(url);
         });
     });
+
+
+    /*
+ * =========================================================
+ * SEARCH
+ * =========================================================
+ */
+
+    if (searchForm) {
+
+        searchForm.addEventListener('submit', function (event) {
+
+            event.preventDefault();
+
+            const searchInput = searchForm.querySelector(
+                'input[name="search"]'
+            );
+
+
+            if (!searchInput) {
+                console.error('Search input could not be found.');
+                return;
+            }
+
+            const searchValue = searchInput.value.trim();
+
+
+            const url = new URL(
+                window.location.href
+            );
+
+            /*
+             * -------------------------------------------------
+             * SEARCH ALWAYS SEARCHES ALL COURSES
+             * -------------------------------------------------
+             */
+            url.searchParams.delete('tag');
+
+
+            if (searchValue) {
+                url.searchParams.set('search', searchValue);
+            } else {
+                url.searchParams.delete('search');
+            }
+
+
+            url.searchParams.delete('page');
+
+
+            loadCourses(url.toString());
+        });
+    }
 </script>

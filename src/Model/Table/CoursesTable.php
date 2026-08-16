@@ -128,11 +128,34 @@ class CoursesTable extends Table
     {
         $query = $this->findPublished($query);
 
+        /*
+         * Filter by tag
+         */
         if (!empty($options['tag'])) {
             $query->innerJoinWith('Tags')
                 ->where([
                     'Tags.slug' => $options['tag']
                 ]);
+        }
+
+        /*
+         * Filter by search term
+         *
+         * Search across the course title, short description
+         * and full description.
+         */
+        if (!empty($options['search'])) {
+            $search = trim((string)$options['search']);
+
+            if ($search !== '') {
+                $query->where([
+                    'OR' => [
+                        'Courses.title LIKE' => '%' . $search . '%',
+                        'Courses.short_description LIKE' => '%' . $search . '%',
+                        'Courses.description LIKE' => '%' . $search . '%',
+                    ],
+                ]);
+            }
         }
 
         return $query;
