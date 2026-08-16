@@ -124,8 +124,6 @@
     box-shadow:
         0 28px 65px rgba(31, 55, 72, 0.14),
         0 5px 20px rgba(31, 55, 72, 0.06);
-
-    transform: rotate(1deg);
 }
 
 .course-hero-card-top {
