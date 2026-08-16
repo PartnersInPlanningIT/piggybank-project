@@ -28,14 +28,29 @@ $this->Html->css('auth', ['block' => true]);
                             'autocomplete' => 'email',
                         ]) ?>
 
-                        <?= $this->Form->control('password', [
-                            'type' => 'password',
-                            'label' => ['text' => 'Password', 'class' => 'form-label'],
-                            'class' => 'form-control',
-                            'required' => true,
-                            'autocomplete' => 'current-password',
-                            'value' => '',
-                        ]) ?>
+                        <div class="password-wrapper">
+                            <?= $this->Form->control('password', [
+                                'type' => 'password',
+                                'id' => 'login-password',
+                                'label' => ['text' => 'Password', 'class' => 'form-label'],
+                                'class' => 'form-control',
+                                'required' => true,
+                                'autocomplete' => 'current-password',
+                                'value' => '',
+                            ]) ?>
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-password-toggle
+                                data-show-label="Show password"
+                                data-hide-label="Hide password"
+                                aria-controls="login-password"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                <i class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
 
                         <?= $this->Flash->render() ?>
                     </fieldset>

@@ -387,16 +387,5 @@ $this->assign('title', 'The Piggy Bank Project');
     </div>
 </section>
 
-<!-- CTA BANNER (TODO: Continue this in Iteration 2) -->
-<section class="container cta-section">
-    <div class="cta-banner">
-        <div class="cta-content">
-            <h2 class="cta-title">Not sure where to start?</h2>
-            <p class="cta-text">Take our free 2-minute quiz and we'll recommend the best course for your situation.</p>
-        </div>
-        <div class="cta-actions">
-            <button class="btn btn-white">Take the quiz →</button>
-            <button class="btn btn-outline-white">Browse all</button>
-        </div>
-    </div>
-</section>
+<!-- CTA BANNER -->
+<?= $this->element('cta_quiz') ?>
