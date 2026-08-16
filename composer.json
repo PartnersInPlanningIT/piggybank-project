@@ -59,6 +59,7 @@
         "drop-database": "mysql -u emclean -ptest_password -e 'DROP DATABASE team151_app;'",
         "run-schema": [
             "mysql -u emclean -ptest_password < config/schema/team151_app.sql",
+            "bin/cake seeds run DefaultUsersSeed",
             "bin/cake seeds run ContentBlocksSeed"
         ]
     }
