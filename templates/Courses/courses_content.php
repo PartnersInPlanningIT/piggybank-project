@@ -14,6 +14,9 @@
 
 $this->Html->css('course-content', ['block' => true]);
 
+// Use the immersive course-content layout without the normal site header/footer.
+$this->set('courseContentLayout', true);
+
 $currentIndex = null;
 
 foreach ($lessons as $index => $lesson) {
@@ -35,42 +38,89 @@ $nextLesson = (
 )
     ? ($lessons[$currentIndex + 1] ?? null)
     : null;
+
+$supportedBlockTypes = [
+    'text',
+    'key_concept',
+    'list',
+    'steps',
+    'comparison',
+    'example',
+    'callout',
+    'table',
+];
 ?>
 
 <div class="course-content-page">
 
     <!-- ============================================
-         COURSE HEADER
+         COURSE APPLICATION HEADER
     ============================================= -->
 
     <header class="course-content-header">
 
-        <p>
-            <?= $this->Html->link(
-                '← All courses',
-                [
-                    'controller' => 'Courses',
-                    'action' => 'index',
-                ]
-            ) ?>
-        </p>
+        <div class="course-header-brand">
 
-        <p>
-            Courses
-            /
-            <?= h($course->title) ?>
-        </p>
+            <a
+                href="<?= h($this->Url->build('/')) ?>"
+                class="course-header-logo"
+                aria-label="The Piggy Bank Project home"
+            >
+                <?= $this->Html->image(
+                    'piggyBankProjectLogo.png',
+                    [
+                        'alt' => 'The Piggy Bank Project logo',
+                    ]
+                ) ?>
 
-        <h1>
-            <?= h($course->title) ?>
-        </h1>
+                <span class="course-header-brand-name">
+                    The Piggy Bank Project
+                </span>
+            </a>
 
-        <p>
-            <?= h((string)$completedLessonCount) ?>
-            /
-            <?= h((string)$lessonCount) ?>
-            lessons complete
-        </p>
+            <span
+                class="course-header-divider"
+                aria-hidden="true"
+            ></span>
+
+            <span class="course-header-breadcrumb">
+    Courses
+</span>
+
+            <span
+                class="course-header-chevron"
+                aria-hidden="true"
+            >
+    ›
+</span>
+
+            <strong class="course-header-course-name">
+                <?= h($course->title) ?>
+            </strong>
+
+        </div>
+
+
+        <div class="course-header-progress">
+
+            <progress
+                class="course-progress-bar"
+                value="<?= h((string)$completedLessonCount) ?>"
+                max="<?= h((string)$lessonCount) ?>"
+                aria-label="Course progress"
+            >
+                <?= h((string)$completedLessonCount) ?>
+                of
+                <?= h((string)$lessonCount) ?>
+            </progress>
+
+            <span class="course-header-progress-count">
+                <?= h((string)$completedLessonCount) ?>
+                /
+                <?= h((string)$lessonCount) ?>
+            </span>
+
+        </div>
 
     </header>
 
@@ -87,18 +137,52 @@ $nextLesson = (
 
         <aside class="course-content-sidebar">
 
-            <h2>
-                <?= h($course->title) ?>
-            </h2>
+            <?= $this->Html->link(
+                '← All courses',
+                [
+                    'controller' => 'Courses',
+                    'action' => 'index',
+                ],
+                [
+                    'class' => 'course-sidebar-back',
+                ]
+            ) ?>
 
-            <p>
-                <?= h((string)$completedLessonCount) ?>
-                of
-                <?= h((string)$lessonCount) ?>
-                lessons complete
-            </p>
+            <div class="course-sidebar-summary">
 
-            <nav aria-label="Course lessons">
+                <h2>
+                    <?= h($course->title) ?>
+                </h2>
+
+                <div class="course-sidebar-progress">
+
+                    <span>
+                        <?= h((string)$completedLessonCount) ?>
+                        of
+                        <?= h((string)$lessonCount) ?>
+                        lessons complete
+                    </span>
+
+                    <progress
+                        class="course-sidebar-progress-bar"
+                        value="<?= h((string)$completedLessonCount) ?>"
+                        max="<?= h((string)$lessonCount) ?>"
+                        aria-label="Course lesson progress"
+                    >
+                        <?= h((string)$completedLessonCount) ?>
+                        of
+                        <?= h((string)$lessonCount) ?>
+                    </progress>
+
+                </div>
+
+            </div>
+
+
+            <nav
+                class="course-lessons-nav"
+                aria-label="Course lessons"
+            >
 
                 <ul>
 
@@ -106,7 +190,6 @@ $nextLesson = (
 
                         <?php
                         $progress = $progressByLesson[$lesson->id] ?? null;
-
                         $status = $progress?->status ?? 'not_started';
 
                         $isCurrent = (
@@ -122,15 +205,24 @@ $nextLesson = (
                             "
                         >
 
-                            <?php if ($status === 'completed'): ?>
-                                <span aria-hidden="true">
+                            <span
+                                class="course-lesson-status"
+                                aria-hidden="true"
+                            >
+                                <?php if ($status === 'completed'): ?>
+
                                     ✓
-                                </span>
-                            <?php elseif ($isCurrent): ?>
-                                <span aria-hidden="true">
-                                    →
-                                </span>
-                            <?php endif; ?>
+
+                                <?php elseif ($isCurrent): ?>
+
+                                    •
+
+                                <?php else: ?>
+
+                                    <?= h((string)$lesson->display_order) ?>
+
+                                <?php endif; ?>
+                            </span>
 
                             <?= $this->Html->link(
                                 $lesson->title,
@@ -146,8 +238,22 @@ $nextLesson = (
 
                     <?php endforeach; ?>
 
+
+                    <!-- Quiz remains display-only for now. -->
+
                     <li class="course-content-lesson course-content-quiz">
-                        Quiz
+
+                        <span
+                            class="course-lesson-status"
+                            aria-hidden="true"
+                        >
+                            ?
+                        </span>
+
+                        <span>
+                            Quiz
+                        </span>
+
                     </li>
 
                 </ul>
@@ -165,23 +271,41 @@ $nextLesson = (
 
             <header class="course-lesson-header">
 
-                <span>
-                    Read
+                <span class="course-lesson-type">
+                    Reading
                 </span>
 
-                <h2>
+                <h1>
                     <?= h($currentLesson->title) ?>
-                </h2>
+                </h1>
 
-                <p>
-                    <?= h((string)$currentLesson->estimated_minutes) ?>
-                    min
-                    ·
-                    Lesson
-                    <?= h((string)($currentIndex + 1)) ?>
-                    of
-                    <?= h((string)$lessonCount) ?>
-                </p>
+                <div class="course-lesson-meta">
+
+                    <span>
+                        📖 Read
+                    </span>
+
+                    <span aria-hidden="true">
+                        •
+                    </span>
+
+                    <span>
+                        <?= h((string)$currentLesson->estimated_minutes) ?>
+                        min
+                    </span>
+
+                    <span aria-hidden="true">
+                        •
+                    </span>
+
+                    <span>
+                        Lesson
+                        <?= h((string)($currentIndex + 1)) ?>
+                        of
+                        <?= h((string)$lessonCount) ?>
+                    </span>
+
+                </div>
 
             </header>
 
@@ -194,26 +318,21 @@ $nextLesson = (
 
                 <?php if (empty($currentLesson->lesson_blocks)): ?>
 
-                    <p>
-                        No lesson content is available yet.
-                    </p>
+                    <div class="course-content-empty">
+
+                        <span aria-hidden="true">
+                            📖
+                        </span>
+
+                        <p>
+                            No lesson content is available yet.
+                        </p>
+
+                    </div>
 
                 <?php else: ?>
 
                     <?php foreach ($currentLesson->lesson_blocks as $block): ?>
-
-                        <?php
-                        $supportedBlockTypes = [
-                            'text',
-                            'key_concept',
-                            'list',
-                            'steps',
-                            'comparison',
-                            'example',
-                            'callout',
-                            'table',
-                        ];
-                        ?>
 
                         <?php if (in_array(
                             $block->block_type,
@@ -230,23 +349,24 @@ $nextLesson = (
 
                         <?php else: ?>
 
-                            <!--
-                                Safe fallback for block types that do not yet
-                                have a dedicated reusable element.
-                            -->
+                            <!-- Safe fallback for unsupported block types. -->
 
                             <section class="course-block">
 
                                 <?php if (!empty($block->title)): ?>
-                                    <h3>
+
+                                    <h2 class="course-block-title">
                                         <?= h($block->title) ?>
-                                    </h3>
+                                    </h2>
+
                                 <?php endif; ?>
 
                                 <?php if (!empty($block->body)): ?>
-                                    <p>
+
+                                    <p class="course-block-body">
                                         <?= h(strip_tags($block->body)) ?>
                                     </p>
+
                                 <?php endif; ?>
 
                             </section>
@@ -281,13 +401,17 @@ $nextLesson = (
                         ]
                     ) ?>
 
+                <?php else: ?>
+
+                    <span></span>
+
                 <?php endif; ?>
 
 
                 <?php if ($nextLesson): ?>
 
                     <?= $this->Form->postLink(
-                        'Next →',
+                        'Next lesson →',
                         [
                             'controller' => 'Courses',
                             'action' => 'completeLesson',
@@ -302,7 +426,7 @@ $nextLesson = (
                 <?php else: ?>
 
                     <?= $this->Form->postLink(
-                        'Complete Course',
+                        'Complete course',
                         [
                             'controller' => 'Courses',
                             'action' => 'completeLesson',

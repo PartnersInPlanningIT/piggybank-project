@@ -7,7 +7,7 @@
 <section class="course-block course-block-key-concept">
 
     <div class="course-block-label">
-        Key concept
+        💡 Key concept
     </div>
 
     <?php if (!empty($block->title)): ?>

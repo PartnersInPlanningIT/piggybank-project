@@ -7,7 +7,7 @@
 <section class="course-block course-block-example">
 
     <div class="course-block-label">
-        Real-life example
+        🌱 Real-life example
     </div>
 
     <?php if (!empty($block->title)): ?>

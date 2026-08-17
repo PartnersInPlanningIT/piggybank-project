@@ -3,11 +3,7 @@
  * @var \App\Model\Entity\LessonBlock $block
  */
 
-$items = json_decode($block->body ?? '[]', true);
-
-if (!is_array($items)) {
-    $items = [];
-}
+$items = json_decode((string)$block->body, true);
 ?>
 
 <section class="course-block course-block-list">
@@ -18,10 +14,10 @@ if (!is_array($items)) {
         </h3>
     <?php endif; ?>
 
-    <?php if ($items): ?>
-        <ul class="course-block-list-content">
+    <?php if (is_array($items)): ?>
+        <ul class="course-block-list-items">
             <?php foreach ($items as $item): ?>
-                <li><?= h($item) ?></li>
+                <li><?= h((string)$item) ?></li>
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>

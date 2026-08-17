@@ -3,10 +3,7 @@
  * @var \App\Model\Entity\LessonBlock $block
  */
 
-$comparison = json_decode($block->body ?? '{}', true);
-
-$left = $comparison['left'] ?? [];
-$right = $comparison['right'] ?? [];
+$comparison = json_decode((string)$block->body, true);
 ?>
 
 <section class="course-block course-block-comparison">
@@ -17,18 +14,36 @@ $right = $comparison['right'] ?? [];
         </h3>
     <?php endif; ?>
 
-    <div class="course-block-comparison-content">
+    <?php if (is_array($comparison)): ?>
 
-        <div class="course-block-comparison-item">
-            <strong><?= h($left['title'] ?? '') ?></strong>
-            <p><?= h($left['body'] ?? '') ?></p>
+        <div class="course-comparison-grid">
+
+            <?php if (!empty($comparison['left'])): ?>
+                <div class="course-comparison-item">
+                    <h4>
+                        <?= h((string)($comparison['left']['title'] ?? '')) ?>
+                    </h4>
+
+                    <p>
+                        <?= h((string)($comparison['left']['body'] ?? '')) ?>
+                    </p>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($comparison['right'])): ?>
+                <div class="course-comparison-item">
+                    <h4>
+                        <?= h((string)($comparison['right']['title'] ?? '')) ?>
+                    </h4>
+
+                    <p>
+                        <?= h((string)($comparison['right']['body'] ?? '')) ?>
+                    </p>
+                </div>
+            <?php endif; ?>
+
         </div>
 
-        <div class="course-block-comparison-item">
-            <strong><?= h($right['title'] ?? '') ?></strong>
-            <p><?= h($right['body'] ?? '') ?></p>
-        </div>
-
-    </div>
+    <?php endif; ?>
 
 </section>

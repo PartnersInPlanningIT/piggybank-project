@@ -3,10 +3,10 @@
  * @var \App\Model\Entity\LessonBlock $block
  */
 
-$table = json_decode($block->body ?? '{}', true);
+$tableData = json_decode((string)$block->body, true);
 
-$headers = $table['headers'] ?? [];
-$rows = $table['rows'] ?? [];
+$headers = $tableData['headers'] ?? [];
+$rows = $tableData['rows'] ?? [];
 ?>
 
 <section class="course-block course-block-table">
@@ -17,36 +17,30 @@ $rows = $table['rows'] ?? [];
         </h3>
     <?php endif; ?>
 
-    <?php if ($headers && $rows): ?>
+    <?php if (!empty($headers) && !empty($rows)): ?>
 
-        <div class="course-block-table-wrapper">
-
-            <table>
+        <div class="course-table-wrapper">
+            <table class="course-content-table">
 
                 <thead>
                 <tr>
                     <?php foreach ($headers as $header): ?>
-                        <th><?= h($header) ?></th>
+                        <th><?= h((string)$header) ?></th>
                     <?php endforeach; ?>
                 </tr>
                 </thead>
 
                 <tbody>
-
                 <?php foreach ($rows as $row): ?>
-
                     <tr>
                         <?php foreach ($row as $cell): ?>
-                            <td><?= h($cell) ?></td>
+                            <td><?= h((string)$cell) ?></td>
                         <?php endforeach; ?>
                     </tr>
-
                 <?php endforeach; ?>
-
                 </tbody>
 
             </table>
-
         </div>
 
     <?php endif; ?>
