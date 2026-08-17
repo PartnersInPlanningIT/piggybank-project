@@ -1,5 +1,13 @@
 <?php
+/**
+ * @var \App\View\AppView $this
+ * @var iterable<\App\Model\Entity\Course> $courses
+ */
+
 $this->assign('title', 'The Piggy Bank Project');
+
+// $courseCount = count($courses);
+
 ?>
 
 <!-- TODO: Turn inline svgs into own files to make code more reusable; also adjust styling for auth sections -->
@@ -85,7 +93,8 @@ $this->assign('title', 'The Piggy Bank Project');
     </div>
 </section>
 
-<!-- WHAT YOU'LL LEARN (COURSES) -->
+<!-- WHAT YOU'LL LEARN (CURRICULUM) -->
+ <!-- TODO: Update to match actual courses -->
 <section class="section-padding container">
     <div class="section-header">
         <div class="badge badge-teal">Curriculum</div>
@@ -132,7 +141,7 @@ $this->assign('title', 'The Piggy Bank Project');
                     <em class="text-italic-accent">for everyone.</em>
                 </h2>
             </div>
-            <a href="#" class="link-teal">
+            <a href="/courses" class="link-teal">
                 Browse all courses
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -142,219 +151,9 @@ $this->assign('title', 'The Piggy Bank Project');
 
         <!-- Replaced .grid-4 with .scrollable-row -->
         <div class="scrollable-row courses-grid">
-            <!-- Course Card 1 -->
-            <div class="course-card">
-                <div class="course-card-header" style="background: linear-gradient(135deg, #7B6FC4 0%, #5A54A0 100%);">
-                    <div class="course-card-badge">FREE</div>
-                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                        <rect x="8" y="10" width="32" height="28" rx="3" stroke="white" stroke-width="2.5" />
-                        <line x1="8" y1="18" x2="40" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="16" y1="10" x2="16" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="32" y1="10" x2="32" y2="18" stroke="white" stroke-width="2.5" />
-                        <rect x="14" y="24" width="8" height="6" rx="1" fill="white" opacity="0.6" />
-                        <rect x="26" y="24" width="8" height="6" rx="1" fill="white" opacity="0.4" />
-                    </svg>
-                </div>
-                <div class="course-card-body">
-                    <h3 class="course-title">Budgeting Basics</h3>
-                    <p class="course-desc">Take control of your money with a simple, stress-free budget.</p>
-                    <div class="course-tags">
-                        <span class="course-tag">Tracking Expenses</span>
-                        <span class="course-tag">Needs vs Wants</span>
-                    </div>
-                    <div class="course-rating">
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <span class="rating-score">4.9</span>
-                        <span class="rating-count">(102)</span>
-                    </div>
-                    <div class="course-meta">
-                        <span>⏱ 12 hours</span>
-                        <span>📖 6 lessons</span>
-                    </div>
-                </div>
-            </div>
-
-
-             <div class="course-card">
-                <div class="course-card-header" style="background: linear-gradient(135deg, #7B6FC4 0%, #5A54A0 100%);">
-                    <div class="course-card-badge">FREE</div>
-                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                        <rect x="8" y="10" width="32" height="28" rx="3" stroke="white" stroke-width="2.5" />
-                        <line x1="8" y1="18" x2="40" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="16" y1="10" x2="16" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="32" y1="10" x2="32" y2="18" stroke="white" stroke-width="2.5" />
-                        <rect x="14" y="24" width="8" height="6" rx="1" fill="white" opacity="0.6" />
-                        <rect x="26" y="24" width="8" height="6" rx="1" fill="white" opacity="0.4" />
-                    </svg>
-                </div>
-                <div class="course-card-body">
-                    <h3 class="course-title">Budgeting Basics</h3>
-                    <p class="course-desc">Take control of your money with a simple, stress-free budget.</p>
-                    <div class="course-tags">
-                        <span class="course-tag">Tracking Expenses</span>
-                        <span class="course-tag">Needs vs Wants</span>
-                    </div>
-                    <div class="course-rating">
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <span class="rating-score">4.9</span>
-                        <span class="rating-count">(102)</span>
-                    </div>
-                    <div class="course-meta">
-                        <span>⏱ 12 hours</span>
-                        <span>📖 6 lessons</span>
-                    </div>
-                </div>
-            </div>
-
-             <div class="course-card">
-                <div class="course-card-header" style="background: linear-gradient(135deg, #7B6FC4 0%, #5A54A0 100%);">
-                    <div class="course-card-badge">FREE</div>
-                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                        <rect x="8" y="10" width="32" height="28" rx="3" stroke="white" stroke-width="2.5" />
-                        <line x1="8" y1="18" x2="40" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="16" y1="10" x2="16" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="32" y1="10" x2="32" y2="18" stroke="white" stroke-width="2.5" />
-                        <rect x="14" y="24" width="8" height="6" rx="1" fill="white" opacity="0.6" />
-                        <rect x="26" y="24" width="8" height="6" rx="1" fill="white" opacity="0.4" />
-                    </svg>
-                </div>
-                <div class="course-card-body">
-                    <h3 class="course-title">Budgeting Basics</h3>
-                    <p class="course-desc">Take control of your money with a simple, stress-free budget.</p>
-                    <div class="course-tags">
-                        <span class="course-tag">Tracking Expenses</span>
-                        <span class="course-tag">Needs vs Wants</span>
-                    </div>
-                    <div class="course-rating">
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <span class="rating-score">4.9</span>
-                        <span class="rating-count">(102)</span>
-                    </div>
-                    <div class="course-meta">
-                        <span>⏱ 12 hours</span>
-                        <span>📖 6 lessons</span>
-                    </div>
-                </div>
-            </div>
-
-             <div class="course-card">
-                <div class="course-card-header" style="background: linear-gradient(135deg, #7B6FC4 0%, #5A54A0 100%);">
-                    <div class="course-card-badge">FREE</div>
-                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                        <rect x="8" y="10" width="32" height="28" rx="3" stroke="white" stroke-width="2.5" />
-                        <line x1="8" y1="18" x2="40" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="16" y1="10" x2="16" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="32" y1="10" x2="32" y2="18" stroke="white" stroke-width="2.5" />
-                        <rect x="14" y="24" width="8" height="6" rx="1" fill="white" opacity="0.6" />
-                        <rect x="26" y="24" width="8" height="6" rx="1" fill="white" opacity="0.4" />
-                    </svg>
-                </div>
-                <div class="course-card-body">
-                    <h3 class="course-title">Budgeting Basics</h3>
-                    <p class="course-desc">Take control of your money with a simple, stress-free budget.</p>
-                    <div class="course-tags">
-                        <span class="course-tag">Tracking Expenses</span>
-                        <span class="course-tag">Needs vs Wants</span>
-                    </div>
-                    <div class="course-rating">
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <span class="rating-score">4.9</span>
-                        <span class="rating-count">(102)</span>
-                    </div>
-                    <div class="course-meta">
-                        <span>⏱ 12 hours</span>
-                        <span>📖 6 lessons</span>
-                    </div>
-                </div>
-            </div>
-
-             <div class="course-card">
-                <div class="course-card-header" style="background: linear-gradient(135deg, #7B6FC4 0%, #5A54A0 100%);">
-                    <div class="course-card-badge">FREE</div>
-                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                        <rect x="8" y="10" width="32" height="28" rx="3" stroke="white" stroke-width="2.5" />
-                        <line x1="8" y1="18" x2="40" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="16" y1="10" x2="16" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="32" y1="10" x2="32" y2="18" stroke="white" stroke-width="2.5" />
-                        <rect x="14" y="24" width="8" height="6" rx="1" fill="white" opacity="0.6" />
-                        <rect x="26" y="24" width="8" height="6" rx="1" fill="white" opacity="0.4" />
-                    </svg>
-                </div>
-                <div class="course-card-body">
-                    <h3 class="course-title">Budgeting Basics</h3>
-                    <p class="course-desc">Take control of your money with a simple, stress-free budget.</p>
-                    <div class="course-tags">
-                        <span class="course-tag">Tracking Expenses</span>
-                        <span class="course-tag">Needs vs Wants</span>
-                    </div>
-                    <div class="course-rating">
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <span class="rating-score">4.9</span>
-                        <span class="rating-count">(102)</span>
-                    </div>
-                    <div class="course-meta">
-                        <span>⏱ 12 hours</span>
-                        <span>📖 6 lessons</span>
-                    </div>
-                </div>
-            </div>
-
-             <div class="course-card">
-                <div class="course-card-header" style="background: linear-gradient(135deg, #7B6FC4 0%, #5A54A0 100%);">
-                    <div class="course-card-badge">FREE</div>
-                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                        <rect x="8" y="10" width="32" height="28" rx="3" stroke="white" stroke-width="2.5" />
-                        <line x1="8" y1="18" x2="40" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="16" y1="10" x2="16" y2="18" stroke="white" stroke-width="2.5" />
-                        <line x1="32" y1="10" x2="32" y2="18" stroke="white" stroke-width="2.5" />
-                        <rect x="14" y="24" width="8" height="6" rx="1" fill="white" opacity="0.6" />
-                        <rect x="26" y="24" width="8" height="6" rx="1" fill="white" opacity="0.4" />
-                    </svg>
-                </div>
-                <div class="course-card-body">
-                    <h3 class="course-title">Budgeting Basics</h3>
-                    <p class="course-desc">Take control of your money with a simple, stress-free budget.</p>
-                    <div class="course-tags">
-                        <span class="course-tag">Tracking Expenses</span>
-                        <span class="course-tag">Needs vs Wants</span>
-                    </div>
-                    <div class="course-rating">
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--teal)"><path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.2l-3.7 2.1.7-4.1-3-2.9 4.2-.7z" /></svg>
-                        <span class="rating-score">4.9</span>
-                        <span class="rating-count">(102)</span>
-                    </div>
-                    <div class="course-meta">
-                        <span>⏱ 12 hours</span>
-                        <span>📖 6 lessons</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Repeat .course-card elements here as needed -->
+            <?php foreach ($courses as $course): ?>
+                <?= $this->element('course_card', ['course' => $course]) ?>
+            <?php endforeach; ?>
 
         </div>
     </div>

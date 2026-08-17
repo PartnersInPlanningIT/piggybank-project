@@ -4,13 +4,6 @@
 INSERT INTO `users` (`id`, `first_name`, `last_name`, `email`, `password`, `role`, `status`)
 VALUES ('550e8400-e29b-41d4-a716-446655440000', 'Admin', 'User', 'admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'active');
 
--- Insert categories
-INSERT INTO `course_categories` (`id`, `name`, `slug`, `display_order`)
-VALUES (1, 'Budgeting', 'budgeting', 1),
-       (2, 'Saving', 'saving', 2),
-       (3, 'Superannuation', 'superannuation', 3),
-       (4, 'Investing', 'investing', 4);
-
 -- Insert tags
 INSERT INTO `tags` (`id`, `name`, `slug`)
 VALUES (1, 'Budgeting', 'budgeting'),
@@ -33,7 +26,7 @@ VALUES (1, 1), -- Budgeting 101: Budgeting
        (2, 2), -- Saving Strategies: Saving
        (3, 3), -- Superannuation: Superannuation
        (4, 4), -- Investing for Future: Investing
-       (5, 31); -- Advanced Budgeting: Budgeting
+       (5, 1); -- Advanced Budgeting: Budgeting
 
 -- Insert reviews
 INSERT INTO `course_reviews` (`user_id`, `course_id`, `rating`, `review_text`, `status`)

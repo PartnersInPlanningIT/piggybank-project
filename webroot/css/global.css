@@ -606,6 +606,7 @@ body {
     min-height: 110px;
     padding: var(--spacing-3xl) var(--spacing-2xl);
     position: relative;
+    background: linear-gradient(135deg, #7b6fc4 0%, #5a54a0 100%);
 }
 
 .course-card-badge {

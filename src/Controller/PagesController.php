@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -14,6 +15,7 @@ declare(strict_types=1);
  * @since     0.2.9
  * @license   https://opensource.org/licenses/mit-license.php MIT License
  */
+
 namespace App\Controller;
 
 use Cake\Core\Configure;
@@ -28,6 +30,8 @@ use Cake\View\Exception\MissingTemplateException;
  * This controller will render views from templates/Pages/
  *
  * @link https://book.cakephp.org/5/en/controllers/pages-controller.html
+ *
+ * @property \App\Model\Table\CoursesTable $Courses
  */
 class PagesController extends AppController
 {
@@ -40,7 +44,7 @@ class PagesController extends AppController
     {
         parent::initialize();
 
-        $this->Authentication->allowUnauthenticated(['display']);
+        $this->Authentication->allowUnauthenticated(['display', 'home']);
     }
 
     /**
@@ -81,5 +85,17 @@ class PagesController extends AppController
             }
             throw new NotFoundException();
         }
+    }
+
+    public function home()
+    {
+        $coursesTable = $this->fetchTable('Courses');
+
+        $courses = $coursesTable
+            ->find('all')
+            ->contain(['Tags', 'Lessons'])
+            ->toArray();
+
+        $this->set(compact('courses'));
     }
 }
