@@ -12,6 +12,16 @@ $search = $this->request->getQuery('search');
 $tag = $this->request->getQuery('tag');
 ?>
 
+<?php if ($this->request->getQuery('courseUnavailable')): ?>
+    <?= $this->element('flash/toast', [
+        'message' => 'This course does not have any lessons available yet.',
+        'params' => [
+            'delay' => 6000,
+        ],
+        'type' => 'warning',
+    ]) ?>
+<?php endif; ?>
+
 <div class="courses-page">
 
     <section class="courses-hero">

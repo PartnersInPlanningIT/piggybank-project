@@ -119,12 +119,38 @@ class CoursesController extends AppController
             ]);
         }
 
+        /*
+         * Load the course and check that it has published lessons
+         * before creating an enrolment.
+         */
         $course = $this->Courses->find()
             ->where([
                 'Courses.slug' => $courseSlug,
                 'Courses.status' => 'published',
             ])
+            ->contain([
+                'Lessons' => function ($query) {
+                    return $query
+                        ->where([
+                            'Lessons.status' => 'published',
+                        ])
+                        ->orderBy([
+                            'Lessons.display_order' => 'ASC',
+                        ]);
+                },
+            ])
             ->firstOrFail();
+
+        /*
+         * Do not enrol users into courses that have no
+         * published lesson content yet.
+         */
+        if (empty($course->lessons)) {
+            $this->Flash->error(__('This course does not have any lessons available yet.'));
+            return $this->redirect([
+                'action' => 'index',
+            ]);
+        }
 
         $enrolmentsTable = $this->Courses->Enrolments;
 
@@ -176,9 +202,6 @@ class CoursesController extends AppController
         ?string $courseSlug = null,
         ?string $lessonSlug = null
     ) {
-        /*
-         * Get the currently logged-in user.
-         */
         $identity = $this->request->getAttribute('identity');
         $userId = $identity?->getIdentifier();
 
@@ -189,15 +212,6 @@ class CoursesController extends AppController
             ]);
         }
 
-        /*
-         * Load:
-         *
-         * Course
-         * ├── Lessons
-         * │   └── LessonBlocks
-         * └── Current user's Enrolment
-         *     └── LessonProgress
-         */
         $course = $this->Courses->find()
             ->where([
                 'Courses.slug' => $courseSlug,
@@ -239,15 +253,8 @@ class CoursesController extends AppController
             ])
             ->firstOrFail();
 
-        /*
-         * Because user/course is unique, there should be at most
-         * one active enrolment for this user and course.
-         */
         $enrolment = $course->enrolments[0] ?? null;
 
-        /*
-         * Automatic enrolment is outside the current scope.
-         */
         if (!$enrolment) {
             $this->Flash->error(
                 __('You are not enrolled in this course.')
@@ -261,21 +268,22 @@ class CoursesController extends AppController
         $lessons = $course->lessons;
 
         /*
-         * Course must contain at least one published lesson.
+         * Friendly handling for empty courses.
          */
         if (empty($lessons)) {
-            throw new NotFoundException(
-                __('This course has no published lessons.')
+            $this->Flash->error(
+                __('This course does not have any lessons available yet.')
             );
+
+            return $this->redirect([
+                'action' => 'index',
+            ]);
         }
 
-        /*
-         * Determine which lesson should be displayed.
-         */
         $currentLesson = null;
 
         /*
-         * If the URL specifies a lesson, find that lesson.
+         * If the URL specifies a lesson, load that lesson.
          */
         if ($lessonSlug !== null) {
             foreach ($lessons as $lesson) {
@@ -285,10 +293,6 @@ class CoursesController extends AppController
                 }
             }
 
-            /*
-             * Prevent loading a lesson that does not belong
-             * to this course.
-             */
             if (!$currentLesson) {
                 throw new NotFoundException(
                     __('Lesson not found.')
@@ -296,9 +300,8 @@ class CoursesController extends AppController
             }
         } else {
             /*
-             * No lesson supplied.
-             *
-             * First try to resume a lesson marked in_progress.
+             * No lesson supplied:
+             * resume an in-progress lesson first.
              */
             foreach ($enrolment->lesson_progress as $progress) {
                 if ($progress->status === 'in_progress') {
@@ -312,17 +315,13 @@ class CoursesController extends AppController
             }
 
             /*
-             * If there is nothing to resume, start at Lesson 1.
+             * Otherwise start at the first lesson.
              */
             $currentLesson ??= $lessons[0];
         }
 
         /*
-         * Convert lesson progress into an easy lookup:
-         *
-         * $progressByLesson[1]
-         * $progressByLesson[2]
-         * etc.
+         * Index progress by lesson ID.
          */
         $progressByLesson = [];
 
@@ -331,15 +330,11 @@ class CoursesController extends AppController
         }
 
         /*
- * Track access to the current lesson.
- */
+         * Track access to the current lesson.
+         */
         $currentProgress = $progressByLesson[$currentLesson->id] ?? null;
 
         if ($currentProgress) {
-            /*
-             * Existing progress:
-             * update access time, but never downgrade completed lessons.
-             */
             if ($currentProgress->status !== 'completed') {
                 $currentProgress->status = 'in_progress';
                 $currentProgress->started_at ??= new \Cake\I18n\DateTime();
@@ -350,10 +345,6 @@ class CoursesController extends AppController
             $this->Courses->Enrolments->LessonProgress
                 ->saveOrFail($currentProgress);
         } else {
-            /*
-             * First time opening this lesson:
-             * create its progress record.
-             */
             $currentProgress = $this->Courses->Enrolments->LessonProgress
                 ->newEntity([
                     'enrolment_id' => $enrolment->id,
@@ -384,7 +375,7 @@ class CoursesController extends AppController
         $this->Courses->Enrolments->saveOrFail($enrolment);
 
         /*
-         * Calculate completed lesson count.
+         * Calculate course progress.
          */
         $completedLessonCount = 0;
 
@@ -396,12 +387,6 @@ class CoursesController extends AppController
 
         $lessonCount = count($lessons);
 
-
-        /*
-         * These variables will later be used by:
-         *
-         * templates/Courses/courses_content.php
-         */
         $this->set(compact(
             'course',
             'lessons',
@@ -438,9 +423,6 @@ class CoursesController extends AppController
             ]);
         }
 
-        /*
-         * Load course and published lessons in order.
-         */
         $course = $this->Courses->find()
             ->where([
                 'Courses.slug' => $courseSlug,
@@ -474,8 +456,16 @@ class CoursesController extends AppController
         }
 
         /*
-         * Find the current lesson and its position.
+         * Defensive check in case a course loses all lessons
+         * after enrolment.
          */
+        if (empty($course->lessons)) {
+            $this->Flash->error(__('This course does not have any lessons available yet.'));
+            return $this->redirect([
+                'action' => 'index',
+            ]);
+        }
+
         $currentLesson = null;
         $currentIndex = null;
 
@@ -497,9 +487,6 @@ class CoursesController extends AppController
             ->Enrolments
             ->LessonProgress;
 
-        /*
-         * Find or create progress for the current lesson.
-         */
         $currentProgress = $lessonProgressTable->find()
             ->where([
                 'enrolment_id' => $enrolment->id,
@@ -517,9 +504,6 @@ class CoursesController extends AppController
             ]);
         }
 
-        /*
-         * Complete the current lesson.
-         */
         $now = new \Cake\I18n\DateTime();
 
         $currentProgress->status = 'completed';
@@ -529,15 +513,9 @@ class CoursesController extends AppController
 
         $lessonProgressTable->saveOrFail($currentProgress);
 
-        /*
-         * Determine whether another lesson exists.
-         */
         $nextLesson = $course->lessons[$currentIndex + 1] ?? null;
 
         if ($nextLesson) {
-            /*
-             * Course is still in progress.
-             */
             $enrolment->status = 'in_progress';
             $enrolment->started_at ??= $now;
             $enrolment->last_accessed_at = $now;
