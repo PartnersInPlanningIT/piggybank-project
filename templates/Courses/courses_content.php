@@ -12,6 +12,8 @@
  * @var int $lessonCount
  */
 
+$this->Html->css('course-content', ['block' => true]);
+
 $currentIndex = null;
 
 foreach ($lessons as $index => $lesson) {

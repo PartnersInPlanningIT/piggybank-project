@@ -1,0 +1,461 @@
+/* =========================================================
+   COURSE CONTENT PAGE
+========================================================= */
+
+.course-content-page {
+    min-height: 100vh;
+    background: #f7f9fa;
+    color: var(--text);
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.course-content-header {
+    padding: 28px 32px;
+    border-bottom: 1px solid #e4eaed;
+    background: #fff;
+}
+
+.course-content-header > p:first-child {
+    margin-bottom: 10px;
+}
+
+.course-content-header > p:first-child a {
+    color: var(--teal);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.course-content-header > p:nth-child(2) {
+    margin-bottom: 10px;
+
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.course-content-header h1 {
+    margin: 0 0 10px;
+
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+}
+
+.course-content-header > p:last-child {
+    margin: 0;
+
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+
+/* =========================================================
+   MAIN LAYOUT
+========================================================= */
+
+.course-content-layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+
+    max-width: 1400px;
+    margin: 0 auto;
+
+    min-height: calc(100vh - 180px);
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.course-content-sidebar {
+    padding: 28px 22px;
+
+    border-right: 1px solid #e4eaed;
+
+    background: #fff;
+}
+
+.course-content-sidebar h2 {
+    margin: 0 0 8px;
+
+    font-size: 1.2rem;
+    line-height: 1.25;
+}
+
+.course-content-sidebar > p {
+    margin: 0 0 22px;
+
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.course-content-sidebar nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.course-content-lesson {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 9px 11px;
+
+    border-radius: 10px;
+
+    color: #66777e;
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.course-content-lesson a {
+    flex: 1;
+
+    color: inherit;
+    text-decoration: none;
+}
+
+.course-content-lesson:hover {
+    background: #f3f8f9;
+    color: var(--teal);
+}
+
+.course-content-lesson.active {
+    background: #e9f9fa;
+    color: var(--teal);
+}
+
+.course-content-lesson.completed {
+    color: #438b72;
+}
+
+.course-content-lesson.completed.active {
+    background: #e8f7f2;
+}
+
+.course-content-quiz {
+    margin-top: 8px;
+
+    border-top: 1px solid #edf0f1;
+    border-radius: 0;
+
+    color: #a3adb1;
+}
+
+
+/* =========================================================
+   MAIN LESSON AREA
+========================================================= */
+
+.course-content-main {
+    min-width: 0;
+
+    padding: 42px 48px 48px;
+
+    background: #fff;
+}
+
+.course-lesson-header {
+    max-width: 820px;
+    margin: 0 auto 30px;
+}
+
+.course-lesson-header > span {
+    display: inline-block;
+
+    margin-bottom: 8px;
+
+    color: var(--teal);
+
+    font-size: 0.7rem;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.course-lesson-header h2 {
+    margin: 0 0 10px;
+
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    line-height: 1.15;
+}
+
+.course-lesson-header p {
+    margin: 0;
+
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+
+/* =========================================================
+   LESSON BLOCK CONTAINER
+========================================================= */
+
+.course-lesson-blocks {
+    max-width: 820px;
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+
+/* =========================================================
+   GENERIC FALLBACK BLOCK
+========================================================= */
+
+.course-block {
+    padding: 22px 24px;
+
+    border: 1px solid #e7ecee;
+    border-radius: 14px;
+
+    background: #fff;
+}
+
+.course-block h3 {
+    margin: 0 0 10px;
+
+    font-size: 1.05rem;
+}
+
+.course-block p {
+    margin: 0;
+
+    color: var(--text-muted);
+    line-height: 1.65;
+}
+
+
+/* =========================================================
+   FOOTER NAVIGATION
+========================================================= */
+
+.course-content-footer {
+    max-width: 820px;
+    margin: 36px auto 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding-top: 24px;
+
+    border-top: 1px solid #e7ecee;
+}
+
+.course-content-previous,
+.course-content-next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+    padding: 10px 18px;
+
+    border-radius: 10px;
+
+    font-size: 0.82rem;
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+.course-content-previous {
+    border: 1px solid #dce5e8;
+
+    background: #fff;
+    color: #66777e;
+}
+
+.course-content-previous:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+}
+
+.course-content-next {
+    margin-left: auto;
+
+    border: 1px solid var(--teal);
+
+    background: var(--teal);
+    color: #fff;
+}
+
+.course-content-next:hover {
+    opacity: 0.92;
+    color: #fff;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+    .course-content-header {
+        padding: 24px;
+    }
+
+    .course-content-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .course-content-sidebar {
+        padding: 24px 16px;
+    }
+
+    .course-content-main {
+        padding: 34px 28px 40px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+    .course-content-header {
+        padding: 22px 18px;
+    }
+
+    .course-content-header h1 {
+        font-size: 2rem;
+    }
+
+    .course-content-layout {
+        display: block;
+    }
+
+    .course-content-sidebar {
+        padding: 18px;
+
+        border-right: 0;
+        border-bottom: 1px solid #e4eaed;
+    }
+
+    .course-content-sidebar nav {
+        overflow-x: auto;
+        padding-bottom: 4px;
+
+        scrollbar-width: none;
+    }
+
+    .course-content-sidebar nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .course-content-sidebar nav ul {
+        flex-direction: row;
+        gap: 8px;
+
+        width: max-content;
+    }
+
+    .course-content-lesson {
+        flex: 0 0 auto;
+
+        min-height: 38px;
+        padding: 8px 12px;
+
+        border: 1px solid #e5ecef;
+        border-radius: 999px;
+
+        background: #fff;
+    }
+
+    .course-content-lesson.active {
+        border-color: var(--teal);
+        background: var(--teal);
+        color: #fff;
+    }
+
+    .course-content-lesson.completed {
+        border-color: #b9ddd0;
+    }
+
+    .course-content-quiz {
+        margin-top: 0;
+
+        border-top: 1px solid #e5ecef;
+        border-radius: 999px;
+    }
+
+    .course-content-main {
+        padding: 28px 18px 34px;
+    }
+
+    .course-lesson-header {
+        margin-bottom: 24px;
+    }
+
+    .course-lesson-blocks {
+        gap: 16px;
+    }
+
+    .course-content-footer {
+        margin-top: 28px;
+        padding-top: 20px;
+    }
+
+    .course-content-previous,
+    .course-content-next {
+        flex: 1;
+
+        padding-inline: 12px;
+    }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 420px) {
+    .course-content-header {
+        padding-inline: 16px;
+    }
+
+    .course-content-sidebar {
+        padding-inline: 16px;
+    }
+
+    .course-content-main {
+        padding-inline: 16px;
+    }
+
+    .course-lesson-header h2 {
+        font-size: 1.7rem;
+    }
+
+    .course-content-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .course-content-previous,
+    .course-content-next {
+        width: 100%;
+    }
+}
