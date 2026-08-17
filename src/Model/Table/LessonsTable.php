@@ -55,6 +55,7 @@ class LessonsTable extends Table
         ]);
         $this->hasMany('LessonBlocks', [
             'foreignKey' => 'lesson_id',
+            'sort' => ['LessonBlocks.display_order' => 'ASC'],
         ]);
         $this->hasMany('LessonProgress', [
             'foreignKey' => 'lesson_id',

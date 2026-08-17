@@ -2,7 +2,7 @@
 
 -- Insert a test user
 INSERT INTO `users` (`id`, `first_name`, `last_name`, `email`, `password`, `role`, `status`)
-VALUES ('550e8400-e29b-41d4-a716-446655440000', 'Admin', 'User', 'admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'active');
+VALUES ('d252a1e9-f84d-4776-8a9c-feb565b2356e', 'Admin', 'User', 'admin@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'active');
 
 -- Insert tags
 INSERT INTO `tags` (`id`, `name`, `slug`)
