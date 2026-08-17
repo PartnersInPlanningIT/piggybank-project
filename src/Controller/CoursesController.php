@@ -100,6 +100,69 @@ class CoursesController extends AppController
     }
 
     /**
+     * Enrol the current user or resume their existing enrolment.
+     *
+     * @param string|null $courseSlug Course slug.
+     * @return \Cake\Http\Response
+     */
+    public function enrolOrResume(?string $courseSlug = null)
+    {
+        $this->request->allowMethod(['post']);
+
+        $identity = $this->request->getAttribute('identity');
+        $userId = $identity?->getIdentifier();
+
+        if (!$userId) {
+            return $this->redirect([
+                'controller' => 'Users',
+                'action' => 'login',
+            ]);
+        }
+
+        $course = $this->Courses->find()
+            ->where([
+                'Courses.slug' => $courseSlug,
+                'Courses.status' => 'published',
+            ])
+            ->firstOrFail();
+
+        $enrolmentsTable = $this->Courses->Enrolments;
+
+        $enrolment = $enrolmentsTable->find()
+            ->where([
+                'Enrolments.user_id' => $userId,
+                'Enrolments.course_id' => $course->id,
+            ])
+            ->first();
+
+        /*
+         * No existing enrolment — create one.
+         */
+        if (!$enrolment) {
+            $now = new \Cake\I18n\DateTime();
+
+            $enrolment = $enrolmentsTable->newEntity([
+                'user_id' => $userId,
+                'course_id' => $course->id,
+                'status' => 'not_started',
+                'enrolled_at' => $now,
+                'last_accessed_at' => $now,
+            ]);
+
+            $enrolmentsTable->saveOrFail($enrolment);
+        }
+
+        /*
+         * Existing enrolment — content() handles resuming
+         * the correct lesson.
+         */
+        return $this->redirect([
+            'action' => 'content',
+            $course->slug,
+        ]);
+    }
+
+    /**
      * Course content method.
      *
      * Loads a published course, its lessons and lesson blocks,

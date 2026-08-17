@@ -11,6 +11,25 @@
     color: #fff;
 }
 
+.course-card-form {
+    margin: 0;
+    height: 100%;
+}
+
+.course-card-button {
+    width: 100%;
+    padding: 0;
+
+    border: 0;
+
+    text-align: left;
+    font: inherit;
+
+    background: none;
+
+    cursor: pointer;
+}
+
 /* =========================================================
    COURSES PAGE
 ========================================================= */
