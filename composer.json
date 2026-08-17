@@ -61,6 +61,7 @@
             "mysql -u emclean -ptest_password < config/schema/team151_app.sql",
             "bin/cake seeds run DefaultUsersSeed",
             "bin/cake seeds run ContentBlocksSeed"
-        ]
+        ],
+        "run-schema-v2": "php scripts/RunSchema.php"
     }
 }
