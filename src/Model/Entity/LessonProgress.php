@@ -28,6 +28,12 @@ use Cake\ORM\Entity;
  */
 class LessonProgress extends Entity
 {
+    public const STATUS_NOT_STARTED = 'not_started';
+
+    public const STATUS_IN_PROGRESS = 'in_progress';
+
+    public const STATUS_COMPLETED = 'completed';
+
     /**
      * Fields that can be mass assigned using newEntity() or patchEntity().
      *

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Cake\I18n\DateTime;
 use Migrations\BaseSeed;
 
 /**
@@ -82,6 +83,12 @@ class ContentBlocksSeed extends BaseSeed
             // Homepage
 
         ];
+
+        $modified = DateTime::now()->format('Y-m-d H:i:s');
+        foreach ($data as &$contentBlock) {
+            $contentBlock['modified'] = $modified;
+        }
+        unset($contentBlock);
 
         $table = $this->table('content_blocks');
         $table->insert($data)->save();

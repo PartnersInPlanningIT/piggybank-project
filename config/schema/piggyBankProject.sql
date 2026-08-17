@@ -1,15 +1,14 @@
--- Team151 local development database example.
+-- Legacy filename retained for compatibility.
 --
--- Import this file into MariaDB/MySQL using phpMyAdmin or the mysql client.
--- It is intended for a new local database and does not drop existing data.
--- No sample user is inserted: create one through /auth/register so CakePHP
--- hashes the password correctly and always assigns the learner role.
+-- New installations must use config/schema/team151_app.sql. This file keeps
+-- only the original minimal users-table example and now targets team151_app,
+-- so it cannot accidentally create the retired piggy_bank_project database.
 
-CREATE DATABASE IF NOT EXISTS `piggy_bank_project`
+CREATE DATABASE IF NOT EXISTS `team151_app`
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE `piggy_bank_project`;
+USE `team151_app`;
 
 CREATE TABLE `users` (
     `id` CHAR(36) NOT NULL,

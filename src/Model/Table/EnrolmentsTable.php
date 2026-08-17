@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
+use App\Model\Entity\Enrolment;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -17,7 +17,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\EnrolmentProgressSummaryTable&\Cake\ORM\Association\HasMany $EnrolmentProgressSummary
  * @property \App\Model\Table\LessonProgressTable&\Cake\ORM\Association\HasMany $LessonProgress
  * @property \App\Model\Table\QuizAttemptsTable&\Cake\ORM\Association\HasMany $QuizAttempts
- *
  * @method \App\Model\Entity\Enrolment newEmptyEntity()
  * @method \App\Model\Entity\Enrolment newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Enrolment> newEntities(array $data, array $options = [])
@@ -31,7 +30,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Enrolment>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Enrolment> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Enrolment>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Enrolment>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Enrolment>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Enrolment> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class EnrolmentsTable extends Table
@@ -67,6 +65,7 @@ class EnrolmentsTable extends Table
             'foreignKey' => 'enrolment_id',
         ]);
         $this->hasMany('LessonProgress', [
+            'dependent' => true,
             'foreignKey' => 'enrolment_id',
         ]);
         $this->hasMany('QuizAttempts', [
@@ -84,14 +83,24 @@ class EnrolmentsTable extends Table
     {
         $validator
             ->uuid('user_id')
+            ->requirePresence('user_id', 'create')
             ->notEmptyString('user_id');
 
         $validator
+            ->integer('course_id')
+            ->requirePresence('course_id', 'create')
             ->notEmptyString('course_id');
 
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
+            ->inList('status', [
+                Enrolment::STATUS_NOT_STARTED,
+                Enrolment::STATUS_IN_PROGRESS,
+                Enrolment::STATUS_COMPLETED,
+                Enrolment::STATUS_WITHDRAWN,
+            ])
+            ->requirePresence('status', 'create')
             ->notEmptyString('status');
 
         $validator
@@ -122,8 +131,14 @@ class EnrolmentsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['user_id', 'course_id']), ['errorField' => 'user_id', 'message' => __('This combination of user_id and course_id already exists')]);
-        $rules->add($rules->isUnique(['id', 'course_id']), ['errorField' => 'id', 'message' => __('This combination of id and course_id already exists')]);
+        $rules->add($rules->isUnique(['user_id', 'course_id']), [
+            'errorField' => 'user_id',
+            'message' => __('This combination of user_id and course_id already exists'),
+        ]);
+        $rules->add($rules->isUnique(['id', 'course_id']), [
+            'errorField' => 'id',
+            'message' => __('This combination of id and course_id already exists'),
+        ]);
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
         $rules->add($rules->existsIn(['course_id'], 'Courses'), ['errorField' => 'course_id']);
 

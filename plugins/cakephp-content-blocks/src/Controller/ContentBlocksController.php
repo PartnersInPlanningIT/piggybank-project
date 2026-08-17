@@ -35,6 +35,12 @@ class ContentBlocksController extends AppController
      */
     public function beforeFilter(EventInterface $event): void
     {
+        parent::beforeFilter($event);
+
+        $this->viewBuilder()->setLayout('admin');
+        $this->set('activeNav', 'admin');
+        $this->set('activeAdminNav', 'content');
+
         // If CakePHP Authorization\Authorization plugin is enabled,
         // ignore it, only if `ContentBlocks.ignoreAuthorization` is set to true
         $authorizationService = $this->getRequest()->getAttribute('authorization');
@@ -86,7 +92,7 @@ class ContentBlocksController extends AppController
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit(string $id = null)
+    public function edit(?string $id = null)
     {
 
 
@@ -174,7 +180,7 @@ class ContentBlocksController extends AppController
             ]));
     }
 
-    private function uploadFile(UploadedFileInterface $file, string $filenamePrefix = null)
+    private function uploadFile(UploadedFileInterface $file, ?string $filenamePrefix = null)
     {
 
 
@@ -331,7 +337,7 @@ class ContentBlocksController extends AppController
 
     public function delete(int $id): Response
     {
-        $redirect = $this->requireAdminLogin();
+        $redirect = $this->requireRole('admin');
         if ($redirect !== null) {
             return $redirect;
         }
@@ -346,6 +352,6 @@ class ContentBlocksController extends AppController
             $this->Flash->error(__('Unable to delete this content.'));
         }
 
-        return $this->redirect('/admin/manageContent');
+        return $this->redirect('/admin/manage-content');
     }
 }

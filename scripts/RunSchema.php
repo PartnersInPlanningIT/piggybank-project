@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 // scripts/RunSchema.php
 
 $configFile = dirname(__DIR__) . '/config/app_local.php';
@@ -17,26 +19,38 @@ $username = $matchesUser[1] ?? '';
 preg_match('/(?:password|password\')\s*(?:=>|=)\s*\'([^\']+)\'/', $content, $matchesPass);
 $password = $matchesPass[1] ?? '';
 
-if (empty($username) || empty($password)) {
-    echo "⚠️ Error: Could not find username or password in config.\n";
+if ($username === '') {
+    echo "⚠️ Error: Could not find the database username in config.\n";
     exit(1);
 }
 
 echo "✅ Username: {$username}\n";
-echo "✅ Password found.\n";
+echo $password === '' ? "✅ Using an empty database password.\n" : "✅ Password found.\n";
+
+$passwordOption = $password === '' ? '' : ' -p' . escapeshellarg($password);
+$mysqlBinary = 'mysql';
+$xamppMysql = dirname(__DIR__, 3) . '/mysql/bin/mysql.exe';
+if (PHP_OS_FAMILY === 'Windows' && is_file($xamppMysql)) {
+    $mysqlBinary = escapeshellarg($xamppMysql);
+}
+$mysqlCommand = $mysqlBinary . ' -u ' . escapeshellarg($username) . $passwordOption;
+
+$cakeBinary = dirname(__DIR__) . '/bin/cake';
+if (PHP_OS_FAMILY === 'Windows') {
+    $cakeBinary .= '.bat';
+}
+$cakeCommand = escapeshellarg($cakeBinary);
 
 // Define your list of commands
-// Notice: No spaces between -p and the password, and escapeshellarg safely wraps them.
 $commands = [
-    'mysql -u ' . escapeshellarg($username) . ' -p' . escapeshellarg($password) . ' < config/schema/piggy_bank_project.sql',
-    // 'mysql -u ' . escapeshellarg($username) . ' -p' . escapeshellarg($password) . ' < config/schema/sample-data2.sql',
-    "bin/cake seeds run DefaultUsersSeed",
-    "bin/cake seeds run ContentBlocksSeed"
+    'Importing the team151_app schema' => $mysqlCommand . ' < config/schema/team151_app.sql',
+    'Running the default users seed' => $cakeCommand . ' seeds run DefaultUsersSeed',
+    'Running the content blocks seed' => $cakeCommand . ' seeds run ContentBlocksSeed',
 ];
 
 // Run each command one by one
-foreach ($commands as $command) {
-    echo "🚀 Running: {$command}\n";
+foreach ($commands as $label => $command) {
+    echo "🚀 {$label}\n";
     passthru($command, $resultCode);
 
     // Stop the whole process if any command fails

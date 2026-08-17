@@ -50,7 +50,7 @@ return [
             'username' => 'my_app',
             'password' => 'secret',
 
-            'database' => 'my_app',
+            'database' => 'team151_app',
             /*
              * If not using the default 'public' schema with the PostgreSQL driver
              * set it here.

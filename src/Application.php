@@ -120,8 +120,8 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             'unauthenticatedRedirect' => Router::url([
                 'controller' => 'Auth',
                 'action' => 'login',
-                'plugin' => null,
-                'prefix' => null,
+                'plugin' => false,
+                'prefix' => false,
             ]),
             'queryParam' => 'redirect',
         ]);
@@ -142,8 +142,8 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             'loginUrl' => [
                 'controller' => 'Auth',
                 'action' => 'login',
-                'plugin' => null,
-                'prefix' => null,
+                'plugin' => false,
+                'prefix' => false,
             ],
         ]);
 

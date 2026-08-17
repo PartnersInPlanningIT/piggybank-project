@@ -6,29 +6,12 @@ namespace App\Test\Fixture;
 use Cake\TestSuite\Fixture\TestFixture;
 
 /**
- * CourseCategoriesFixture
+ * Course categories fixture.
+ *
+ * The table schema is supplied by the application migrations. Tests insert
+ * only the records needed for each scenario.
  */
 class CourseCategoriesFixture extends TestFixture
 {
-    /**
-     * Init method
-     *
-     * @return void
-     */
-    public function init(): void
-    {
-        $this->records = [
-            [
-                'id' => 1,
-                'name' => 'Lorem ipsum dolor sit amet',
-                'slug' => 'Lorem ipsum dolor sit amet',
-                'description' => 'Lorem ipsum dolor sit amet',
-                'display_order' => 1,
-                'is_active' => 1,
-                'created' => 1786780329,
-                'modified' => 1786780329,
-            ],
-        ];
-        parent::init();
-    }
+    public string $table = 'course_categories';
 }

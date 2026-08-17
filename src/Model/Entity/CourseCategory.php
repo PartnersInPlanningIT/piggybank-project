@@ -16,6 +16,8 @@ use Cake\ORM\Entity;
  * @property bool $is_active
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
+ *
+ * @property \App\Model\Entity\Course[] $courses
  */
 class CourseCategory extends Entity
 {
@@ -36,5 +38,6 @@ class CourseCategory extends Entity
         'is_active' => true,
         'created' => true,
         'modified' => true,
+        'courses' => true,
     ];
 }

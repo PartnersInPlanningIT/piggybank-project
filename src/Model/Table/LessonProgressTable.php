@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
+use App\Model\Entity\LessonProgress;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -15,7 +15,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\LessonsTable&\Cake\ORM\Association\BelongsTo $Lessons
  * @property \App\Model\Table\CoursesTable&\Cake\ORM\Association\BelongsTo $Courses
  * @property \App\Model\Table\LessonBlocksTable&\Cake\ORM\Association\BelongsTo $ResumeBlocks
- *
  * @method \App\Model\Entity\LessonProgress newEmptyEntity()
  * @method \App\Model\Entity\LessonProgress newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\LessonProgress> newEntities(array $data, array $options = [])
@@ -25,11 +24,10 @@ use Cake\Validation\Validator;
  * @method array<\App\Model\Entity\LessonProgress> patchEntities(iterable $entities, array $data, array $options = [])
  * @method \App\Model\Entity\LessonProgress|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
  * @method \App\Model\Entity\LessonProgress saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\LessonProgress>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LessonProgres>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\LessonProgress>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LessonProgres> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\LessonProgress>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LessonProgres>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\LessonProgress>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LessonProgres> deleteManyOrFail(iterable $entities, array $options = [])
- *
+ * @method iterable<\App\Model\Entity\LessonProgress>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LessonProgress>|false saveMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\LessonProgress>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LessonProgress> saveManyOrFail(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\LessonProgress>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LessonProgress>|false deleteMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\LessonProgress>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LessonProgress> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class LessonProgressTable extends Table
@@ -77,20 +75,33 @@ class LessonProgressTable extends Table
     public function validationDefault(Validator $validator): Validator
     {
         $validator
+            ->integer('enrolment_id')
+            ->requirePresence('enrolment_id', 'create')
             ->notEmptyString('enrolment_id');
 
         $validator
+            ->integer('lesson_id')
+            ->requirePresence('lesson_id', 'create')
             ->notEmptyString('lesson_id');
 
         $validator
+            ->integer('course_id')
+            ->requirePresence('course_id', 'create')
             ->notEmptyString('course_id');
 
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
+            ->inList('status', [
+                LessonProgress::STATUS_NOT_STARTED,
+                LessonProgress::STATUS_IN_PROGRESS,
+                LessonProgress::STATUS_COMPLETED,
+            ])
+            ->requirePresence('status', 'create')
             ->notEmptyString('status');
 
         $validator
+            ->integer('resume_block_id')
             ->allowEmptyString('resume_block_id');
 
         $validator
@@ -121,11 +132,16 @@ class LessonProgressTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['enrolment_id', 'lesson_id']), ['errorField' => 'enrolment_id', 'message' => __('This combination of enrolment_id and lesson_id already exists')]);
+        $rules->add($rules->isUnique(['enrolment_id', 'lesson_id']), [
+            'errorField' => 'enrolment_id',
+            'message' => __('This combination of enrolment_id and lesson_id already exists'),
+        ]);
         $rules->add($rules->existsIn(['enrolment_id'], 'Enrolments'), ['errorField' => 'enrolment_id']);
         $rules->add($rules->existsIn(['lesson_id'], 'Lessons'), ['errorField' => 'lesson_id']);
         $rules->add($rules->existsIn(['course_id'], 'Courses'), ['errorField' => 'course_id']);
-        $rules->add($rules->existsIn(['resume_block_id'], 'ResumeBlocks'), ['errorField' => 'resume_block_id']);
+        $rules->add($rules->existsInNullable(['resume_block_id'], 'ResumeBlocks'), [
+            'errorField' => 'resume_block_id',
+        ]);
 
         return $rules;
     }
