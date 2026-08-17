@@ -2,6 +2,11 @@
 /**
  * @var \App\Model\Entity\LessonBlock $block
  */
+
+$comparison = json_decode($block->body ?? '{}', true);
+
+$left = $comparison['left'] ?? [];
+$right = $comparison['right'] ?? [];
 ?>
 
 <section class="course-block course-block-comparison">
@@ -12,13 +17,18 @@
         </h3>
     <?php endif; ?>
 
-    <?php if (!empty($block->body)): ?>
-        <div class="course-block-comparison-content">
-            <?= strip_tags(
-                $block->body,
-                '<div><p><strong><span>'
-            ) ?>
+    <div class="course-block-comparison-content">
+
+        <div class="course-block-comparison-item">
+            <strong><?= h($left['title'] ?? '') ?></strong>
+            <p><?= h($left['body'] ?? '') ?></p>
         </div>
-    <?php endif; ?>
+
+        <div class="course-block-comparison-item">
+            <strong><?= h($right['title'] ?? '') ?></strong>
+            <p><?= h($right['body'] ?? '') ?></p>
+        </div>
+
+    </div>
 
 </section>

@@ -3,10 +3,10 @@
  * @var \App\Model\Entity\LessonBlock $block
  */
 
-$tableBody = strip_tags(
-    $block->body ?? '',
-    '<table><thead><tbody><tr><th><td>'
-);
+$table = json_decode($block->body ?? '{}', true);
+
+$headers = $table['headers'] ?? [];
+$rows = $table['rows'] ?? [];
 ?>
 
 <section class="course-block course-block-table">
@@ -17,10 +17,38 @@ $tableBody = strip_tags(
         </h3>
     <?php endif; ?>
 
-    <?php if (!empty($tableBody)): ?>
+    <?php if ($headers && $rows): ?>
+
         <div class="course-block-table-wrapper">
-            <?= $tableBody ?>
+
+            <table>
+
+                <thead>
+                <tr>
+                    <?php foreach ($headers as $header): ?>
+                        <th><?= h($header) ?></th>
+                    <?php endforeach; ?>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <?php foreach ($rows as $row): ?>
+
+                    <tr>
+                        <?php foreach ($row as $cell): ?>
+                            <td><?= h($cell) ?></td>
+                        <?php endforeach; ?>
+                    </tr>
+
+                <?php endforeach; ?>
+
+                </tbody>
+
+            </table>
+
         </div>
+
     <?php endif; ?>
 
 </section>

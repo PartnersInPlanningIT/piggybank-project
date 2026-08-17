@@ -18,7 +18,7 @@
 
     <?php if (!empty($block->body)): ?>
         <p class="course-block-body">
-            <?= h(strip_tags($block->body)) ?>
+            <?= h($block->body) ?>
         </p>
     <?php endif; ?>
 

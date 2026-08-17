@@ -3,10 +3,11 @@
  * @var \App\Model\Entity\LessonBlock $block
  */
 
-$body = trim(strip_tags(
-    $block->body ?? '',
-    '<ul><ol><li>'
-));
+$items = json_decode($block->body ?? '[]', true);
+
+if (!is_array($items)) {
+    $items = [];
+}
 ?>
 
 <section class="course-block course-block-list">
@@ -17,10 +18,12 @@ $body = trim(strip_tags(
         </h3>
     <?php endif; ?>
 
-    <?php if ($body !== ''): ?>
-        <div class="course-block-list-content">
-            <?= $body ?>
-        </div>
+    <?php if ($items): ?>
+        <ul class="course-block-list-content">
+            <?php foreach ($items as $item): ?>
+                <li><?= h($item) ?></li>
+            <?php endforeach; ?>
+        </ul>
     <?php endif; ?>
 
 </section>
