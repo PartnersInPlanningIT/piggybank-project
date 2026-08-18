@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 namespace App;
 
+use App\Authenticator\CaptchaFormAuthenticator;
 use App\Middleware\HostHeaderMiddleware;
 use Authentication\AuthenticationService;
 use Authentication\AuthenticationServiceInterface;
@@ -133,7 +134,7 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
 
         // Check the session before attempting credentials submitted by the form.
         $service->loadAuthenticator('Authentication.Session');
-        $service->loadAuthenticator('Authentication.Form', [
+        $service->loadAuthenticator(CaptchaFormAuthenticator::class, [
             'identifier' => [
                 'className' => 'Authentication.Password',
                 'fields' => $authenticationFields,

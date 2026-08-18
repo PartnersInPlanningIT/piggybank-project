@@ -1,7 +1,10 @@
 <?php
 /**
  * @var \App\View\AppView $this
+ * @var array{id: string, question: string, expires_at: int} $captcha
  */
+
+use App\Security\NumericCaptcha;
 
 $this->assign('title', 'Log in');
 $this->Html->css('auth', ['block' => true]);
@@ -51,6 +54,24 @@ $this->Html->css('auth', ['block' => true]);
                                 <i class="fas fa-eye" aria-hidden="true"></i>
                             </button>
                         </div>
+
+                        <?= $this->Form->hidden(NumericCaptcha::ID_FIELD, [
+                            'value' => $captcha['id'],
+                        ]) ?>
+                        <?= $this->Form->control(NumericCaptcha::ANSWER_FIELD, [
+                            'type' => 'text',
+                            'label' => [
+                                'text' => 'Security check: ' . $captcha['question'],
+                                'class' => 'form-label',
+                            ],
+                            'class' => 'form-control',
+                            'required' => true,
+                            'inputmode' => 'numeric',
+                            'pattern' => '[0-9]{1,2}',
+                            'maxlength' => 2,
+                            'autocomplete' => 'off',
+                            'value' => '',
+                        ]) ?>
 
                         <?= $this->Flash->render() ?>
                     </fieldset>

@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Authenticator\CaptchaFormAuthenticator;
 use App\Model\Entity\User;
 use App\Model\Table\UsersTable;
+use App\Security\NumericCaptcha;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
 use Cake\Mailer\Mailer;
@@ -27,6 +29,13 @@ class AuthController extends AppController
     private UsersTable $Users;
 
     /**
+     * Arithmetic captcha challenge service.
+     *
+     * @var \App\Security\NumericCaptcha
+     */
+    private NumericCaptcha $captcha;
+
+    /**
      * Controller initialization.
      *
      * @return void
@@ -43,6 +52,7 @@ class AuthController extends AppController
         ]);
 
         $this->Users = $this->fetchTable('Users');
+        $this->captcha = new NumericCaptcha();
     }
 
     /**
@@ -61,38 +71,61 @@ class AuthController extends AppController
         if ($this->request->is('post')) {
             $data = $this->request->getData();
 
+            $captchaIsValid = $this->captcha->consume(
+                $this->request->getSession(),
+                NumericCaptcha::CONTEXT_REGISTER,
+                $data[NumericCaptcha::ID_FIELD] ?? null,
+                $data[NumericCaptcha::ANSWER_FIELD] ?? null,
+            );
+
             /*
              * Prevent the public registration form from
-             * assigning an administrator role.
+             * assigning an administrator role or persisting
+             * the captcha transport fields.
              */
-            unset($data['role']);
+            unset(
+                $data['role'],
+                $data[NumericCaptcha::ID_FIELD],
+                $data[NumericCaptcha::ANSWER_FIELD],
+            );
 
             $user = $this->Users->patchEntity(
                 $user,
-                $data
+                $data,
             );
 
             $user->set(
                 'role',
-                User::ROLE_LEARNER
+                User::ROLE_LEARNER,
             );
 
-            if ($this->Users->save($user)) {
-                $this->Flash->success(
-                    'You have been registered. Please log in.'
+            if (!$captchaIsValid) {
+                $this->Flash->error(
+                    'The security answer is incorrect. Please try the new question.',
                 );
+            } else {
+                if ($this->Users->save($user)) {
+                    $this->Flash->success(
+                        'You have been registered. Please log in.',
+                    );
 
-                return $this->redirect([
-                    'action' => 'login',
-                ]);
+                    return $this->redirect([
+                        'action' => 'login',
+                    ]);
+                }
+
+                $this->Flash->error(
+                    'The user could not be registered. Please, try again.',
+                );
             }
-
-            $this->Flash->error(
-                'The user could not be registered. Please, try again.'
-            );
         }
 
-        $this->set(compact('user'));
+        $captcha = $this->captcha->create(
+            $this->request->getSession(),
+            NumericCaptcha::CONTEXT_REGISTER,
+        );
+
+        $this->set(compact('user', 'captcha'));
 
         return null;
     }
@@ -386,10 +419,29 @@ class AuthController extends AppController
             $result &&
             !$result->isValid()
         ) {
-            $this->Flash->error(
-                'Email address and/or password is incorrect. Please try again.'
-            );
+            if (
+                in_array(
+                    CaptchaFormAuthenticator::ERROR_INVALID_CAPTCHA,
+                    $result->getErrors(),
+                    true,
+                )
+            ) {
+                $this->Flash->error(
+                    'The security answer is incorrect. Please try the new question.',
+                );
+            } else {
+                $this->Flash->error(
+                    'Email address and/or password is incorrect. Please try again.',
+                );
+            }
         }
+
+        $captcha = $this->captcha->create(
+            $this->request->getSession(),
+            NumericCaptcha::CONTEXT_LOGIN,
+        );
+
+        $this->set(compact('captcha'));
 
         return null;
     }
