@@ -2,19 +2,18 @@
 /**
  * @var \App\Model\Entity\Course $course
  */
+
+$courseUrl = $this->Url->build([
+    'controller' => 'Courses',
+    'action' => 'content',
+    $course->slug,
+]);
 ?>
 
-<?= $this->Form->create(null, [
-    'url' => [
-        'controller' => 'Courses',
-        'action' => 'enrolOrResume',
-        $course->slug,
-    ],
-    'class' => 'course-card-form',
-]) ?>
+<div class="course-card-form">
 
-    <button
-        type="submit"
+    <a
+        href="<?= h($courseUrl) ?>"
         class="course-card course-card-button"
         aria-label="<?= h('Open ' . $course->title) ?>"
     >
@@ -27,16 +26,73 @@
                 </div>
             <?php endif; ?>
 
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                <rect x="8" y="10" width="32" height="28" rx="3" stroke="white" stroke-width="2.5" />
-                <line x1="8" y1="18" x2="40" y2="18" stroke="white" stroke-width="2.5" />
-                <line x1="16" y1="10" x2="16" y2="18" stroke="white" stroke-width="2.5" />
-                <line x1="32" y1="10" x2="32" y2="18" stroke="white" stroke-width="2.5" />
-                <rect x="14" y="24" width="8" height="6" rx="1" fill="white" opacity="0.6" />
-                <rect x="26" y="24" width="8" height="6" rx="1" fill="white" opacity="0.4" />
+            <svg
+                width="48"
+                height="48"
+                viewBox="0 0 48 48"
+                fill="none"
+                aria-hidden="true"
+            >
+                <rect
+                    x="8"
+                    y="10"
+                    width="32"
+                    height="28"
+                    rx="3"
+                    stroke="white"
+                    stroke-width="2.5"
+                />
+
+                <line
+                    x1="8"
+                    y1="18"
+                    x2="40"
+                    y2="18"
+                    stroke="white"
+                    stroke-width="2.5"
+                />
+
+                <line
+                    x1="16"
+                    y1="10"
+                    x2="16"
+                    y2="18"
+                    stroke="white"
+                    stroke-width="2.5"
+                />
+
+                <line
+                    x1="32"
+                    y1="10"
+                    x2="32"
+                    y2="18"
+                    stroke="white"
+                    stroke-width="2.5"
+                />
+
+                <rect
+                    x="14"
+                    y="24"
+                    width="8"
+                    height="6"
+                    rx="1"
+                    fill="white"
+                    opacity="0.6"
+                />
+
+                <rect
+                    x="26"
+                    y="24"
+                    width="8"
+                    height="6"
+                    rx="1"
+                    fill="white"
+                    opacity="0.4"
+                />
             </svg>
 
         </div>
+
 
         <div class="course-card-body">
 
@@ -48,31 +104,44 @@
                 <?= h($course->short_description) ?>
             </p>
 
+
             <div class="course-tags">
+
                 <?php foreach ($course->tags as $tag): ?>
+
                     <span class="course-tag">
-                    <?= h($tag->name) ?>
-                </span>
+                        <?= h($tag->name) ?>
+                    </span>
+
                 <?php endforeach; ?>
+
             </div>
 
-            <div class="course-meta">
-            <span>
-                <?= $this->element('icons/star') ?>
-                Beginner-friendly
-            </span>
-            </div>
 
             <div class="course-meta">
-                <span>⏱️ Self-paced</span>
 
                 <span>
-                📖 <?= count($course->lessons ?? []) ?> lessons
-            </span>
+                    <?= $this->element('icons/star') ?>
+                    Beginner-friendly
+                </span>
+
+            </div>
+
+
+            <div class="course-meta">
+
+                <span>
+                    ⏱️ Self-paced
+                </span>
+
+                <span>
+                    📖 <?= count($course->lessons ?? []) ?> lessons
+                </span>
+
             </div>
 
         </div>
 
-    </button>
+    </a>
 
-<?= $this->Form->end() ?>
+</div>

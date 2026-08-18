@@ -949,9 +949,48 @@
    TABLET
 ========================================================= */
 
+/* =========================================================
+   MEDIUM DESKTOP
+   Prevent header crowding before tablet breakpoint
+========================================================= */
+
+@media (max-width: 1300px) {
+
+    .course-content-header {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(360px, 500px)
+            minmax(0, 1fr);
+
+        padding-inline: 22px;
+    }
+
+    .course-header-brand {
+        gap: 9px;
+    }
+
+    .course-header-brand-name {
+        display: none;
+    }
+
+    .course-header-progress {
+        width: 100%;
+        max-width: 500px;
+    }
+
+    .course-header-breadcrumb,
+    .course-header-course-name {
+        font-size: 0.78rem;
+    }
+}
+
 @media (max-width: 1050px) {
 
     .course-content-header {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(260px, 390px);
+
         padding-inline: 22px;
     }
 
@@ -959,18 +998,24 @@
         display: none;
     }
 
-    .course-content-layout {
-        grid-template-columns: 245px minmax(0, 1fr);
+    .course-header-progress {
+        grid-column: 2;
+
+        width: 100%;
+        max-width: 390px;
     }
 
-    .course-header-progress {
-        width: min(330px, 32vw);
+    .course-header-course-name {
+        max-width: 150px;
+    }
+
+    .course-content-layout {
+        grid-template-columns: 245px minmax(0, 1fr);
     }
 
     .course-content-main {
         padding: 44px 30px 56px;
     }
-
 }
 
 

@@ -1214,26 +1214,380 @@ WHERE c.slug = 'smart-saving'
       AND lb.display_order = 4
 );
 
+-- ============================================================
+-- SECOND SAMPLE COURSE — SAVING SMARTER
+-- Used to test automatic enrolment + resume behaviour.
+-- No enrolment/progress data is seeded for this course.
+-- ============================================================
+
+INSERT INTO courses (
+    category_id,
+    title,
+    slug,
+    short_description,
+    description,
+    difficulty,
+    is_free,
+    status,
+    display_order
+)
+SELECT
+    cc.id,
+    'Saving Smarter',
+    'saving-smarter',
+    'Build practical saving habits and learn how to prepare for financial goals.',
+    'A beginner-friendly course covering saving goals, emergency funds and practical saving strategies.',
+    'beginner',
+    TRUE,
+    'published',
+    20
+FROM course_categories cc
+WHERE cc.slug = 'saving'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM courses c
+    WHERE c.slug = 'saving-smarter'
+);
+
 
 -- ============================================================
--- OPTIONAL VERIFICATION — SECOND COURSE
+-- SAVING SMARTER — LESSON 1
+-- ============================================================
+
+INSERT INTO lessons (
+    course_id,
+    title,
+    slug,
+    summary,
+    estimated_minutes,
+    display_order,
+    is_preview,
+    status
+)
+SELECT
+    c.id,
+    'Setting a Savings Goal',
+    'setting-a-savings-goal',
+    'Learn how to turn something you want to achieve into a realistic savings target.',
+    8,
+    1,
+    FALSE,
+    'published'
+FROM courses c
+WHERE c.slug = 'saving-smarter'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lessons l
+    WHERE l.course_id = c.id
+      AND l.slug = 'setting-a-savings-goal'
+);
+
+
+-- ============================================================
+-- SAVING SMARTER — LESSON 2
+-- ============================================================
+
+INSERT INTO lessons (
+    course_id,
+    title,
+    slug,
+    summary,
+    estimated_minutes,
+    display_order,
+    is_preview,
+    status
+)
+SELECT
+    c.id,
+    'Building an Emergency Fund',
+    'building-an-emergency-fund',
+    'Understand why emergency savings matter and how to start building them.',
+    10,
+    2,
+    FALSE,
+    'published'
+FROM courses c
+WHERE c.slug = 'saving-smarter'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lessons l
+    WHERE l.course_id = c.id
+      AND l.slug = 'building-an-emergency-fund'
+);
+
+
+-- ============================================================
+-- LESSON 1 BLOCKS — SETTING A SAVINGS GOAL
+-- ============================================================
+
+-- TEXT
+
+INSERT INTO lesson_blocks (
+    lesson_id,
+    block_type,
+    title,
+    body,
+    display_order
+)
+SELECT
+    l.id,
+    'text',
+    'Why saving goals help',
+    'A clear savings goal gives your saving a purpose. Instead of simply trying to spend less, you know what you are working towards and how much you need.',
+    1
+FROM lessons l
+         INNER JOIN courses c
+                    ON c.id = l.course_id
+WHERE c.slug = 'saving-smarter'
+  AND l.slug = 'setting-a-savings-goal'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lesson_blocks lb
+    WHERE lb.lesson_id = l.id
+      AND lb.display_order = 1
+);
+
+
+-- KEY CONCEPT
+
+INSERT INTO lesson_blocks (
+    lesson_id,
+    block_type,
+    title,
+    body,
+    display_order
+)
+SELECT
+    l.id,
+    'key_concept',
+    NULL,
+    'A useful savings goal identifies what you are saving for, how much you need and when you want to reach the goal.',
+    2
+FROM lessons l
+         INNER JOIN courses c
+                    ON c.id = l.course_id
+WHERE c.slug = 'saving-smarter'
+  AND l.slug = 'setting-a-savings-goal'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lesson_blocks lb
+    WHERE lb.lesson_id = l.id
+      AND lb.display_order = 2
+);
+
+
+-- STEPS
+
+INSERT INTO lesson_blocks (
+    lesson_id,
+    block_type,
+    title,
+    body,
+    display_order
+)
+SELECT
+    l.id,
+    'steps',
+    'Create your savings goal',
+    '[
+        "Choose what you are saving for.",
+        "Work out how much money you need.",
+        "Choose a realistic target date.",
+        "Calculate how much you need to save regularly."
+    ]',
+    3
+FROM lessons l
+         INNER JOIN courses c
+                    ON c.id = l.course_id
+WHERE c.slug = 'saving-smarter'
+  AND l.slug = 'setting-a-savings-goal'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lesson_blocks lb
+    WHERE lb.lesson_id = l.id
+      AND lb.display_order = 3
+);
+
+
+-- EXAMPLE
+
+INSERT INTO lesson_blocks (
+    lesson_id,
+    block_type,
+    title,
+    body,
+    display_order
+)
+SELECT
+    l.id,
+    'example',
+    NULL,
+    'If you want to save $600 over six months, you could aim to save about $100 each month.',
+    4
+FROM lessons l
+         INNER JOIN courses c
+                    ON c.id = l.course_id
+WHERE c.slug = 'saving-smarter'
+  AND l.slug = 'setting-a-savings-goal'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lesson_blocks lb
+    WHERE lb.lesson_id = l.id
+      AND lb.display_order = 4
+);
+
+
+-- ============================================================
+-- LESSON 2 BLOCKS — BUILDING AN EMERGENCY FUND
+-- ============================================================
+
+-- TEXT
+
+INSERT INTO lesson_blocks (
+    lesson_id,
+    block_type,
+    title,
+    body,
+    display_order
+)
+SELECT
+    l.id,
+    'text',
+    'What is an emergency fund?',
+    'An emergency fund is money set aside for unexpected costs. It can help reduce the need to borrow money when something unplanned happens.',
+    1
+FROM lessons l
+         INNER JOIN courses c
+                    ON c.id = l.course_id
+WHERE c.slug = 'saving-smarter'
+  AND l.slug = 'building-an-emergency-fund'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lesson_blocks lb
+    WHERE lb.lesson_id = l.id
+      AND lb.display_order = 1
+);
+
+
+-- LIST
+
+INSERT INTO lesson_blocks (
+    lesson_id,
+    block_type,
+    title,
+    body,
+    display_order
+)
+SELECT
+    l.id,
+    'list',
+    'What could an emergency fund help with?',
+    '[
+        "Unexpected medical expenses.",
+        "Urgent repairs.",
+        "Replacing an essential item.",
+        "Temporary loss of income."
+    ]',
+    2
+FROM lessons l
+         INNER JOIN courses c
+                    ON c.id = l.course_id
+WHERE c.slug = 'saving-smarter'
+  AND l.slug = 'building-an-emergency-fund'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lesson_blocks lb
+    WHERE lb.lesson_id = l.id
+      AND lb.display_order = 2
+);
+
+
+-- KEY CONCEPT
+
+INSERT INTO lesson_blocks (
+    lesson_id,
+    block_type,
+    title,
+    body,
+    display_order
+)
+SELECT
+    l.id,
+    'key_concept',
+    NULL,
+    'You do not need to build a large emergency fund immediately. Starting with a smaller target and contributing regularly can make the goal more manageable.',
+    3
+FROM lessons l
+         INNER JOIN courses c
+                    ON c.id = l.course_id
+WHERE c.slug = 'saving-smarter'
+  AND l.slug = 'building-an-emergency-fund'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lesson_blocks lb
+    WHERE lb.lesson_id = l.id
+      AND lb.display_order = 3
+);
+
+
+-- COMPARISON
+
+INSERT INTO lesson_blocks (
+    lesson_id,
+    block_type,
+    title,
+    body,
+    display_order
+)
+SELECT
+    l.id,
+    'comparison',
+    'Planned savings vs emergency savings',
+    '{
+        "left": {
+            "title": "Planned savings",
+            "body": "Money saved for something you expect, such as a holiday, device or future purchase."
+        },
+        "right": {
+            "title": "Emergency savings",
+            "body": "Money reserved for unexpected and important expenses."
+        }
+    }',
+    4
+FROM lessons l
+         INNER JOIN courses c
+                    ON c.id = l.course_id
+WHERE c.slug = 'saving-smarter'
+  AND l.slug = 'building-an-emergency-fund'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM lesson_blocks lb
+    WHERE lb.lesson_id = l.id
+      AND lb.display_order = 4
+);
+
+
+-- ============================================================
+-- VERIFY SECOND COURSE
 -- ============================================================
 
 SELECT
     c.title AS course,
     l.title AS lesson,
+    l.display_order AS lesson_order,
     lb.block_type,
-    lb.title,
-    lb.body
-FROM lesson_blocks lb
+    lb.title AS block_title,
+    lb.display_order AS block_order
+FROM courses c
          INNER JOIN lessons l
-                    ON l.id = lb.lesson_id
-         INNER JOIN courses c
-                    ON c.id = l.course_id
-WHERE c.slug = 'smart-saving'
+                    ON l.course_id = c.id
+         LEFT JOIN lesson_blocks lb
+                   ON lb.lesson_id = l.id
+WHERE c.slug = 'saving-smarter'
 ORDER BY
     l.display_order,
     lb.display_order;
+
 
 -- ============================================================
 -- OPTIONAL VERIFICATION QUERY
