@@ -89,7 +89,7 @@ class PagesController extends AppController
 
     public function home()
     {
-        $coursesTable = $this->fetchTable('courses');
+        $coursesTable = $this->fetchTable('Courses');
 
         /*
          * Only show published courses on the public homepage.
