@@ -2,11 +2,12 @@
 /**
  * @var \App\View\AppView $this
  * @var iterable<\App\Model\Entity\Course> $courses
+ * @var int $courseCount
+ * @var int $lessonCount
  */
 
 $this->assign('title', 'The Piggy Bank Project');
 
-// $courseCount = count($courses);
 
 ?>
 
@@ -75,12 +76,23 @@ $this->assign('title', 'The Piggy Bank Project');
 <section class="stats-bar">
     <div class="container grid-4 stats-container">
         <div class="stat-item">
-            <div class="stat-number">4</div>
-            <div class="stat-label">Core Modules</div>
+            <div class="stat-number">
+                <?= h((string)$courseCount) ?>
+            </div>
+
+            <div class="stat-label">
+                Courses
+            </div>
         </div>
+
         <div class="stat-item">
-            <div class="stat-number">24</div>
-            <div class="stat-label">Lessons</div>
+            <div class="stat-number">
+                <?= h((string)$lessonCount) ?>
+            </div>
+
+            <div class="stat-label">
+                Lessons
+            </div>
         </div>
         <div class="stat-item">
             <div class="stat-number">100%</div>
@@ -99,7 +111,7 @@ $this->assign('title', 'The Piggy Bank Project');
     <div class="section-header">
         <div class="badge badge-teal">Curriculum</div>
         <h2 class="title-secondary">What you'll learn</h2>
-        <p class="text-muted section-subtitle">Four essential modules. <em class="text-italic-accent">Real life skills.</em></p>
+        <p class="text-muted section-subtitle">Practical financial topics. <em class="text-italic-accent">Real life skills.</em></p>
     </div>
 
     <div class="grid-4">

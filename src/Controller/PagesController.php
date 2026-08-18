@@ -91,11 +91,44 @@ class PagesController extends AppController
     {
         $coursesTable = $this->fetchTable('Courses');
 
+        /*
+         * Only show published courses on the public homepage.
+         * Load published lessons so the homepage stats match
+         * the actual course content available to users.
+         */
         $courses = $coursesTable
             ->find('all')
-            ->contain(['Tags', 'Lessons'])
+            ->where([
+                'Courses.status' => 'published',
+            ])
+            ->contain([
+                'Tags',
+                'Lessons' => function ($query) {
+                    return $query->where([
+                        'Lessons.status' => 'published',
+                    ]);
+                },
+            ])
+            ->orderBy([
+                'Courses.display_order' => 'ASC',
+            ])
             ->toArray();
 
-        $this->set(compact('courses'));
+        /*
+         * Homepage statistics.
+         */
+        $courseCount = count($courses);
+
+        $lessonCount = 0;
+
+        foreach ($courses as $course) {
+            $lessonCount += count($course->lessons ?? []);
+        }
+
+        $this->set(compact(
+            'courses',
+            'courseCount',
+            'lessonCount'
+        ));
     }
 }
