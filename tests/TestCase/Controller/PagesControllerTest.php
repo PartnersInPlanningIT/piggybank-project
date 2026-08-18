@@ -49,11 +49,18 @@ class PagesControllerTest extends TestCase
      */
     public function testMissingTemplate()
     {
+        $debug = Configure::read('debug');
         Configure::write('debug', false);
-        $this->get('/pages/not_existing');
 
-        $this->assertResponseError();
-        $this->assertResponseContains('Error');
+        try {
+            $this->get('/pages/not_existing');
+
+            $this->assertResponseCode(404);
+            $this->assertResponseContains('404 · Page not found');
+            $this->assertResponseContains('Return home');
+        } finally {
+            Configure::write('debug', $debug);
+        }
     }
 
     /**

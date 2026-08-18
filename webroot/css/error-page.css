@@ -1,0 +1,212 @@
+/* =========================================
+   ERROR PAGE
+   ========================================= */
+
+.error-page {
+    display: grid;
+    align-items: center;
+    min-height: 60vh;
+    overflow: hidden;
+    padding: var(--spacing-7xl) 0;
+    background:
+        radial-gradient(circle at 85% 15%, var(--bg-teal-light), transparent 30%),
+        linear-gradient(180deg, var(--white) 0%, var(--bg-light) 100%);
+}
+
+.error-page-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(18rem, 0.9fr);
+    align-items: center;
+    gap: var(--spacing-7xl);
+}
+
+.error-page-copy {
+    max-width: 39rem;
+}
+
+.error-page-description {
+    max-width: 36rem;
+    margin: 0 0 var(--spacing-4xl);
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    line-height: 1.65;
+}
+
+.error-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-base);
+}
+
+.error-page-actions .btn {
+    min-width: 10rem;
+}
+
+.error-page-help {
+    margin: var(--spacing-3xl) 0 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.error-page-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 27rem;
+}
+
+.error-page-card {
+    position: relative;
+    display: flex;
+    width: min(100%, 25rem);
+    aspect-ratio: 1 / 1;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--spacing-4xl);
+    overflow: hidden;
+    border: 1px solid rgba(13, 129, 124, 0.18);
+    border-radius: var(--radius-4xl);
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 var(--spacing-2xl) var(--spacing-6xl) rgba(28, 28, 46, 0.12);
+    transform: rotate(2deg);
+}
+
+.error-page-card::before {
+    position: absolute;
+    top: calc(-1 * var(--spacing-7xl));
+    right: calc(-1 * var(--spacing-7xl));
+    width: 12rem;
+    height: 12rem;
+    border-radius: var(--radius-circle);
+    background: var(--bg-teal-light);
+    content: "";
+}
+
+.error-page-card-label {
+    position: relative;
+    color: var(--teal-text);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.error-page-code {
+    position: relative;
+    margin: var(--spacing-lg) 0;
+    color: var(--text-dark);
+    font-size: clamp(6rem, 16vw, 9rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.08em;
+}
+
+.error-page-card-rule {
+    position: relative;
+    width: var(--spacing-7xl);
+    height: var(--spacing-sm);
+    margin-bottom: var(--spacing-xl);
+    border-radius: var(--radius-full);
+    background: var(--teal);
+}
+
+.error-page-card-message {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-base);
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.error-page-card-icon {
+    display: inline-grid;
+    width: var(--spacing-4xl);
+    height: var(--spacing-4xl);
+    place-items: center;
+    border-radius: var(--radius-circle);
+    color: var(--white);
+    background: var(--teal-dark);
+}
+
+.error-page-coin {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    width: var(--spacing-7xl);
+    height: var(--spacing-7xl);
+    place-items: center;
+    border: var(--spacing-sm) solid var(--white);
+    border-radius: var(--radius-circle);
+    color: var(--teal-text);
+    background: var(--teal);
+    box-shadow: 0 var(--spacing-base) var(--spacing-3xl) rgba(28, 28, 46, 0.16);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.error-page-coin-top {
+    top: var(--spacing-2xl);
+    right: var(--spacing-lg);
+}
+
+.error-page-coin-bottom {
+    bottom: var(--spacing-3xl);
+    left: var(--spacing-lg);
+    width: var(--spacing-6xl);
+    height: var(--spacing-6xl);
+    background: var(--light-pink);
+    transform: rotate(-10deg);
+}
+
+@media (max-width: 768px) {
+    .error-page {
+        min-height: auto;
+        padding: var(--spacing-5xl) 0;
+    }
+
+    .error-page-layout {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-4xl);
+    }
+
+    .error-page-copy {
+        max-width: none;
+    }
+
+    .error-page-visual {
+        min-height: 22rem;
+    }
+
+    .error-page-card {
+        max-width: 21rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .error-page-actions {
+        flex-direction: column;
+    }
+
+    .error-page-actions .btn {
+        width: 100%;
+    }
+
+    .error-page-visual {
+        min-height: 19rem;
+    }
+
+    .error-page-card {
+        max-width: 18rem;
+        padding: var(--spacing-3xl);
+    }
+
+    .error-page-coin-top {
+        right: 0;
+    }
+
+    .error-page-coin-bottom {
+        left: 0;
+    }
+}
