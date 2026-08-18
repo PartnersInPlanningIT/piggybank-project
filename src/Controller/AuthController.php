@@ -220,8 +220,7 @@ class AuthController extends AppController
         if ($result && $result->isValid()) {
             $fallbackLocation = [
                 'controller' => 'Pages',
-                'action' => 'display',
-                'home',
+                'action' => 'home',
             ];
 
             return $this->redirect(
