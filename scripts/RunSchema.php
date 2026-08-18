@@ -28,7 +28,8 @@ echo "✅ Password found.\n";
 // Define your list of commands
 // Notice: No spaces between -p and the password, and escapeshellarg safely wraps them.
 $commands = [
-    'mysql -u ' . escapeshellarg($username) . ' -p' . escapeshellarg($password) . ' < config/schema/team151_app.sql',
+    'mysql -u ' . escapeshellarg($username) . ' -p' . escapeshellarg($password) . ' < config/schema/piggy_bank_project.sql',
+    // 'mysql -u ' . escapeshellarg($username) . ' -p' . escapeshellarg($password) . ' < config/schema/sample-data2.sql',
     "bin/cake seeds run DefaultUsersSeed",
     "bin/cake seeds run ContentBlocksSeed"
 ];

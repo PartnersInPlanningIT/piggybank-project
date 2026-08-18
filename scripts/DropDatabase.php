@@ -17,18 +17,22 @@ $username = $matchesUser[1] ?? '';
 preg_match('/(?:password|password\')\s*(?:=>|=)\s*\'([^\']+)\'/', $content, $matchesPass);
 $password = $matchesPass[1] ?? '';
 
-if (empty($username) || empty($password)) {
-    echo "⚠️ Error: Could not find username or password in config.\n";
+preg_match('/(?:database|database\')\s*(?:=>|=)\s*\'([^\']+)\'/', $content, $matchesDB);
+$database = $matchesDB[1] ?? '';
+
+if (empty($username) || empty($password) || empty($database)) {
+    echo "⚠️ Error: Could not find all required database credentials in config.\n";
     exit(1);
 }
 
 echo "✅ Username: {$username}\n";
-echo "✅ Password found.\n";
+echo "✅ Password: {$password}\n";
+echo "✅ Database: {$database}\n";
 
 // Define your list of commands
 // Notice: No spaces between -p and the password, and escapeshellarg safely wraps them.
 $commands = [
-    "mysql -u " . escapeshellarg($username) . " -p" . escapeshellarg($password) . " -e 'DROP DATABASE team151_app;'",
+    "mysql -u " . escapeshellarg($username) . " -p" . escapeshellarg($password) . " -e 'DROP DATABASE " . escapeshellarg($database) . ";'",
 ];
 
 // Run each command one by one
