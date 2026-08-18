@@ -77,8 +77,7 @@ $this->Html->css('auth', ['block' => true]);
                         </p>
                         <?= $this->Html->link('Return to home', [
                             'controller' => 'Pages',
-                            'action' => 'display',
-                            'home',
+                            'action' => 'home',
                         ], ['class' => 'auth-home-link']) ?>
                     </div>
                 </div>

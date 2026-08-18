@@ -2,7 +2,7 @@
     <div class="container">
         <div class="footer-grid-layout">
             <div>
-                <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'display', 'home', 'plugin' => null]) ?>" class="nav-brand mb-lg">
+                <a href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'home']) ?>" class="nav-brand mb-lg">
                     <?= $this->ContentBlock->image('header-logo', ['alt' => 'Logo', 'class' => 'footer-logo-img']) ?>
                     <span>The Piggy Bank Project</span>
                 </a>

@@ -226,8 +226,19 @@ CREATE TABLE `lesson_blocks` (
         ON UPDATE RESTRICT ON DELETE CASCADE,
     CONSTRAINT `chk_lesson_blocks_type`
         CHECK (`block_type` IN (
-            'text', 'image', 'video', 'callout', 'activity', 'download'
-        ))
+                                'text',
+                                'image',
+                                'video',
+                                'callout',
+                                'activity',
+                                'download',
+                                'key_concept',
+                                'list',
+                                'steps',
+                                'comparison',
+                                'example',
+                                'table'
+            ))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------

@@ -57,9 +57,51 @@ return function (RouteBuilder $routes): void {
          * its action called 'display', and we pass a param to select the view file
          * to use (in this case, templates/Pages/home.php)...
          */
-        $builder->connect('/', ['controller' => 'Pages', 'action' => 'home', 'home']);
+        $builder->connect('/', ['controller' => 'Pages', 'action' => 'home']);
         $builder->connect('/about-us', ['controller' => 'Pages', 'action' => 'display', 'about-us']);
         $builder->connect('/courses', ['controller' => 'Courses', 'action' => 'index']);
+        $builder->connect(
+            '/courses/{courseSlug}/enrol',
+            [
+                'controller' => 'Courses',
+                'action' => 'enrol',
+            ],
+            [
+                'pass' => ['courseSlug'],
+            ]
+        );
+
+        $builder->connect(
+            '/courses/{courseSlug}/{lessonSlug}/complete',
+            [
+                'controller' => 'Courses',
+                'action' => 'completeLesson',
+            ],
+            [
+                'pass' => ['courseSlug', 'lessonSlug'],
+            ]
+        );
+        $builder->connect(
+            '/courses/{courseSlug}',
+            [
+                'controller' => 'Courses',
+                'action' => 'content',
+            ],
+            [
+                'pass' => ['courseSlug'],
+            ]
+        );
+
+        $builder->connect(
+            '/courses/{courseSlug}/{lessonSlug}',
+            [
+                'controller' => 'Courses',
+                'action' => 'content',
+            ],
+            [
+                'pass' => ['courseSlug', 'lessonSlug'],
+            ]
+        );
         $builder->connect('/contact-us', ['controller' => 'Pages', 'action' => 'display', 'contact-us']);
 
         $builder->connect('/admin/manage-content', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']);

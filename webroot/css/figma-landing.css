@@ -2,56 +2,33 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap');
 
 @theme {
-  --color-teal: #00C0B8;
-  --color-teal-dark: #009E97;
-  --color-teal-light: #E0F7F6;
-  --color-teal-bg: #F0FAFA;
-  --font-sans: 'DM Sans', sans-serif;
-  --font-display: 'Fraunces', serif;
+    --color-teal: #00C0B8;
+    --color-teal-dark: #009E97;
+    --color-teal-light: #E0F7F6;
+    --color-teal-bg: #F0FAFA;
+    --font-sans: 'DM Sans', sans-serif;
+    --font-display: 'Fraunces', serif;
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
 html {
-  scroll-behavior: smooth;
+    scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
-  background: #ffffff;
-  color: #1C1C2E;
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
+    margin: 0;
+    padding: 0;
+
+    background: #ffffff;
+    color: #1C1C2E;
+
+    font-family: 'DM Sans', sans-serif;
+
+    -webkit-font-smoothing: antialiased;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-@media (max-width: 900px) {
-    .hero-grid { grid-template-columns: 1fr !important; }
-    .modules-grid { grid-template-columns: repeat(2, 1fr) !important; }
-    .courses-grid { grid-template-columns: repeat(2, 1fr) !important; }
-    .audience-grid { grid-template-columns: repeat(2, 1fr) !important; }
-    .footer-grid { grid-template-columns: 1fr 1fr !important; }
-  }
-  @media (max-width: 560px) {
-    .hidden-mobile { display: none !important; }
-    .modules-grid { grid-template-columns: 1fr !important; }
-    .courses-grid { grid-template-columns: 1fr !important; }
-    .audience-grid { grid-template-columns: 1fr !important; }
-    .footer-grid { grid-template-columns: 1fr !important; }
-  }

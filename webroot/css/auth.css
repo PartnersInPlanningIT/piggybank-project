@@ -34,11 +34,38 @@
     padding-bottom: var(--spacing-base);
 }
 
+.flash-toast-host {
+    position: fixed;
+    z-index: 1100;
+    top: 90px;
+    right: 24px;
+
+    width: min(380px, calc(100% - 32px));
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    pointer-events: none;
+}
+
 .flash-toast {
-    margin-bottom: var(--spacing-xl);
+    width: 100%;
+    margin: 0;
     padding: var(--spacing-base);
-    border-radius: var(--spacing-xs);
+
     border: 1px solid;
+    border-radius: var(--spacing-xs);
+
+    box-shadow: 0 12px 30px rgba(31, 55, 72, 0.12);
+
+    pointer-events: auto;
+}
+
+.flash-toast-warning {
+    background-color: var(--bs-warning-bg-subtle);
+    color: var(--bs-warning-text-emphasis);
+    border-color: var(--bs-warning-border-subtle);
 }
 
 .flash-toast-error {
@@ -140,6 +167,15 @@
 .auth-home-link {
     display: inline-block;
     margin-top: var(--spacing-sm);
+}
+
+@media (max-width: 600px) {
+    .flash-toast-host {
+        top: 75px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+    }
 }
 
 @media (min-width: 48rem) {
