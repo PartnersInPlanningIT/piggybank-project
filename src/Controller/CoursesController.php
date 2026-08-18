@@ -415,7 +415,8 @@ class CoursesController extends AppController
     public function completeLesson(
         ?string $courseSlug = null,
         ?string $lessonSlug = null
-    ) {
+    )
+    {
         $this->request->allowMethod(['post']);
 
         $identity = $this->request->getAttribute('identity');
@@ -535,8 +536,40 @@ class CoursesController extends AppController
         }
 
         /*
-         * Final lesson completed.
-         */
+  * Final lesson completed.
+  *
+  * Completing the course should guarantee that every
+  * published lesson in the course is marked completed.
+  */
+        foreach ($course->lessons as $lesson) {
+            $progress = $lessonProgressTable->find()
+                ->where([
+                    'enrolment_id' => $enrolment->id,
+                    'lesson_id' => $lesson->id,
+                ])
+                ->first();
+
+            if (!$progress) {
+                $progress = $lessonProgressTable->newEntity([
+                    'enrolment_id' => $enrolment->id,
+                    'lesson_id' => $lesson->id,
+                    'course_id' => $course->id,
+                    'status' => 'completed',
+                    'resume_offset_seconds' => 0,
+                    'started_at' => $now,
+                    'last_accessed_at' => $now,
+                    'completed_at' => $now,
+                ]);
+            } else {
+                $progress->status = 'completed';
+                $progress->started_at ??= $now;
+                $progress->last_accessed_at = $now;
+                $progress->completed_at ??= $now;
+            }
+
+            $lessonProgressTable->saveOrFail($progress);
+        }
+
         $enrolment->status = 'completed';
         $enrolment->started_at ??= $now;
         $enrolment->last_accessed_at = $now;
