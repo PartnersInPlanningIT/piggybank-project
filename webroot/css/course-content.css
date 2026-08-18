@@ -953,20 +953,20 @@
    MEDIUM DESKTOP
    Prevent header crowding before tablet breakpoint
 ========================================================= */
-
 @media (max-width: 1300px) {
 
     .course-content-header {
         grid-template-columns:
-            minmax(0, 1fr)
-            minmax(360px, 500px)
-            minmax(0, 1fr);
+            minmax(210px, 1fr)
+            minmax(320px, 460px)
+            minmax(120px, 1fr);
 
-        padding-inline: 22px;
+        gap: var(--spacing-lg);
+        padding-inline: var(--spacing-xl);
     }
 
     .course-header-brand {
-        gap: 9px;
+        gap: var(--spacing-md);
     }
 
     .course-header-brand-name {
@@ -975,7 +975,7 @@
 
     .course-header-progress {
         width: 100%;
-        max-width: 500px;
+        max-width: 460px;
     }
 
     .course-header-breadcrumb,
@@ -988,10 +988,12 @@
 
     .course-content-header {
         grid-template-columns:
-            minmax(0, 1fr)
-            minmax(260px, 390px);
+        minmax(180px, 1fr)
+        minmax(280px, 380px)
+        minmax(90px, 1fr);
 
-        padding-inline: 22px;
+        gap: var(--spacing-base);
+        padding-inline: var(--spacing-lg);
     }
 
     .course-header-brand-name {
@@ -999,10 +1001,8 @@
     }
 
     .course-header-progress {
-        grid-column: 2;
-
         width: 100%;
-        max-width: 390px;
+        max-width: 380px;
     }
 
     .course-header-course-name {
@@ -1018,6 +1018,23 @@
     }
 }
 
+@media (max-width: 900px) {
+
+    .course-content-header {
+        grid-template-columns:
+            minmax(150px, 1fr)
+            minmax(240px, 320px)
+            minmax(70px, 1fr);
+    }
+
+    .course-header-progress {
+        max-width: 320px;
+    }
+
+    .course-header-breadcrumb {
+        display: none;
+    }
+}
 
 /* =========================================================
    MOBILE
