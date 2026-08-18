@@ -1,14 +1,13 @@
--- Legacy filename retained for compatibility.
+-- Legacy minimal-schema filename retained for compatibility.
 --
--- New installations must use config/schema/team151_app.sql. This file keeps
--- only the original minimal users-table example and now targets team151_app,
--- so it cannot accidentally create the retired piggy_bank_project database.
+-- New installations must use config/schema/piggy_bank_project.sql. This file
+-- only contains the original users-table example and is not a complete schema.
 
-CREATE DATABASE IF NOT EXISTS `team151_app`
+CREATE DATABASE IF NOT EXISTS `piggy_bank_project`
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE `team151_app`;
+USE `piggy_bank_project`;
 
 CREATE TABLE `users` (
     `id` CHAR(36) NOT NULL,

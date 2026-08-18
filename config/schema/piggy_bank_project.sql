@@ -909,6 +909,39 @@ WHERE NOT EXISTS (
     WHERE `version` = 20260809220000 AND `plugin` IS NULL
 );
 
+INSERT INTO `cake_migrations` (
+    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
+)
+SELECT
+    20260817010000, 'CreateCourseCatalogueForAnalytics', NULL,
+    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
+WHERE NOT EXISTS (
+    SELECT 1 FROM `cake_migrations`
+    WHERE `version` = 20260817010000 AND `plugin` IS NULL
+);
+
+INSERT INTO `cake_migrations` (
+    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
+)
+SELECT
+    20260817011000, 'CreateLearningProgressForAnalytics', NULL,
+    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
+WHERE NOT EXISTS (
+    SELECT 1 FROM `cake_migrations`
+    WHERE `version` = 20260817011000 AND `plugin` IS NULL
+);
+
+INSERT INTO `cake_migrations` (
+    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
+)
+SELECT
+    20230402063959, 'ContentBlocksMigration', 'ContentBlocks',
+    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
+WHERE NOT EXISTS (
+    SELECT 1 FROM `cake_migrations`
+    WHERE `version` = 20230402063959 AND `plugin` = 'ContentBlocks'
+);
+
 -- ---------------------------------------------------------------------------
 -- Stable catalogue reference data (no users or learning history)
 -- ---------------------------------------------------------------------------

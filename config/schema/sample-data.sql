@@ -1,4 +1,4 @@
-USE `team151_app`;
+USE `piggy_bank_project`;
 
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
