@@ -17,8 +17,10 @@ class CoursesController extends AppController
     {
         parent::initialize();
 
-        $this->Authentication->allowUnauthenticated(['index']);
-    }
+        $this->Authentication->allowUnauthenticated([
+            'index',
+            'enrol',
+        ]);    }
 
 
 /**
@@ -113,12 +115,14 @@ class CoursesController extends AppController
         $userId = $identity?->getIdentifier();
 
         if (!$userId) {
+            $this->request->getSession()->write(
+                'PendingCourse.slug',
+                $courseSlug
+            );
+
             return $this->redirect([
                 'controller' => 'Auth',
                 'action' => 'login',
-                '?' => [
-                    'redirect' => $this->request->getRequestTarget(),
-                ],
             ]);
         }
 
@@ -256,10 +260,30 @@ class CoursesController extends AppController
 
         $enrolment = $course->enrolments[0] ?? null;
 
-        /*
- * Course content can only be accessed by an enrolled user.
- * Enrolment must occur through enrol().
- */
+        $session = $this->request->getSession();
+        $pendingCourseSlug = $session->read('PendingCourse.slug');
+
+        if (
+            !$enrolment &&
+            $pendingCourseSlug === $course->slug
+        ) {
+            $now = new \Cake\I18n\DateTime();
+
+            $enrolment = $this->Courses->Enrolments->newEntity([
+                'user_id' => $userId,
+                'course_id' => $course->id,
+                'status' => 'not_started',
+                'enrolled_at' => $now,
+                'last_accessed_at' => $now,
+            ]);
+
+            $this->Courses->Enrolments->saveOrFail($enrolment);
+
+            $enrolment->lesson_progress = [];
+
+            $session->delete('PendingCourse.slug');
+        }
+
         if (!$enrolment) {
             $this->Flash->warning(
                 __('Please enrol in this course before accessing its lessons.')
@@ -272,11 +296,9 @@ class CoursesController extends AppController
 
         $lessons = $course->lessons;
 
-        /*
-         * Friendly handling for empty courses.
-         */
+
         if (empty($lessons)) {
-            $this->Flash->error(
+            $this->Flash->warning(
                 __('This course does not have any lessons available yet.')
             );
 
@@ -287,9 +309,6 @@ class CoursesController extends AppController
 
         $currentLesson = null;
 
-        /*
-         * If the URL specifies a lesson, load that lesson.
-         */
         if ($lessonSlug !== null) {
             foreach ($lessons as $lesson) {
                 if ($lesson->slug === $lessonSlug) {
