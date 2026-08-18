@@ -10,7 +10,11 @@
  * @var array $progressByLesson
  * @var int $completedLessonCount
  * @var int $lessonCount
+ * @var bool $allLessonsCompleted
+ * @var \Cake\Datasource\EntityInterface|null $quiz
+ * @var \Cake\Datasource\EntityInterface|null $latestQuizAttempt
  */
+
 
 $this->Html->css('course-content', ['block' => true]);
 
@@ -38,6 +42,40 @@ $nextLesson = (
 )
     ? ($lessons[$currentIndex + 1] ?? null)
     : null;
+
+$quizLabel = 'Final quiz';
+$quizUrl = null;
+$quizCompleted = false;
+
+if ($quiz && $allLessonsCompleted) {
+    if (
+        $latestQuizAttempt &&
+        $latestQuizAttempt->status === 'submitted'
+    ) {
+        $quizCompleted = (bool)$latestQuizAttempt->passed;
+
+        $quizLabel = $quizCompleted
+            ? 'View quiz results'
+            : 'Review quiz attempt';
+
+        $quizUrl = [
+            'controller' => 'Courses',
+            'action' => 'quizResult',
+            $course->slug,
+            $latestQuizAttempt->id,
+        ];
+    } else {
+        $quizLabel = $latestQuizAttempt
+            ? 'Continue quiz'
+            : 'Attempt quiz';
+
+        $quizUrl = [
+            'controller' => 'Courses',
+            'action' => 'quiz',
+            $course->slug,
+        ];
+    }
+}
 
 $supportedBlockTypes = [
     'text',
@@ -239,21 +277,39 @@ $supportedBlockTypes = [
                     <?php endforeach; ?>
 
 
-                    <!-- Quiz remains display-only for now. -->
+                    <li class="
+    course-content-lesson
+    course-content-quiz
+    <?= $quizCompleted ? 'completed' : '' ?>
+    <?= !$quizUrl ? 'locked' : '' ?>
+">
+    <span
+        class="course-lesson-status"
+        aria-hidden="true"
+    >
+        <?= $quizCompleted ? '✓' : '?' ?>
+    </span>
 
-                    <li class="course-content-lesson course-content-quiz">
+                        <?php if ($quizUrl): ?>
 
-                        <span
-                            class="course-lesson-status"
-                            aria-hidden="true"
-                        >
-                            ?
-                        </span>
+                            <?= $this->Html->link(
+                                $quizLabel,
+                                $quizUrl
+                            ) ?>
 
-                        <span>
-                            Quiz
-                        </span>
+                        <?php else: ?>
 
+                            <span
+                                title="<?= h(
+                                    $quiz
+                                        ? 'Complete every lesson to unlock the final quiz.'
+                                        : 'No final quiz is currently available.'
+                                ) ?>"
+                            >
+            <?= h($quizLabel) ?>
+        </span>
+
+                        <?php endif; ?>
                     </li>
 
                 </ul>
@@ -425,18 +481,34 @@ $supportedBlockTypes = [
 
                 <?php else: ?>
 
-                    <?= $this->Form->postLink(
-                        'Complete course',
-                        [
-                            'controller' => 'Courses',
-                            'action' => 'completeLesson',
-                            $course->slug,
-                            $currentLesson->slug,
-                        ],
-                        [
-                            'class' => 'course-content-next',
-                        ]
-                    ) ?>
+                    <?php if ($allLessonsCompleted && $quizUrl): ?>
+
+                        <?= $this->Html->link(
+                            $quizLabel . ' →',
+                            $quizUrl,
+                            [
+                                'class' => 'course-content-next',
+                            ]
+                        ) ?>
+
+                    <?php else: ?>
+
+                        <?= $this->Form->postLink(
+                            $quiz
+                                ? 'Attempt quiz →'
+                                : 'Complete lesson',
+                            [
+                                'controller' => 'Courses',
+                                'action' => 'completeLesson',
+                                $course->slug,
+                                $currentLesson->slug,
+                            ],
+                            [
+                                'class' => 'course-content-next',
+                            ]
+                        ) ?>
+
+                    <?php endif; ?>
 
                 <?php endif; ?>
 

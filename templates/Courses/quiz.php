@@ -8,7 +8,7 @@
  * @var \App\Model\Entity\QuizAttempt $attempt
  * @var \App\Model\Entity\Enrolment $enrolment
  */
-
+$this->Html->css('course-quiz', ['block' => true]);
 $this->assign('title', $quiz->title);
 ?>
 

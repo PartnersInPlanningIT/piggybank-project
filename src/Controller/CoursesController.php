@@ -480,6 +480,35 @@ class CoursesController extends AppController
 
         $lessonCount = count($lessons);
 
+        $allLessonsCompleted = (
+            $lessonCount > 0 &&
+            $completedLessonCount === $lessonCount
+        );
+
+        $quiz = $this->Courses->Quizzes
+            ->find()
+            ->where([
+                'Quizzes.course_id' => $course->id,
+                'Quizzes.quiz_type' => 'course_final',
+                'Quizzes.status' => 'published',
+            ])
+            ->first();
+
+        $latestQuizAttempt = null;
+
+        if ($quiz) {
+            $latestQuizAttempt = $this->fetchTable('QuizAttempts')
+                ->find()
+                ->where([
+                    'QuizAttempts.quiz_id' => $quiz->id,
+                    'QuizAttempts.enrolment_id' => $enrolment->id,
+                ])
+                ->orderBy([
+                    'QuizAttempts.attempt_number' => 'DESC',
+                ])
+                ->first();
+        }
+
         $this->set(compact(
             'course',
             'lessons',
@@ -487,7 +516,10 @@ class CoursesController extends AppController
             'enrolment',
             'progressByLesson',
             'completedLessonCount',
-            'lessonCount'
+            'lessonCount',
+            'allLessonsCompleted',
+            'quiz',
+            'latestQuizAttempt'
         ));
 
         $this->render('courses_content');
@@ -1214,11 +1246,25 @@ class CoursesController extends AppController
                 'Courses.status' => 'published',
             ])
             ->contain([
+                'Lessons' => function ($query) {
+                    return $query
+                        ->where([
+                            'Lessons.status' => 'published',
+                        ])
+                        ->orderBy([
+                            'Lessons.display_order' => 'ASC',
+                        ]);
+                },
+
                 'Enrolments' => function ($query) use ($userId) {
-                    return $query->where([
-                        'Enrolments.user_id' => $userId,
-                        'Enrolments.status !=' => 'withdrawn',
-                    ]);
+                    return $query
+                        ->where([
+                            'Enrolments.user_id' => $userId,
+                            'Enrolments.status !=' => 'withdrawn',
+                        ])
+                        ->contain([
+                            'LessonProgress',
+                        ]);
                 },
             ])
             ->first();
@@ -1257,7 +1303,15 @@ class CoursesController extends AppController
                             'QuizResponses.question_id' => 'ASC',
                         ])
                         ->contain([
-                            'QuizQuestions',
+                            'QuizQuestions' => function ($query) {
+                                return $query->contain([
+                                    'QuizQuestionOptions' => function ($query) {
+                                        return $query->orderBy([
+                                            'QuizQuestionOptions.display_order' => 'ASC',
+                                        ]);
+                                    },
+                                ]);
+                            },
                             'QuizResponseOptions',
                         ]);
                 },
@@ -1272,11 +1326,33 @@ class CoursesController extends AppController
 
         $quiz = $attempt->quiz;
 
+        $lessons = $course->lessons ?? [];
+        $progressByLesson = [];
+
+        foreach (($enrolment->lesson_progress ?? []) as $progress) {
+            $progressByLesson[$progress->lesson_id] = $progress;
+        }
+
+        $lessonCount = count($lessons);
+        $completedLessonCount = 0;
+
+        foreach ($lessons as $lesson) {
+            $progress = $progressByLesson[$lesson->id] ?? null;
+
+            if ($progress?->status === 'completed') {
+                $completedLessonCount++;
+            }
+        }
+
         $this->set(compact(
             'course',
             'quiz',
             'attempt',
-            'enrolment'
+            'enrolment',
+            'lessons',
+            'progressByLesson',
+            'lessonCount',
+            'completedLessonCount'
         ));
     }
 
@@ -1310,11 +1386,25 @@ class CoursesController extends AppController
                 'Courses.status' => 'published',
             ])
             ->contain([
+                'Lessons' => function ($query) {
+                    return $query
+                        ->where([
+                            'Lessons.status' => 'published',
+                        ])
+                        ->orderBy([
+                            'Lessons.display_order' => 'ASC',
+                        ]);
+                },
+
                 'Enrolments' => function ($query) use ($userId) {
-                    return $query->where([
-                        'Enrolments.user_id' => $userId,
-                        'Enrolments.status !=' => 'withdrawn',
-                    ]);
+                    return $query
+                        ->where([
+                            'Enrolments.user_id' => $userId,
+                            'Enrolments.status !=' => 'withdrawn',
+                        ])
+                        ->contain([
+                            'LessonProgress',
+                        ]);
                 },
             ])
             ->first();
@@ -1586,9 +1676,8 @@ class CoursesController extends AppController
         );
 
         return $this->redirect([
-            'action' => 'content',
+            'action' => 'quiz',
             $course->slug,
-            $currentLesson->slug,
         ]);
     }
 
