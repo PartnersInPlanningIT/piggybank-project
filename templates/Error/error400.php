@@ -1,12 +1,14 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var string $message
  * @var string $url
  */
+
 use Cake\Core\Configure;
 
-$this->setLayout('error');
+$this->setLayout('default');
 
 if (Configure::read('debug')) :
     $this->setLayout('dev_error');
@@ -19,8 +21,24 @@ if (Configure::read('debug')) :
     $this->end();
 endif;
 ?>
-<h2><?= h($message) ?></h2>
-<p class="error">
-    <strong><?= __d('cake', 'Error') ?>: </strong>
-    <?= __d('cake', 'The requested address {0} was not found on this server.', "<strong>'{$url}'</strong>") ?>
-</p>
+<section class="hero-section container">
+    <!-- <div class="error-container"> -->
+
+    <div class="error-container">
+        <?= $this->ContentBlock->image('header-logo', ['alt' => 'Logo for the Piggy Bank Project']); ?>
+
+        <p class="title-secondary">
+            This page doesn't exist (or has moved). Click the button below to return to the homepage.
+        </p>
+
+        <div class="hero-actions">
+            <?= $this->Html->link('Return to home page', '/', ['class' => 'btn btn-primary btn-lg']) ?>
+        </div>
+
+    </div>
+
+
+
+
+    <!-- </div> -->
+</section>

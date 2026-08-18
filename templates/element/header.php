@@ -39,7 +39,7 @@ $displayName = trim(implode(' ', array_filter([
     <a class="link-teal visually-hidden-focusable" href="#content">Skip to main content</a>
 
         <a href="<?= h($this->Url->build('/')) ?>" class="nav-brand">
-            <?= $this->Html->image('piggyBankProjectLogo.png', ['alt' => 'Logo']) ?>
+            <?= $this->ContentBlock->image('header-logo', ['alt' => 'Logo for the Piggy Bank Project']); ?>
             <span>The Piggy Bank Project</span>
         </a>
 
