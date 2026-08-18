@@ -10,9 +10,22 @@
  */
 $this->Html->css('course-quiz', ['block' => true]);
 $this->assign('title', $quiz->title);
+$this->Html->css('course-content', ['block' => true]);
+$this->set('courseContentLayout', true);
 ?>
 
-<div class="quiz-page">
+<div class="course-content-page">
+
+    <?= $this->element(
+        'course_content_header',
+        compact(
+            'course',
+            'completedLessonCount',
+            'lessonCount'
+        )
+    ) ?>
+
+    <div class="quiz-page">
     <header class="quiz-header">
         <p>
             <?= h($course->title) ?>
@@ -28,10 +41,31 @@ $this->assign('title', $quiz->title);
             </p>
         <?php endif; ?>
 
-        <p>
-            Attempt <?= h((string)$attempt->attempt_number) ?>
-            · Pass mark <?= h((string)$quiz->pass_percentage) ?>%
-        </p>
+        <div class="quiz-header-summary">
+            <div class="quiz-header-summary-item">
+                <strong>
+                    <?= h((string)$attempt->attempt_number) ?>
+                </strong>
+
+                <span><?= __('Attempt number') ?></span>
+            </div>
+
+            <div class="quiz-header-summary-item">
+                <strong>
+                    <?= h((string)count($quiz->quiz_questions)) ?>
+                </strong>
+
+                <span><?= __('Questions') ?></span>
+            </div>
+
+            <div class="quiz-header-summary-item">
+                <strong>
+                    <?= h((string)$quiz->pass_percentage) ?>%
+                </strong>
+
+                <span><?= __('Required to pass') ?></span>
+            </div>
+        </div>
     </header>
 
     <?= $this->Form->create(null, [
@@ -46,7 +80,13 @@ $this->assign('title', $quiz->title);
     <?php foreach ($quiz->quiz_questions as $index => $question): ?>
         <fieldset class="quiz-question">
             <legend>
-                <?= h(($index + 1) . '. ' . $question->prompt) ?>
+    <span class="quiz-question-number">
+        <?= h((string)($index + 1)) ?>
+    </span>
+
+                <span>
+        <?= h($question->prompt) ?>
+    </span>
             </legend>
 
             <?php foreach ($question->quiz_question_options as $option): ?>
@@ -91,4 +131,5 @@ $this->assign('title', $quiz->title);
     </div>
 
     <?= $this->Form->end() ?>
+</div>
 </div>

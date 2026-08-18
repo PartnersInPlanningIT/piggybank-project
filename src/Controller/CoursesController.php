@@ -324,24 +324,52 @@ class CoursesController extends AppController
             }
         } else {
             /*
-             * No lesson supplied:
-             * resume an in-progress lesson first.
+             * Index the learner's existing lesson progress.
              */
+            $resumeProgressByLesson = [];
+
             foreach ($enrolment->lesson_progress as $progress) {
-                if ($progress->status === 'in_progress') {
-                    foreach ($lessons as $lesson) {
-                        if ($lesson->id === $progress->lesson_id) {
-                            $currentLesson = $lesson;
-                            break 2;
-                        }
+                $resumeProgressByLesson[$progress->lesson_id] =
+                    $progress;
+            }
+
+            /*
+             * Resume an in-progress lesson first.
+             */
+            foreach ($lessons as $lesson) {
+                $progress =
+                    $resumeProgressByLesson[$lesson->id] ?? null;
+
+                if ($progress?->status === 'in_progress') {
+                    $currentLesson = $lesson;
+                    break;
+                }
+            }
+
+            /*
+             * Otherwise open the first lesson that has not yet
+             * been completed.
+             */
+            if (!$currentLesson) {
+                foreach ($lessons as $lesson) {
+                    $progress =
+                        $resumeProgressByLesson[$lesson->id] ?? null;
+
+                    if ($progress?->status !== 'completed') {
+                        $currentLesson = $lesson;
+                        break;
                     }
                 }
             }
 
             /*
-             * Otherwise start at the first lesson.
+             * If every lesson is complete, show the final lesson,
+             * where the learner can continue to the final quiz.
              */
-            $currentLesson ??= $lessons[0];
+            if (!$currentLesson) {
+                $currentLesson =
+                    $lessons[count($lessons) - 1];
+            }
         }
 
         /*
@@ -853,11 +881,27 @@ class CoursesController extends AppController
             }
         }
 
+        $lessons = $course->lessons;
+        $lessonCount = count($lessons);
+        $completedLessonCount = 0;
+
+        foreach ($lessons as $lesson) {
+            $progress = $progressByLesson[$lesson->id] ?? null;
+
+            if ($progress?->status === 'completed') {
+                $completedLessonCount++;
+            }
+        }
+
         $this->set(compact(
             'course',
             'quiz',
             'attempt',
-            'enrolment'
+            'enrolment',
+            'lessons',
+            'progressByLesson',
+            'lessonCount',
+            'completedLessonCount'
         ));
     }
 
