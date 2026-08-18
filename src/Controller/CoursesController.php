@@ -30,6 +30,8 @@ class CoursesController extends AppController
      */
     public function index()
     {
+        $identity = $this->request->getAttribute('identity');
+        $userId = $identity?->getIdentifier();
         $search = $this->request->getQuery('search');
         $tag = $this->request->getQuery('tag');
 
@@ -43,12 +45,28 @@ class CoursesController extends AppController
             $options['tag'] = $tag;
         }
 
-        $query = $this->Courses->find('filtered', $options)
-            ->contain([
-                'Categories',
-                'Tags',
-                'Lessons',
-            ]);
+        $contain = [
+            'Categories',
+            'Tags',
+            'Lessons',
+        ];
+
+        /*
+         * Only load enrolment information for the current user.
+         * Logged-out visitors do not receive enrolment state.
+         */
+        if ($userId) {
+            $contain['Enrolments'] = function ($query) use ($userId) {
+                return $query->where([
+                    'Enrolments.user_id' => $userId,
+                    'Enrolments.status !=' => 'withdrawn',
+                ]);
+            };
+        }
+
+        $query = $this->Courses
+            ->find('filtered', $options)
+            ->contain($contain);
 
         $courses = $this->paginate($query);
 
@@ -66,7 +84,8 @@ class CoursesController extends AppController
             'courses',
             'tags',
             'search',
-            'tag'
+            'tag',
+            'userId'
         ));
     }
 

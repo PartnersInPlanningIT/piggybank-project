@@ -2,6 +2,7 @@
 /**
  * @var \App\View\AppView $this
  * @var iterable<\App\Model\Entity\Course> $courses
+ * @var string|null $userId
  */
 
 $this->Html->css('courses', ['block' => true]);
@@ -158,7 +159,8 @@ $tag = $this->request->getQuery('tag');
                     <?php foreach ($courses as $course): ?>
 
                         <?= $this->element('course_card', [
-                            'course' => $course
+                            'course' => $course,
+                            'userId' => $userId,
                         ]) ?>
 
                     <?php endforeach; ?>
