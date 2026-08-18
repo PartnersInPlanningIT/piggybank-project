@@ -1004,6 +1004,23 @@ body {
 }
 
 /* =========================================
+   ERROR PAGE
+   ========================================= */
+
+.error-container {
+    align-items: center;
+    margin: 0 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.error-container img {
+    max-width: 40%;
+    align-self: center;
+    padding-bottom: var(--spacing-4xl);
+}
+
+/* =========================================
    RESPONSIVE MEDIA QUERIES
    ========================================= */
 
@@ -1107,6 +1124,9 @@ body {
         max-width: 260px;
     }
 
+    .error-container img {
+        max-width: 60%;
+    }
 }
 
 @media (max-width: 420px) {
@@ -1117,5 +1137,4 @@ body {
         min-width: 245px;
         max-width: 245px;
     }
-
 }
