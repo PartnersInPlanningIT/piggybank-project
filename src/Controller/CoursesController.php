@@ -99,6 +99,95 @@ class CoursesController extends AppController
         $this->set(compact('course'));
     }
 
+    /**
+     * Enrol the current user in a course, or resume it if already enrolled.
+     *
+     * @param string|null $courseSlug Course slug.
+     * @return \Cake\Http\Response
+     */
+    public function enrol(?string $courseSlug = null)
+    {
+        $this->request->allowMethod(['post']);
+
+        $identity = $this->request->getAttribute('identity');
+        $userId = $identity?->getIdentifier();
+
+        if (!$userId) {
+            return $this->redirect([
+                'controller' => 'Auth',
+                'action' => 'login',
+                '?' => [
+                    'redirect' => $this->request->getRequestTarget(),
+                ],
+            ]);
+        }
+
+        $course = $this->Courses->find()
+            ->where([
+                'Courses.slug' => $courseSlug,
+                'Courses.status' => 'published',
+            ])
+            ->contain([
+                'Lessons' => function ($query) {
+                    return $query
+                        ->where([
+                            'Lessons.status' => 'published',
+                        ])
+                        ->orderBy([
+                            'Lessons.display_order' => 'ASC',
+                        ]);
+                },
+            ])
+            ->first();
+
+        if (!$course) {
+            $this->Flash->error(
+                __('This course is no longer available.')
+            );
+
+            return $this->redirect([
+                'action' => 'index',
+            ]);
+        }
+
+        if (empty($course->lessons)) {
+            $this->Flash->warning(
+                __('This course does not have any lessons available yet.')
+            );
+
+            return $this->redirect([
+                'action' => 'index',
+            ]);
+        }
+
+        $enrolmentsTable = $this->Courses->Enrolments;
+
+        $enrolment = $enrolmentsTable->find()
+            ->where([
+                'Enrolments.user_id' => $userId,
+                'Enrolments.course_id' => $course->id,
+            ])
+            ->first();
+
+        if (!$enrolment) {
+            $now = new \Cake\I18n\DateTime();
+
+            $enrolment = $enrolmentsTable->newEntity([
+                'user_id' => $userId,
+                'course_id' => $course->id,
+                'status' => 'not_started',
+                'enrolled_at' => $now,
+                'last_accessed_at' => $now,
+            ]);
+
+            $enrolmentsTable->saveOrFail($enrolment);
+        }
+
+        return $this->redirect([
+            'action' => 'content',
+            $course->slug,
+        ]);
+    }
 
     /**
      * Course content method.
@@ -167,20 +256,18 @@ class CoursesController extends AppController
 
         $enrolment = $course->enrolments[0] ?? null;
 
+        /*
+ * Course content can only be accessed by an enrolled user.
+ * Enrolment must occur through enrol().
+ */
         if (!$enrolment) {
-            $now = new \Cake\I18n\DateTime();
+            $this->Flash->warning(
+                __('Please enrol in this course before accessing its lessons.')
+            );
 
-            $enrolment = $this->Courses->Enrolments->newEntity([
-                'user_id' => $userId,
-                'course_id' => $course->id,
-                'status' => 'not_started',
-                'enrolled_at' => $now,
-                'last_accessed_at' => $now,
+            return $this->redirect([
+                'action' => 'index',
             ]);
-
-            $this->Courses->Enrolments->saveOrFail($enrolment);
-
-            $enrolment->lesson_progress = [];
         }
 
         $lessons = $course->lessons;

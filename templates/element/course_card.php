@@ -5,18 +5,21 @@
 
 $courseUrl = $this->Url->build([
     'controller' => 'Courses',
-    'action' => 'content',
+    'action' => 'enrol',
     $course->slug,
 ]);
 ?>
 
-<div class="course-card-form">
+<?= $this->Form->create(null, [
+    'url' => $courseUrl,
+    'class' => 'course-card-form',
+]) ?>
 
-    <a
-        href="<?= h($courseUrl) ?>"
-        class="course-card course-card-button"
-        aria-label="<?= h('Open ' . $course->title) ?>"
-    >
+<button
+    type="submit"
+    class="course-card course-card-button"
+    aria-label="<?= h('Open ' . $course->title) ?>"
+>
 
         <div class="course-card-header course-card-header-gradient">
 
@@ -142,6 +145,6 @@ $courseUrl = $this->Url->build([
 
         </div>
 
-    </a>
+</button>
 
-</div>
+<?= $this->Form->end() ?>
