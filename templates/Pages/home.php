@@ -202,4 +202,4 @@ $this->assign('title', 'The Piggy Bank Project');
 </section>
 
 <!-- CTA BANNER -->
-<?= $this->element('cta_quiz') ?>
+<!-- opening tag commented out?= $this->element('cta_quiz') ?> -->
