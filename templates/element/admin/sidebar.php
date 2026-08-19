@@ -14,6 +14,11 @@ $adminLinks = [
         'url' => '/admin/insights',
         'icon' => 'fa-chart-line',
     ],
+    'learners' => [
+        'label' => 'Learner results',
+        'url' => '/admin/learners',
+        'icon' => 'fa-user-graduate',
+    ],
     'content' => [
         'label' => 'Manage content',
         'url' => '/admin/manage-content',

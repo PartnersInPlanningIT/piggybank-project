@@ -157,6 +157,11 @@ return function (RouteBuilder $routes): void {
             'controller' => 'Insights',
             'action' => 'index',
         ]);
+        $builder->connect('/admin/learners', [
+            'prefix' => 'Admin',
+            'controller' => 'Learners',
+            'action' => 'index',
+        ]);
         $builder->connect('/admin/manage-content', [
             'plugin' => 'ContentBlocks',
             'controller' => 'ContentBlocks',

@@ -674,6 +674,114 @@
     color: var(--text-muted);
 }
 
+.learner-results-grid {
+    gap: var(--spacing-3xl);
+}
+
+.learner-panel-count,
+.learner-review-threshold {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: var(--spacing-sm);
+    min-height: 30px;
+    padding: var(--spacing-sm) var(--spacing-base);
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal-text);
+    background: var(--bg-teal-light);
+    white-space: nowrap;
+}
+
+.learner-review-threshold {
+    color: var(--admin-amber);
+    background: var(--admin-amber-light);
+}
+
+.learner-results-table {
+    min-width: 1160px;
+}
+
+.learner-question-table {
+    min-width: 760px;
+}
+
+.learner-progress-detail {
+    min-width: 178px;
+}
+
+.learner-progress-detail .admin-table-secondary {
+    margin-top: var(--spacing-sm);
+}
+
+.learner-score {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 62px;
+    min-height: 30px;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--admin-green);
+    background: var(--admin-green-light);
+    white-space: nowrap;
+}
+
+.learner-score.is-medium {
+    color: var(--admin-amber);
+    background: var(--admin-amber-light);
+}
+
+.learner-score.is-low {
+    color: #b42318;
+    background: #fef3f2;
+}
+
+.learner-score.is-none {
+    color: var(--text-muted);
+    background: var(--bg-light);
+}
+
+.learner-attempt-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-circle);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+    background: var(--white);
+}
+
+.learner-last-activity {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.learner-question-prompt {
+    max-width: 520px;
+    line-height: 1.45;
+}
+
+.learner-question-rate {
+    min-width: 190px;
+}
+
+.admin-progress.is-low::-webkit-progress-value {
+    background: #d92d20;
+}
+
+.admin-progress.is-low::-moz-progress-bar {
+    background: #d92d20;
+}
+
 @media (max-width: 1180px) {
     .admin-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -790,6 +898,7 @@
     }
 
     .admin-panel-header {
+        flex-wrap: wrap;
         padding: var(--spacing-xl);
     }
 
