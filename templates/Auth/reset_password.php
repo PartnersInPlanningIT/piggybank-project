@@ -52,7 +52,7 @@ $this->Html->css('auth', ['block' => true]);
                                 'title' =>
                                     'Use at least 8 characters with an ' .
                                     'uppercase letter, lowercase letter, ' .
-                                    'number and special character.',
+                                    'number and special character',
                                 'aria-describedby' =>
                                     'reset-password-requirements',
                             ]) ?>
