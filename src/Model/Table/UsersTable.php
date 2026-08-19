@@ -69,9 +69,38 @@ class UsersTable extends Table
 
         $validator
             ->scalar('password')
+            ->minLength(
+                'password',
+                8,
+                'Password must be at least 8 characters long'
+            )
             ->maxLength('password', 255)
             ->requirePresence('password', 'create')
-            ->notEmptyString('password');
+            ->notEmptyString('password')
+            ->add('password', 'hasUppercase', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/[A-Z]/', (string)$value) === 1;
+                },
+                'message' => 'Password must include an uppercase letter',
+            ])
+            ->add('password', 'hasLowercase', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/[a-z]/', (string)$value) === 1;
+                },
+                'message' => 'Password must include a lowercase letter',
+            ])
+            ->add('password', 'hasNumber', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/[0-9]/', (string)$value) === 1;
+                },
+                'message' => 'Password must include a number',
+            ])
+            ->add('password', 'hasSpecialCharacter', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/[^A-Za-z0-9]/', (string)$value) === 1;
+                },
+                'message' => 'Password must include a special character',
+            ]);
 
         $validator
             ->scalar('password_confirm')
@@ -97,9 +126,38 @@ class UsersTable extends Table
     {
         $validator
             ->scalar('password')
+            ->minLength(
+                'password',
+                8,
+                'Password must be at least 8 characters long'
+            )
             ->maxLength('password', 255)
-            ->requirePresence('password')
-            ->notEmptyString('password');
+            ->requirePresence('password', 'create')
+            ->notEmptyString('password')
+            ->add('password', 'hasUppercase', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/[A-Z]/', (string)$value) === 1;
+                },
+                'message' => 'Password must include an uppercase letter',
+            ])
+            ->add('password', 'hasLowercase', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/[a-z]/', (string)$value) === 1;
+                },
+                'message' => 'Password must include a lowercase letter',
+            ])
+            ->add('password', 'hasNumber', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/[0-9]/', (string)$value) === 1;
+                },
+                'message' => 'Password must include a number',
+            ])
+            ->add('password', 'hasSpecialCharacter', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/[^A-Za-z0-9]/', (string)$value) === 1;
+                },
+                'message' => 'Password must include a special character',
+            ]);
 
         $validator
             ->scalar('password_confirm')

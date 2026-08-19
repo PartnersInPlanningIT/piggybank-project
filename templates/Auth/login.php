@@ -51,7 +51,7 @@ $this->Html->css('auth', ['block' => true]);
                                 aria-label="Show password"
                                 aria-pressed="false"
                             >
-                                <i class="fas fa-eye" aria-hidden="true"></i>
+                                <i class="fas fa-eye-slash" aria-hidden="true"></i>
                             </button>
                         </div>
 

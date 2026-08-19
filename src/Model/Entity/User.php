@@ -20,6 +20,7 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
  * @property string $full_name
+ * @property string|null $password_confirm
  */
 class User extends Entity
 {
@@ -40,6 +41,7 @@ class User extends Entity
         'last_name' => true,
         'email' => true,
         'password' => true,
+        'password_confirm' => true,
         'role' => false,
         'nonce' => false,
         'nonce_expiry' => false,
@@ -54,6 +56,7 @@ class User extends Entity
      */
     protected array $_hidden = [
         'password',
+        'password_confirm',
         'nonce',
         'nonce_expiry',
     ];

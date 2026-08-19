@@ -231,8 +231,8 @@ document.addEventListener("DOMContentLoaded", () => {
             button.setAttribute("title", nextLabel);
 
             if (icon) {
-                icon.classList.toggle("fa-eye", !isNowVisible);
-                icon.classList.toggle("fa-eye-slash", isNowVisible);
+                icon.classList.toggle("fa-eye", isNowVisible);
+                icon.classList.toggle("fa-eye-slash", !isNowVisible);
             }
         });
     });
