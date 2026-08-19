@@ -11,6 +11,13 @@
                 </p>
             </div>
             <div>
+                <div class="footer-heading">Quick links</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2"><a href="/terms-and-conditions" class="nav-link p-0 text-body-secondary">Terms and Conditions</a></li>
+                    <li class="nav-item mb-2"><a href="/privacy-policy" class="nav-link p-0 text-body-secondary">Privacy Policy</a></li>
+                </ul>
+            </div>
+            <div>
                 <div class="footer-heading">Need Help?</div>
                 <div class="text-muted mb-md">
                     Email: <a href="mailto:<?= $this->ContentBlock->text('footer-email-address'); ?>" class="footer-link"><?= $this->ContentBlock->text('footer-email-address'); ?></a>
@@ -19,12 +26,12 @@
                     Phone: <?= $this->ContentBlock->text('footer-phone-number'); ?>
                 </div>
             </div>
-            <div>
+            <!-- <div>
                 <div class="footer-heading">Popular Courses</div>
                 <div class="text-muted footer-course-list">
-                    <?= $this->ContentBlock->html('footer-popular-courses'); ?>
+                    opening tag commented out?= $this->ContentBlock->html('footer-popular-courses'); ?>
                 </div>
-            </div>
+            </div> -->
         </div>
         <div class="footer-bottom">
             <p class="text-muted">

@@ -10,9 +10,9 @@ $this->set('activeNav', 'about-us');
 
 <div class="container">
     <div class="section-heading text-center mt-5">
-        <h2>About the Piggy Bank Project</h2>
+        <h1>About the Piggy Bank Project</h1>
     </div>
-    <section class="page-section">
+    <section class="section-padding">
         <?= $this->ContentBlock->html('about-us-content'); ?>
     </section>
 </div>
