@@ -27,7 +27,7 @@ $this->assign('title', 'Manage Content');
                 <tr>
                     <td class="text-strong"><?= h($webContent->label) ?></td>
                     <td><?= h($webContent->description) ?></td>
-                    <td><?= h($webContent->modified->i18nFormat(\IntlDateFormatter::SHORT, 'Australia/Melbourne')) ?></td>
+                    <td><?= h($webContent->modified->i18nFormat('dd/MM/yyyy HH:mm', 'Australia/Melbourne')) ?></td>
                     <td>
                         <div class="action-buttons">
                             <?= $this->Html->link(__('Edit'), ['action' => 'edit', $webContent->id], ['class' => 'btn btn-primary btn-sm']) ?>
