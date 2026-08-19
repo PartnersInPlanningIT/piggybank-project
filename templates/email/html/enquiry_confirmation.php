@@ -390,12 +390,11 @@ foreach ($contentLines as $line) {
                                     <tr>
                                         <td>
                                             <p>Hi <?= h($full_name) ?>,</p>
-                                            <p>Thank you for contacting RespiraCare about <strong><?= h($subject) ?></strong>.</p>
-                                            <p>If the matter is urgent, please attend your local hospital or <a href="tel:000">dial 000</a> as we do not have capacity to manage urgent issues.</p>
+                                            <p>Thank you for contacting The Piggy Bank Project about <strong><?= h($subject) ?></strong>.</p>
                                             <p><strong>Here is your enquiry for reference:</strong></p>
                                             <p><?= $body ?></p>
                                             <p>We appreciate your patience, and aim to answer your enquiry within the next 2 business days.</p>
-                                            <p>Kind regards,<br>RespiraCare Support</p>
+                                            <p>Kind regards,<br>Piggy Bank Project Support</p>
                                             <!-- TODO: Add any additional information or links as needed -->
                                         </td>
                                     </tr>
@@ -412,8 +411,8 @@ foreach ($contentLines as $line) {
                         <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                             <tr>
                                 <td class="content-block">
-                                    <span class="apple-link">Copyright <?= date("Y") ?> RespiraCare. All rights reserved. </span>
-                                    <br> Don't like these emails? <a href="#">Unsubscribe</a>.
+                                    <span class="apple-link">Copyright <?= date("Y") ?> Piggy Bank Project. All rights reserved. </span>
+                                    <!-- <br> Don't like these emails? <a href="#">Unsubscribe</a>. -->
                                 </td>
                             </tr>
                         </table>

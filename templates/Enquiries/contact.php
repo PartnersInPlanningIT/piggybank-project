@@ -14,7 +14,6 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
 ?>
 
 <div class="container">
-
     <div class="section-padding">
         <div class="row">
             <div class="col-lg-5 mb-4 mb-lg-0">
@@ -22,7 +21,7 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
                     <div class="badge badge-teal">
                         CONTACT US
                     </div>
-                    <h1 class="title-secondary">We're here to help</h1>
+                    <h1 class="title-primary">We're here to help</h1>
                     <p class="body">
                         Have a question about a course or need some help? Reach out to us and we'll get back to you as soon as possible. You can also check out our FAQ page for answers to common questions.
                     </p>

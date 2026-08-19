@@ -393,12 +393,12 @@ foreach ($contentLines as $line) {
                                             <p>You have received an enquiry from <strong><?= h($sender) ?></strong>.</p>
                                             <p>Subject: <?= $subject ?></p>
                                             <p><?= $body ?></p>
-                                            <p>Click the link below to view all enquiries in the RespiraCare administrator dashboard: </p>
-                                            <a href="https://prod.u26s1151.iedev.org/admin/messages/">https://prod.u26s1151.iedev.org/admin/messages/</a>
+                                            <p>Click the link below to view all enquiries in the Piggy Bank Project administrator dashboard: </p>
+                                            <a href="https://sem2-prod.u26s1151.iedev.org/admin/messages/">https://sem2-prod.u26s1151.iedev.org/admin/messages/</a>
+                                            <!-- TODO: Update link to the actual admin dashboard once it is implemented. -->
                                             <br>
-                                            <p>Kind regards,<br>RespiraCare Support</p>
+                                            <p>Kind regards,<br>Piggy Bank Project Support</p>
                                         </td>
-                                        <!-- TODO: Update to be PBP, not respiracare -->
                                     </tr>
                                 </table>
                             </td>
@@ -413,7 +413,7 @@ foreach ($contentLines as $line) {
                         <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                             <tr>
                                 <td class="content-block">
-                                    <span class="apple-link">Copyright <?= date("Y") ?> RespiraCare. All rights reserved. </span>
+                                    <span class="apple-link">Copyright <?= date("Y") ?> Piggy Bank Project. All rights reserved. </span>
                                 </td>
                             </tr>
                         </table>

@@ -27,7 +27,8 @@ $this->assign('title', 'The Piggy Bank Project');
             Fun, practical online courses that help kids, teens and families build confidence with money.
         </p>
         <div class="hero-actions">
-            <?= $this->Html->link('Explore courses', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-primary']) ?>
+            <?= $this->Html->link('Browse courses', '/courses', ['class' => 'btn btn-primary']) ?>
+            <!-- TODO: Decide if this should say "Create an account", or if it should check if the user is logged in and say "Start learning" or "Create an account" accordingly. For now, just linking to register page. -->
             <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-secondary']) ?>
         </div>
 
