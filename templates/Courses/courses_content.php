@@ -10,7 +10,11 @@
  * @var array $progressByLesson
  * @var int $completedLessonCount
  * @var int $lessonCount
+ * @var bool $allLessonsCompleted
+ * @var \Cake\Datasource\EntityInterface|null $quiz
+ * @var \Cake\Datasource\EntityInterface|null $latestQuizAttempt
  */
+
 
 $this->Html->css('course-content', ['block' => true]);
 
@@ -39,6 +43,40 @@ $nextLesson = (
     ? ($lessons[$currentIndex + 1] ?? null)
     : null;
 
+$quizLabel = 'Final quiz';
+$quizUrl = null;
+$quizCompleted = false;
+
+if ($quiz && $allLessonsCompleted) {
+    if (
+        $latestQuizAttempt &&
+        $latestQuizAttempt->status === 'submitted'
+    ) {
+        $quizCompleted = (bool)$latestQuizAttempt->passed;
+
+        $quizLabel = $quizCompleted
+            ? 'View quiz results'
+            : 'Review quiz attempt';
+
+        $quizUrl = [
+            'controller' => 'Courses',
+            'action' => 'quizResult',
+            $course->slug,
+            $latestQuizAttempt->id,
+        ];
+    } else {
+        $quizLabel = $latestQuizAttempt
+            ? 'Continue quiz'
+            : 'Attempt quiz';
+
+        $quizUrl = [
+            'controller' => 'Courses',
+            'action' => 'quiz',
+            $course->slug,
+        ];
+    }
+}
+
 $supportedBlockTypes = [
     'text',
     'key_concept',
@@ -57,72 +95,14 @@ $supportedBlockTypes = [
          COURSE APPLICATION HEADER
     ============================================= -->
 
-    <header class="course-content-header">
-
-        <div class="course-header-brand">
-
-            <a
-                href="<?= h($this->Url->build('/')) ?>"
-                class="course-header-logo"
-                aria-label="The Piggy Bank Project home"
-            >
-                <?= $this->Html->image(
-                    'piggyBankProjectLogo.png',
-                    [
-                        'alt' => 'The Piggy Bank Project logo',
-                    ]
-                ) ?>
-
-                <span class="course-header-brand-name">
-                    The Piggy Bank Project
-                </span>
-            </a>
-
-            <span
-                class="course-header-divider"
-                aria-hidden="true"
-            ></span>
-
-            <span class="course-header-breadcrumb">
-    Courses
-</span>
-
-            <span
-                class="course-header-chevron"
-                aria-hidden="true"
-            >
-    ›
-</span>
-
-            <strong class="course-header-course-name">
-                <?= h($course->title) ?>
-            </strong>
-
-        </div>
-
-
-        <div class="course-header-progress">
-
-            <progress
-                class="course-progress-bar"
-                value="<?= h((string)$completedLessonCount) ?>"
-                max="<?= h((string)$lessonCount) ?>"
-                aria-label="Course progress"
-            >
-                <?= h((string)$completedLessonCount) ?>
-                of
-                <?= h((string)$lessonCount) ?>
-            </progress>
-
-            <span class="course-header-progress-count">
-                <?= h((string)$completedLessonCount) ?>
-                /
-                <?= h((string)$lessonCount) ?>
-            </span>
-
-        </div>
-
-    </header>
+    <?= $this->element(
+        'course_content_header',
+        compact(
+            'course',
+            'completedLessonCount',
+            'lessonCount'
+        )
+    ) ?>
 
 
     <!-- ============================================
@@ -239,21 +219,39 @@ $supportedBlockTypes = [
                     <?php endforeach; ?>
 
 
-                    <!-- Quiz remains display-only for now. -->
+                    <li class="
+    course-content-lesson
+    course-content-quiz
+    <?= $quizCompleted ? 'completed' : '' ?>
+    <?= !$quizUrl ? 'locked' : '' ?>
+">
+    <span
+        class="course-lesson-status"
+        aria-hidden="true"
+    >
+        <?= $quizCompleted ? '✓' : '?' ?>
+    </span>
 
-                    <li class="course-content-lesson course-content-quiz">
+                        <?php if ($quizUrl): ?>
 
-                        <span
-                            class="course-lesson-status"
-                            aria-hidden="true"
-                        >
-                            ?
-                        </span>
+                            <?= $this->Html->link(
+                                $quizLabel,
+                                $quizUrl
+                            ) ?>
 
-                        <span>
-                            Quiz
-                        </span>
+                        <?php else: ?>
 
+                            <span
+                                title="<?= h(
+                                    $quiz
+                                        ? 'Complete every lesson to unlock the final quiz.'
+                                        : 'No final quiz is currently available.'
+                                ) ?>"
+                            >
+            <?= h($quizLabel) ?>
+        </span>
+
+                        <?php endif; ?>
                     </li>
 
                 </ul>
@@ -425,18 +423,34 @@ $supportedBlockTypes = [
 
                 <?php else: ?>
 
-                    <?= $this->Form->postLink(
-                        'Complete course',
-                        [
-                            'controller' => 'Courses',
-                            'action' => 'completeLesson',
-                            $course->slug,
-                            $currentLesson->slug,
-                        ],
-                        [
-                            'class' => 'course-content-next',
-                        ]
-                    ) ?>
+                    <?php if ($allLessonsCompleted && $quizUrl): ?>
+
+                        <?= $this->Html->link(
+                            $quizLabel . ' →',
+                            $quizUrl,
+                            [
+                                'class' => 'course-content-next',
+                            ]
+                        ) ?>
+
+                    <?php else: ?>
+
+                        <?= $this->Form->postLink(
+                            $quiz
+                                ? 'Attempt quiz →'
+                                : 'Complete lesson',
+                            [
+                                'controller' => 'Courses',
+                                'action' => 'completeLesson',
+                                $course->slug,
+                                $currentLesson->slug,
+                            ],
+                            [
+                                'class' => 'course-content-next',
+                            ]
+                        ) ?>
+
+                    <?php endif; ?>
 
                 <?php endif; ?>
 

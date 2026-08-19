@@ -30,6 +30,8 @@ class CoursesController extends AppController
      */
     public function index()
     {
+        $identity = $this->request->getAttribute('identity');
+        $userId = $identity?->getIdentifier();
         $search = $this->request->getQuery('search');
         $tag = $this->request->getQuery('tag');
 
@@ -43,12 +45,28 @@ class CoursesController extends AppController
             $options['tag'] = $tag;
         }
 
-        $query = $this->Courses->find('filtered', $options)
-            ->contain([
-                'Categories',
-                'Tags',
-                'Lessons',
-            ]);
+        $contain = [
+            'Categories',
+            'Tags',
+            'Lessons',
+        ];
+
+        /*
+         * Only load enrolment information for the current user.
+         * Logged-out visitors do not receive enrolment state.
+         */
+        if ($userId) {
+            $contain['Enrolments'] = function ($query) use ($userId) {
+                return $query->where([
+                    'Enrolments.user_id' => $userId,
+                    'Enrolments.status !=' => 'withdrawn',
+                ]);
+            };
+        }
+
+        $query = $this->Courses
+            ->find('filtered', $options)
+            ->contain($contain);
 
         $courses = $this->paginate($query);
 
@@ -66,7 +84,8 @@ class CoursesController extends AppController
             'courses',
             'tags',
             'search',
-            'tag'
+            'tag',
+            'userId'
         ));
     }
 
@@ -324,24 +343,52 @@ class CoursesController extends AppController
             }
         } else {
             /*
-             * No lesson supplied:
-             * resume an in-progress lesson first.
+             * Index the learner's existing lesson progress.
              */
+            $resumeProgressByLesson = [];
+
             foreach ($enrolment->lesson_progress as $progress) {
-                if ($progress->status === 'in_progress') {
-                    foreach ($lessons as $lesson) {
-                        if ($lesson->id === $progress->lesson_id) {
-                            $currentLesson = $lesson;
-                            break 2;
-                        }
+                $resumeProgressByLesson[$progress->lesson_id] =
+                    $progress;
+            }
+
+            /*
+             * Resume an in-progress lesson first.
+             */
+            foreach ($lessons as $lesson) {
+                $progress =
+                    $resumeProgressByLesson[$lesson->id] ?? null;
+
+                if ($progress?->status === 'in_progress') {
+                    $currentLesson = $lesson;
+                    break;
+                }
+            }
+
+            /*
+             * Otherwise open the first lesson that has not yet
+             * been completed.
+             */
+            if (!$currentLesson) {
+                foreach ($lessons as $lesson) {
+                    $progress =
+                        $resumeProgressByLesson[$lesson->id] ?? null;
+
+                    if ($progress?->status !== 'completed') {
+                        $currentLesson = $lesson;
+                        break;
                     }
                 }
             }
 
             /*
-             * Otherwise start at the first lesson.
+             * If every lesson is complete, show the final lesson,
+             * where the learner can continue to the final quiz.
              */
-            $currentLesson ??= $lessons[0];
+            if (!$currentLesson) {
+                $currentLesson =
+                    $lessons[count($lessons) - 1];
+            }
         }
 
         /*
@@ -351,6 +398,75 @@ class CoursesController extends AppController
 
         foreach ($enrolment->lesson_progress as $progress) {
             $progressByLesson[$progress->lesson_id] = $progress;
+        }
+
+        /*
+ * ---------------------------------------------------------
+ * COMPLETE EARLIER LESSONS
+ * ---------------------------------------------------------
+ *
+ * Navigating forward through the course implies that the
+ * learner has progressed past all earlier lessons.
+
+ * Navigating backwards does not change already-completed
+ * lessons.
+ */
+
+        $currentLessonIndex = null;
+
+        foreach ($lessons as $index => $lesson) {
+            if ($lesson->id === $currentLesson->id) {
+                $currentLessonIndex = $index;
+                break;
+            }
+        }
+
+        if ($currentLessonIndex !== null) {
+            $lessonProgressTable = $this->Courses
+                ->Enrolments
+                ->LessonProgress;
+
+            $now = new \Cake\I18n\DateTime();
+
+            for ($index = 0; $index < $currentLessonIndex; $index++) {
+                $previousLesson = $lessons[$index];
+
+                $previousProgress =
+                    $progressByLesson[$previousLesson->id] ?? null;
+
+                /*
+                 * Create missing progress rows for lessons that
+                 * were skipped via the sidebar.
+                 */
+                if (!$previousProgress) {
+                    $previousProgress = $lessonProgressTable->newEntity([
+                        'enrolment_id' => $enrolment->id,
+                        'lesson_id' => $previousLesson->id,
+                        'course_id' => $course->id,
+                        'status' => 'completed',
+                        'resume_offset_seconds' => 0,
+                        'started_at' => $now,
+                        'last_accessed_at' => $now,
+                        'completed_at' => $now,
+                    ]);
+                } elseif ($previousProgress->status !== 'completed') {
+                    /*
+                     * Existing earlier lessons are promoted to
+                     * completed.
+                     */
+                    $previousProgress->status = 'completed';
+                    $previousProgress->started_at ??= $now;
+                    $previousProgress->last_accessed_at = $now;
+                    $previousProgress->completed_at ??= $now;
+                }
+
+                $lessonProgressTable->saveOrFail(
+                    $previousProgress
+                );
+
+                $progressByLesson[$previousLesson->id] =
+                    $previousProgress;
+            }
         }
 
         /*
@@ -411,6 +527,35 @@ class CoursesController extends AppController
 
         $lessonCount = count($lessons);
 
+        $allLessonsCompleted = (
+            $lessonCount > 0 &&
+            $completedLessonCount === $lessonCount
+        );
+
+        $quiz = $this->Courses->Quizzes
+            ->find()
+            ->where([
+                'Quizzes.course_id' => $course->id,
+                'Quizzes.quiz_type' => 'course_final',
+                'Quizzes.status' => 'published',
+            ])
+            ->first();
+
+        $latestQuizAttempt = null;
+
+        if ($quiz) {
+            $latestQuizAttempt = $this->fetchTable('QuizAttempts')
+                ->find()
+                ->where([
+                    'QuizAttempts.quiz_id' => $quiz->id,
+                    'QuizAttempts.enrolment_id' => $enrolment->id,
+                ])
+                ->orderBy([
+                    'QuizAttempts.attempt_number' => 'DESC',
+                ])
+                ->first();
+        }
+
         $this->set(compact(
             'course',
             'lessons',
@@ -418,10 +563,1024 @@ class CoursesController extends AppController
             'enrolment',
             'progressByLesson',
             'completedLessonCount',
-            'lessonCount'
+            'lessonCount',
+            'allLessonsCompleted',
+            'quiz',
+            'latestQuizAttempt'
         ));
 
         $this->render('courses_content');
+    }
+
+    /**
+     * Display the final quiz for a course.
+     *
+     * The learner must:
+     * - be authenticated
+     * - be enrolled in the course
+     * - have completed every published lesson
+     *
+     * @param string|null $courseSlug Course slug.
+     * @return \Cake\Http\Response|null|void
+     */
+    public function quiz(
+        ?string $courseSlug = null
+    ) {
+        $identity = $this->request->getAttribute(
+            'identity'
+        );
+
+        $userId = $identity?->getIdentifier();
+
+        if (!$userId) {
+            return $this->redirect([
+                'controller' => 'Auth',
+                'action' => 'login',
+            ]);
+        }
+
+        $course = $this->Courses
+            ->find()
+            ->where([
+                'Courses.slug' => $courseSlug,
+                'Courses.status' => 'published',
+            ])
+            ->contain([
+                'Lessons' => function ($query) {
+                    return $query
+                        ->where([
+                            'Lessons.status' => 'published',
+                        ])
+                        ->orderBy([
+                            'Lessons.display_order' => 'ASC',
+                        ]);
+                },
+
+                'Enrolments' => function ($query) use ($userId) {
+                    return $query
+                        ->where([
+                            'Enrolments.user_id' => $userId,
+                            'Enrolments.status !=' => 'withdrawn',
+                        ])
+                        ->contain([
+                            'LessonProgress',
+                        ]);
+                },
+
+                'Quizzes' => function ($query) {
+                    return $query
+                        ->where([
+                            'Quizzes.quiz_type' => 'course_final',
+                            'Quizzes.status' => 'published',
+                        ])
+                        ->contain([
+                            'QuizQuestions' => function ($query) {
+                                return $query
+                                    ->where([
+                                        'QuizQuestions.question_type'
+                                        => 'single_choice',
+                                    ])
+                                    ->orderBy([
+                                        'QuizQuestions.display_order'
+                                        => 'ASC',
+                                    ])
+                                    ->contain([
+                                        'QuizQuestionOptions'
+                                        => function ($query) {
+                                            return $query
+                                                ->orderBy([
+                                                    'QuizQuestionOptions.display_order'
+                                                    => 'ASC',
+                                                ]);
+                                        },
+                                    ]);
+                            },
+                        ]);
+                },
+            ])
+            ->first();
+
+        if (!$course) {
+            $this->Flash->error(
+                __('This course is no longer available.')
+            );
+
+            return $this->redirect([
+                'action' => 'index',
+            ]);
+        }
+
+        $enrolment = $course->enrolments[0] ?? null;
+
+        if (!$enrolment) {
+            $this->Flash->warning(
+                __('Please enrol in this course first.')
+            );
+
+            return $this->redirect([
+                'action' => 'index',
+            ]);
+        }
+
+        /*
+         * Index lesson progress.
+         */
+        $progressByLesson = [];
+
+        foreach (
+            $enrolment->lesson_progress as $progress
+        ) {
+            $progressByLesson[$progress->lesson_id] =
+                $progress;
+        }
+
+        /*
+         * All published lessons must be completed.
+         */
+        foreach ($course->lessons as $lesson) {
+            $progress =
+                $progressByLesson[$lesson->id] ?? null;
+
+            if (
+                !$progress ||
+                $progress->status !== 'completed'
+            ) {
+                $this->Flash->warning(
+                    __('Complete all lessons before starting the quiz.')
+                );
+
+                return $this->redirect([
+                    'action' => 'content',
+                    $course->slug,
+                ]);
+            }
+        }
+
+        $quiz = $course->quiz ?? null;
+
+        if (!$quiz) {
+            $this->Flash->warning(
+                __('This course does not have a quiz available yet.')
+            );
+
+            return $this->redirect([
+                'action' => 'content',
+                $course->slug,
+            ]);
+        }
+
+        /*
+         * Find the learner's current in-progress attempt.
+         */
+        $quizAttemptsTable = $this->fetchTable(
+            'QuizAttempts'
+        );
+
+        /*
+ * A passed final quiz cannot be started again.
+ */
+        $passedAttempt = $quizAttemptsTable
+            ->find()
+            ->where([
+                'QuizAttempts.quiz_id' => $quiz->id,
+                'QuizAttempts.enrolment_id' => $enrolment->id,
+                'QuizAttempts.status' => 'submitted',
+                'QuizAttempts.passed' => true,
+            ])
+            ->orderBy([
+                'QuizAttempts.attempt_number' => 'DESC',
+            ])
+            ->first();
+
+        if ($passedAttempt) {
+            $this->Flash->success(
+                __(
+                    'You have already passed this quiz with a score of {0}%.',
+                    $passedAttempt->score_percentage
+                )
+            );
+
+            return $this->redirect([
+                'action' => 'content',
+                $course->slug,
+            ]);
+        }
+
+        $attempt = $quizAttemptsTable
+            ->find()
+            ->where([
+                'QuizAttempts.quiz_id' => $quiz->id,
+                'QuizAttempts.enrolment_id'
+                => $enrolment->id,
+                'QuizAttempts.status' => 'in_progress',
+            ])
+            ->orderBy([
+                'QuizAttempts.attempt_number' => 'DESC',
+            ])
+            ->first();
+
+        /*
+         * Create an attempt if none exists.
+         */
+        if (!$attempt) {
+            $latestAttempt = $quizAttemptsTable
+                ->find()
+                ->where([
+                    'QuizAttempts.quiz_id' => $quiz->id,
+                    'QuizAttempts.enrolment_id'
+                    => $enrolment->id,
+                ])
+                ->orderBy([
+                    'QuizAttempts.attempt_number'
+                    => 'DESC',
+                ])
+                ->first();
+
+            /*
+ * A failed submitted attempt requires an explicit retry
+ * request. Opening the quiz URL must not create another
+ * attempt automatically.
+ */
+            if (
+                $latestAttempt &&
+                $latestAttempt->status === 'submitted' &&
+                !$latestAttempt->passed
+            ) {
+                $retrySessionKey = sprintf(
+                    'QuizRetry.%s.%s',
+                    $quiz->id,
+                    $enrolment->id
+                );
+
+                $session = $this->request->getSession();
+
+                $retryAllowed =
+                    $session->read($retrySessionKey) === true;
+
+                /*
+                 * The permission is single-use.
+                 */
+                $session->delete($retrySessionKey);
+
+                if (!$retryAllowed) {
+                    return $this->redirect([
+                        'action' => 'quizResult',
+                        $course->slug,
+                        $latestAttempt->id,
+                    ]);
+                }
+            }
+
+            $attemptNumber =
+                ($latestAttempt?->attempt_number ?? 0) + 1;
+
+            $attempt = $quizAttemptsTable->newEntity([
+                'quiz_id' => $quiz->id,
+                'course_id' => $course->id,
+                'enrolment_id' => $enrolment->id,
+                'attempt_number' => $attemptNumber,
+                'quiz_title_snapshot' => $quiz->title,
+                'pass_percentage_snapshot' => $quiz->pass_percentage,
+                'status' => 'in_progress',
+                'question_count' => count($quiz->quiz_questions),
+                'correct_count' => 0,
+                'possible_points' => array_sum(
+                    array_map(
+                        static fn($question) => (float)$question->points,
+                        $quiz->quiz_questions
+                    )
+                ),
+                'earned_points' => 0,
+                'started_at' => new \Cake\I18n\DateTime(),
+            ]);
+
+            $quizAttemptsTable->saveOrFail(
+                $attempt
+            );
+
+            /*
+             * Create one response row per question.
+             */
+            $quizResponsesTable = $this->fetchTable(
+                'QuizResponses'
+            );
+
+            foreach ($quiz->quiz_questions as $question) {
+                $correctOption = null;
+
+                foreach (
+                    $question->quiz_question_options
+                    as $option
+                ) {
+                    if ($option->is_correct) {
+                        $correctOption = $option;
+                        break;
+                    }
+                }
+
+                $response =
+                    $quizResponsesTable->newEntity([
+                        'attempt_id' => $attempt->id,
+                        'question_id' => $question->id,
+                        'quiz_id' => $quiz->id,
+                        'question_prompt_snapshot'
+                        => $question->prompt,
+                        'question_type_snapshot'
+                        => $question->question_type,
+                        'correct_answer_snapshot'
+                        => $correctOption?->option_text,
+                        'feedback_snapshot'
+                        => $question->feedback,
+                        'feedback_shown' => false,
+                    ]);
+
+                $quizResponsesTable->saveOrFail(
+                    $response
+                );
+            }
+        }
+
+        $lessons = $course->lessons;
+        $lessonCount = count($lessons);
+        $completedLessonCount = 0;
+
+        foreach ($lessons as $lesson) {
+            $progress = $progressByLesson[$lesson->id] ?? null;
+
+            if ($progress?->status === 'completed') {
+                $completedLessonCount++;
+            }
+        }
+
+        $this->set(compact(
+            'course',
+            'quiz',
+            'attempt',
+            'enrolment',
+            'lessons',
+            'progressByLesson',
+            'lessonCount',
+            'completedLessonCount'
+        ));
+    }
+
+    /**
+     * Submit and mark a final course quiz.
+     *
+     * @param string|null $courseSlug Course slug.
+     * @param int|null $attemptId Quiz attempt ID.
+     * @return \Cake\Http\Response
+     */
+    public function submitQuiz(
+        ?string $courseSlug = null,
+        ?int $attemptId = null
+    ) {
+        $this->request->allowMethod(['post']);
+
+        $identity = $this->request->getAttribute('identity');
+        $userId = $identity?->getIdentifier();
+
+        if (!$userId) {
+            return $this->redirect([
+                'controller' => 'Auth',
+                'action' => 'login',
+            ]);
+        }
+
+        /*
+         * Load the published course and the current learner's
+         * active enrolment.
+         */
+        $course = $this->Courses
+            ->find()
+            ->where([
+                'Courses.slug' => $courseSlug,
+                'Courses.status' => 'published',
+            ])
+            ->contain([
+                'Enrolments' => function ($query) use ($userId) {
+                    return $query->where([
+                        'Enrolments.user_id' => $userId,
+                        'Enrolments.status !=' => 'withdrawn',
+                    ]);
+                },
+            ])
+            ->first();
+
+        if (!$course) {
+            $this->Flash->error(
+                __('This course is no longer available.')
+            );
+
+            return $this->redirect([
+                'action' => 'index',
+            ]);
+        }
+
+        $enrolment = $course->enrolments[0] ?? null;
+
+        if (!$enrolment) {
+            $this->Flash->warning(
+                __('Please enrol in this course first.')
+            );
+
+            return $this->redirect([
+                'action' => 'index',
+            ]);
+        }
+
+        /*
+         * Load the attempt and ensure that it belongs to this
+         * enrolment and course.
+         */
+        $quizAttemptsTable = $this->fetchTable('QuizAttempts');
+
+        $attempt = $quizAttemptsTable
+            ->find()
+            ->where([
+                'QuizAttempts.id' => $attemptId,
+                'QuizAttempts.course_id' => $course->id,
+                'QuizAttempts.enrolment_id' => $enrolment->id,
+                'QuizAttempts.status' => 'in_progress',
+            ])
+            ->contain([
+                'Quizzes' => function ($query) {
+                    return $query->contain([
+                        'QuizQuestions' => function ($query) {
+                            return $query
+                                ->where([
+                                    'QuizQuestions.question_type'
+                                    => 'single_choice',
+                                ])
+                                ->orderBy([
+                                    'QuizQuestions.display_order'
+                                    => 'ASC',
+                                ])
+                                ->contain([
+                                    'QuizQuestionOptions',
+                                ]);
+                        },
+                    ]);
+                },
+                'QuizResponses',
+            ])
+            ->first();
+
+        if (!$attempt) {
+            $this->Flash->error(
+                __('This quiz attempt is unavailable or has already been submitted.')
+            );
+
+            return $this->redirect([
+                'action' => 'content',
+                $course->slug,
+            ]);
+        }
+
+        $quiz = $attempt->quiz;
+        $answers = $this->request->getData('answers');
+
+        if (!is_array($answers)) {
+            $answers = [];
+        }
+
+        /*
+         * Index responses by question ID.
+         */
+        $responsesByQuestion = [];
+
+        foreach ($attempt->quiz_responses as $response) {
+            $responsesByQuestion[(string)$response->question_id] =
+                $response;
+        }
+
+        /*
+         * Validate every answer before changing the database.
+         */
+        $markedAnswers = [];
+
+        foreach ($quiz->quiz_questions as $question) {
+            $questionKey = (string)$question->id;
+            $selectedOptionId = $answers[$questionKey] ?? null;
+
+            if (!$selectedOptionId) {
+                $this->Flash->warning(
+                    __('Please answer every question before submitting.')
+                );
+
+                return $this->redirect([
+                    'action' => 'quiz',
+                    $course->slug,
+                ]);
+            }
+
+            $selectedOption = null;
+
+            foreach ($question->quiz_question_options as $option) {
+                if ((string)$option->id === (string)$selectedOptionId) {
+                    $selectedOption = $option;
+                    break;
+                }
+            }
+
+            /*
+             * This also prevents an option belonging to another
+             * question from being submitted.
+             */
+            if (!$selectedOption) {
+                $this->Flash->error(
+                    __('One of the submitted answers is invalid.')
+                );
+
+                return $this->redirect([
+                    'action' => 'quiz',
+                    $course->slug,
+                ]);
+            }
+
+            $response = $responsesByQuestion[$questionKey] ?? null;
+
+            if (!$response) {
+                $this->Flash->error(
+                    __('A quiz response record is missing.')
+                );
+
+                return $this->redirect([
+                    'action' => 'quiz',
+                    $course->slug,
+                ]);
+            }
+
+            $markedAnswers[] = [
+                'question' => $question,
+                'option' => $selectedOption,
+                'response' => $response,
+            ];
+        }
+
+        $quizResponsesTable = $this->fetchTable('QuizResponses');
+        $quizResponseOptionsTable =
+            $this->fetchTable('QuizResponseOptions');
+
+        $connection = $quizAttemptsTable->getConnection();
+
+        try {
+            $connection->transactional(
+                function () use (
+                    $markedAnswers,
+                    $quizResponsesTable,
+                    $quizResponseOptionsTable,
+                    $quizAttemptsTable,
+                    $attempt,
+                    $quiz,
+                    $enrolment
+                ) {
+                    $correctCount = 0;
+                    $earnedPoints = 0.0;
+                    $possiblePoints = 0.0;
+                    $now = new \Cake\I18n\DateTime();
+
+                    foreach ($markedAnswers as $markedAnswer) {
+                        $question = $markedAnswer['question'];
+                        $option = $markedAnswer['option'];
+                        $response = $markedAnswer['response'];
+
+                        $isCorrect = (bool)$option->is_correct;
+                        $questionPoints = (float)$question->points;
+                        $pointsAwarded =
+                            $isCorrect ? $questionPoints : 0.0;
+
+                        $possiblePoints += $questionPoints;
+                        $earnedPoints += $pointsAwarded;
+
+                        if ($isCorrect) {
+                            $correctCount++;
+                        }
+
+                        $response->answer_text =
+                            $option->option_text;
+
+                        $response->is_correct = $isCorrect;
+                        $response->points_awarded =
+                            $pointsAwarded;
+
+                        /*
+                         * Prefer option-specific feedback when it
+                         * exists; otherwise retain question feedback.
+                         */
+                        $response->feedback_snapshot =
+                            $option->feedback
+                                ?: $question->feedback;
+
+                        $response->feedback_shown = false;
+                        $response->answered_at = $now;
+
+                        $quizResponsesTable->saveOrFail(
+                            $response
+                        );
+
+                        /*
+                         * Record the selected option in the
+                         * quiz_response_options junction table.
+                         */
+                        $quizResponseOptionsTable->deleteAll([
+                            'response_id' => $response->id,
+                        ]);
+
+                        $responseOption =
+                            $quizResponseOptionsTable->newEntity([
+                                'response_id' => $response->id,
+                                'option_id' => $option->id,
+                                'question_id' => $question->id,
+                                'option_text_snapshot'
+                                => $option->option_text,
+                                'was_correct_snapshot'
+                                => $isCorrect,
+                            ]);
+
+                        $quizResponseOptionsTable->saveOrFail(
+                            $responseOption
+                        );
+                    }
+
+                    $scorePercentage = $possiblePoints > 0
+                        ? round(
+                            ($earnedPoints / $possiblePoints) * 100,
+                            2
+                        )
+                        : 0.0;
+
+                    $passPercentage =
+                        (float)$attempt->pass_percentage_snapshot;
+
+                    $passed =
+                        $scorePercentage >= $passPercentage;
+
+                    $attempt->status = 'submitted';
+                    $attempt->question_count =
+                        count($markedAnswers);
+
+                    $attempt->correct_count = $correctCount;
+                    $attempt->possible_points = $possiblePoints;
+                    $attempt->earned_points = $earnedPoints;
+                    $attempt->score_percentage =
+                        $scorePercentage;
+
+                    $attempt->passed = $passed;
+                    $attempt->submitted_at = $now;
+
+                    $quizAttemptsTable->saveOrFail($attempt);
+
+                    /*
+                     * Only passing the final quiz completes the
+                     * course enrolment.
+                     */
+                    if ($passed) {
+                        $enrolment->status = 'completed';
+                        $enrolment->completed_at = $now;
+                        $enrolment->last_accessed_at = $now;
+
+                        $quizAttemptsTable
+                            ->Enrolments
+                            ->saveOrFail($enrolment);
+                    }
+                }
+            );
+        } catch (\Throwable $exception) {
+            $this->Flash->error(
+                __('The quiz could not be submitted. Please try again.')
+            );
+
+            return $this->redirect([
+                'action' => 'quiz',
+                $course->slug,
+            ]);
+        }
+
+        if ($attempt->passed) {
+            $this->Flash->success(
+                __(
+                    'Congratulations! You passed with a score of {0}%.',
+                    $attempt->score_percentage
+                )
+            );
+        } else {
+            $this->Flash->warning(
+                __(
+                    'You scored {0}%. You need {1}% to pass.',
+                    $attempt->score_percentage,
+                    $attempt->pass_percentage_snapshot
+                )
+            );
+        }
+
+        return $this->redirect([
+            'action' => 'quizResult',
+            $course->slug,
+            $attempt->id,
+        ]);
+    }
+
+    /**
+     * Display a submitted quiz result.
+     *
+     * @param string|null $courseSlug Course slug.
+     * @param int|null $attemptId Attempt ID.
+     * @return \Cake\Http\Response|null|void
+     */
+    public function quizResult(
+        ?string $courseSlug = null,
+        ?int $attemptId = null
+    ) {
+        $identity = $this->request->getAttribute('identity');
+        $userId = $identity?->getIdentifier();
+
+        if (!$userId) {
+            return $this->redirect([
+                'controller' => 'Auth',
+                'action' => 'login',
+            ]);
+        }
+
+        $course = $this->Courses
+            ->find()
+            ->where([
+                'Courses.slug' => $courseSlug,
+                'Courses.status' => 'published',
+            ])
+            ->contain([
+                'Lessons' => function ($query) {
+                    return $query
+                        ->where([
+                            'Lessons.status' => 'published',
+                        ])
+                        ->orderBy([
+                            'Lessons.display_order' => 'ASC',
+                        ]);
+                },
+
+                'Enrolments' => function ($query) use ($userId) {
+                    return $query
+                        ->where([
+                            'Enrolments.user_id' => $userId,
+                            'Enrolments.status !=' => 'withdrawn',
+                        ])
+                        ->contain([
+                            'LessonProgress',
+                        ]);
+                },
+            ])
+            ->first();
+
+        if (!$course) {
+            throw new NotFoundException(
+                __('Course not found.')
+            );
+        }
+
+        $enrolment = $course->enrolments[0] ?? null;
+
+        if (!$enrolment) {
+            throw new NotFoundException(
+                __('Enrolment not found.')
+            );
+        }
+
+        $quizAttemptsTable = $this->fetchTable(
+            'QuizAttempts'
+        );
+
+        $attempt = $quizAttemptsTable
+            ->find()
+            ->where([
+                'QuizAttempts.id' => $attemptId,
+                'QuizAttempts.course_id' => $course->id,
+                'QuizAttempts.enrolment_id' => $enrolment->id,
+                'QuizAttempts.status' => 'submitted',
+            ])
+            ->contain([
+                'Quizzes',
+                'QuizResponses' => function ($query) {
+                    return $query
+                        ->orderBy([
+                            'QuizResponses.question_id' => 'ASC',
+                        ])
+                        ->contain([
+                            'QuizQuestions' => function ($query) {
+                                return $query->contain([
+                                    'QuizQuestionOptions' => function ($query) {
+                                        return $query->orderBy([
+                                            'QuizQuestionOptions.display_order' => 'ASC',
+                                        ]);
+                                    },
+                                ]);
+                            },
+                            'QuizResponseOptions',
+                        ]);
+                },
+            ])
+            ->first();
+
+        if (!$attempt) {
+            throw new NotFoundException(
+                __('Quiz result not found.')
+            );
+        }
+
+        $quiz = $attempt->quiz;
+
+        $lessons = $course->lessons ?? [];
+        $progressByLesson = [];
+
+        foreach (($enrolment->lesson_progress ?? []) as $progress) {
+            $progressByLesson[$progress->lesson_id] = $progress;
+        }
+
+        $lessonCount = count($lessons);
+        $completedLessonCount = 0;
+
+        foreach ($lessons as $lesson) {
+            $progress = $progressByLesson[$lesson->id] ?? null;
+
+            if ($progress?->status === 'completed') {
+                $completedLessonCount++;
+            }
+        }
+
+        $this->set(compact(
+            'course',
+            'quiz',
+            'attempt',
+            'enrolment',
+            'lessons',
+            'progressByLesson',
+            'lessonCount',
+            'completedLessonCount'
+        ));
+    }
+
+    /**
+     * Authorise creation of a new attempt after a failed quiz.
+     *
+     * @param string|null $courseSlug Course slug.
+     * @param int|null $attemptId Failed attempt ID.
+     * @return \Cake\Http\Response
+     */
+    public function retryQuiz(
+        ?string $courseSlug = null,
+        ?int $attemptId = null
+    ) {
+        $this->request->allowMethod(['post']);
+
+        $identity = $this->request->getAttribute('identity');
+        $userId = $identity?->getIdentifier();
+
+        if (!$userId) {
+            return $this->redirect([
+                'controller' => 'Auth',
+                'action' => 'login',
+            ]);
+        }
+
+        $course = $this->Courses
+            ->find()
+            ->where([
+                'Courses.slug' => $courseSlug,
+                'Courses.status' => 'published',
+            ])
+            ->contain([
+                'Lessons' => function ($query) {
+                    return $query
+                        ->where([
+                            'Lessons.status' => 'published',
+                        ])
+                        ->orderBy([
+                            'Lessons.display_order' => 'ASC',
+                        ]);
+                },
+
+                'Enrolments' => function ($query) use ($userId) {
+                    return $query
+                        ->where([
+                            'Enrolments.user_id' => $userId,
+                            'Enrolments.status !=' => 'withdrawn',
+                        ])
+                        ->contain([
+                            'LessonProgress',
+                        ]);
+                },
+            ])
+            ->first();
+
+        if (!$course) {
+            throw new NotFoundException(
+                __('Course not found.')
+            );
+        }
+
+        $enrolment = $course->enrolments[0] ?? null;
+
+        if (!$enrolment) {
+            throw new NotFoundException(
+                __('Enrolment not found.')
+            );
+        }
+
+        $quizAttemptsTable = $this->fetchTable(
+            'QuizAttempts'
+        );
+
+        /*
+         * The requested attempt must be a failed, submitted attempt
+         * belonging to the current learner's enrolment.
+         */
+        $failedAttempt = $quizAttemptsTable
+            ->find()
+            ->where([
+                'QuizAttempts.id' => $attemptId,
+                'QuizAttempts.course_id' => $course->id,
+                'QuizAttempts.enrolment_id' => $enrolment->id,
+                'QuizAttempts.status' => 'submitted',
+                'QuizAttempts.passed' => false,
+            ])
+            ->contain([
+                'Quizzes',
+            ])
+            ->first();
+
+        if (!$failedAttempt) {
+            $this->Flash->error(
+                __('This quiz attempt cannot be retried.')
+            );
+
+            return $this->redirect([
+                'action' => 'content',
+                $course->slug,
+            ]);
+        }
+
+        $quiz = $failedAttempt->quiz;
+
+        /*
+         * Do not retry an older failure if a later attempt already
+         * exists.
+         */
+        $latestAttempt = $quizAttemptsTable
+            ->find()
+            ->where([
+                'QuizAttempts.quiz_id' => $quiz->id,
+                'QuizAttempts.enrolment_id' => $enrolment->id,
+            ])
+            ->orderBy([
+                'QuizAttempts.attempt_number' => 'DESC',
+            ])
+            ->first();
+
+        if (!$latestAttempt || $latestAttempt->id !== $failedAttempt->id) {
+            $this->Flash->warning(
+                __('A newer quiz attempt already exists.')
+            );
+
+            return $this->redirect([
+                'action' => 'quiz',
+                $course->slug,
+            ]);
+        }
+
+        /*
+         * Respect maximum_attempts when it is configured.
+         * NULL means unlimited attempts.
+         */
+        if (
+            $quiz->maximum_attempts !== null &&
+            (int)$latestAttempt->attempt_number >=
+            (int)$quiz->maximum_attempts
+        ) {
+            $this->Flash->warning(
+                __('You have reached the maximum number of attempts.')
+            );
+
+            return $this->redirect([
+                'action' => 'quizResult',
+                $course->slug,
+                $failedAttempt->id,
+            ]);
+        }
+
+        $retrySessionKey = sprintf(
+            'QuizRetry.%s.%s',
+            $quiz->id,
+            $enrolment->id
+        );
+
+        $this->request
+            ->getSession()
+            ->write($retrySessionKey, true);
+
+        return $this->redirect([
+            'action' => 'quiz',
+            $course->slug,
+        ]);
     }
 
     /**
@@ -541,7 +1700,14 @@ class CoursesController extends AppController
         $nextLesson = $course->lessons[$currentIndex + 1] ?? null;
 
         if ($nextLesson) {
-            $enrolment->status = 'in_progress';
+            $enrolment->last_accessed_at = $now;
+
+            if ($enrolment->status !== 'completed') {
+                $enrolment->status = 'in_progress';
+                $enrolment->started_at ??= $now;
+            }
+
+            $this->Courses->Enrolments->saveOrFail($enrolment);
             $enrolment->started_at ??= $now;
             $enrolment->last_accessed_at = $now;
 
@@ -553,53 +1719,28 @@ class CoursesController extends AppController
                 $nextLesson->slug,
             ]);
         }
-
         /*
-  * Final lesson completed.
-  *
-  * Completing the course should guarantee that every
-  * published lesson in the course is marked completed.
-  */
-        foreach ($course->lessons as $lesson) {
-            $progress = $lessonProgressTable->find()
-                ->where([
-                    'enrolment_id' => $enrolment->id,
-                    'lesson_id' => $lesson->id,
-                ])
-                ->first();
+         * Final lesson completed.
+         *
+         * The course itself remains in progress until the learner
+         * successfully completes the final quiz.
+         */
 
-            if (!$progress) {
-                $progress = $lessonProgressTable->newEntity([
-                    'enrolment_id' => $enrolment->id,
-                    'lesson_id' => $lesson->id,
-                    'course_id' => $course->id,
-                    'status' => 'completed',
-                    'resume_offset_seconds' => 0,
-                    'started_at' => $now,
-                    'last_accessed_at' => $now,
-                    'completed_at' => $now,
-                ]);
-            } else {
-                $progress->status = 'completed';
-                $progress->started_at ??= $now;
-                $progress->last_accessed_at = $now;
-                $progress->completed_at ??= $now;
-            }
+        $enrolment->last_accessed_at = $now;
 
-            $lessonProgressTable->saveOrFail($progress);
+        if ($enrolment->status !== 'completed') {
+            $enrolment->status = 'in_progress';
+            $enrolment->started_at ??= $now;
+            $enrolment->completed_at = null;
         }
 
-        $enrolment->status = 'completed';
-        $enrolment->started_at ??= $now;
-        $enrolment->last_accessed_at = $now;
-        $enrolment->completed_at ??= $now;
-
-        $this->Courses->Enrolments->saveOrFail($enrolment);
+        $this->Courses->Enrolments->saveOrFail(
+            $enrolment
+        );
 
         return $this->redirect([
-            'action' => 'content',
+            'action' => 'quiz',
             $course->slug,
-            $currentLesson->slug,
         ]);
     }
 

@@ -375,6 +375,37 @@
     color: #9aa7ac;
 }
 
+.course-content-quiz.locked {
+    cursor: not-allowed;
+
+    color: #9aa7ac;
+    opacity: 0.72;
+}
+
+.course-content-quiz.locked:hover {
+    background: transparent;
+    color: #9aa7ac;
+
+    transform: none;
+}
+
+.course-content-quiz.locked .course-lesson-status {
+    border-color: #d9e3e6;
+
+    background: #f4f6f7;
+    color: #9aa7ac;
+}
+
+.course-content-quiz.completed {
+    color: #438b72;
+}
+
+.course-content-quiz.completed .course-lesson-status {
+    border-color: #9fd6c3;
+
+    background: #e8f7f2;
+    color: #328064;
+}
 
 /* =========================================================
    LESSON STATUS ICON

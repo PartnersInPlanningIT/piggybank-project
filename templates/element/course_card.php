@@ -1,6 +1,7 @@
 <?php
 /**
  * @var \App\Model\Entity\Course $course
+ * @var string|null $userId
  */
 
 $courseUrl = $this->Url->build([
@@ -8,6 +9,37 @@ $courseUrl = $this->Url->build([
     'action' => 'enrol',
     $course->slug,
 ]);
+
+/*
+ * Some pages pass userId explicitly. Fall back to the current
+ * request identity when this reusable element is rendered elsewhere.
+ */
+$userId = $userId
+    ?? $this->getRequest()
+        ->getAttribute('identity')
+        ?->getIdentifier();
+
+$enrolmentsLoaded = $course->has('enrolments');
+
+$enrolment = $enrolmentsLoaded
+    ? ($course->enrolments[0] ?? null)
+    : null;
+
+$courseState = null;
+$courseStateClass = null;
+
+if ($userId && $enrolmentsLoaded) {
+    if (!$enrolment) {
+        $courseState = 'Begin now';
+        $courseStateClass = 'available';
+    } elseif ($enrolment->status === 'completed') {
+        $courseState = 'Completed ✓';
+        $courseStateClass = 'completed';
+    } else {
+        $courseState = 'In progress';
+        $courseStateClass = 'in-progress';
+    }
+}
 ?>
 
 <?= $this->Form->create(null, [
@@ -142,6 +174,19 @@ $courseUrl = $this->Url->build([
                 </span>
 
             </div>
+
+            <?php if ($courseState): ?>
+
+                <div class="course-card-status-row">
+        <span class="
+            course-card-status
+            course-card-status-<?= h($courseStateClass) ?>
+        ">
+            <?= h($courseState) ?>
+        </span>
+                </div>
+
+            <?php endif; ?>
 
         </div>
 

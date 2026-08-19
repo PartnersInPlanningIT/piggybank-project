@@ -72,6 +72,39 @@ return function (RouteBuilder $routes): void {
         );
 
         $builder->connect(
+            '/courses/{courseSlug}/quiz',
+            [
+                'controller' => 'Courses',
+                'action' => 'quiz',
+            ],
+            [
+                'pass' => ['courseSlug'],
+            ]
+        );
+
+        $builder->connect(
+            '/courses/{courseSlug}/quiz/submit',
+            [
+                'controller' => 'Courses',
+                'action' => 'submitQuiz',
+            ],
+            [
+                'pass' => ['courseSlug'],
+            ]
+        );
+
+        $builder->connect(
+            '/courses/{courseSlug}/quiz/retry',
+            [
+                'controller' => 'Courses',
+                'action' => 'retryQuiz',
+            ],
+            [
+                'pass' => ['courseSlug'],
+            ]
+        );
+
+        $builder->connect(
             '/courses/{courseSlug}/{lessonSlug}/complete',
             [
                 'controller' => 'Courses',
