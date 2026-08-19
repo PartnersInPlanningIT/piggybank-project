@@ -102,7 +102,8 @@ return function (RouteBuilder $routes): void {
                 'pass' => ['courseSlug', 'lessonSlug'],
             ]
         );
-        $builder->connect('/contact-us', ['controller' => 'Pages', 'action' => 'display', 'contact-us']);
+        $builder->connect('/contact', ['controller' => 'Enquiries', 'action' => 'contact']);
+        $builder->connect('/contact/success', ['controller' => 'Enquiries', 'action' => 'success']);
 
         $builder->connect('/admin', [
             'prefix' => 'Admin',

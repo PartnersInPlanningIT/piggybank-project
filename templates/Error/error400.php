@@ -61,7 +61,7 @@ endif;
 
             <p class="error-page-help">
                 Still need help?
-                <?= $this->Html->link('Contact our team', '/contact-us', ['class' => 'link-teal']) ?>.
+                <?= $this->Html->link('Contact our team', '/contact', ['class' => 'link-teal']) ?>.
             </p>
         </div>
 

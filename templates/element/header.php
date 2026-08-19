@@ -22,7 +22,7 @@ $layoutConfig = [
     // TODO: Epic 6
     'contact' => [
         'label' => 'Contact us',
-        'url' => '/contact-us',
+        'url' => '/contact',
     ],
 ];
 
