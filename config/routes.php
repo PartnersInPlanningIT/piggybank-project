@@ -61,6 +61,13 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/about-us', ['controller' => 'Pages', 'action' => 'display', 'about-us']);
         $builder->connect('/privacy-policy', ['controller' => 'Pages', 'action' => 'display', 'privacy-policy']);
         $builder->connect('/terms-and-conditions', ['controller' => 'Pages', 'action' => 'display', 'terms-and-conditions']);
+        $builder->connect(
+            '/recommendation-quiz',
+            [
+                'controller' => 'Pages',
+                'action' => 'recommendationQuiz',
+            ]
+        );
         $builder->connect('/courses', ['controller' => 'Courses', 'action' => 'index']);
         $builder->connect(
             '/courses/{courseSlug}/enrol',

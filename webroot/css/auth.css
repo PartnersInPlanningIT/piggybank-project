@@ -93,6 +93,19 @@
     font-weight: 600;
 }
 
+.password-requirements {
+    width: 100%;
+    margin-top: calc(var(--spacing-base) * -1);
+    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-sm) var(--spacing-base);
+    border-left: 3px solid var(--bs-info);
+    border-radius: var(--spacing-xs);
+    background-color: var(--bs-info-bg-subtle);
+    color: var(--bs-secondary-color);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
 .auth-form .form-control:focus {
     border-color: var(--dark-ultramarine);
     box-shadow: 0 0 0 var(--spacing-xs) rgba(32, 9, 134, 0.16);

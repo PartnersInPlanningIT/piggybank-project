@@ -44,7 +44,11 @@ class PagesController extends AppController
     {
         parent::initialize();
 
-        $this->Authentication->allowUnauthenticated(['display', 'home']);
+        $this->Authentication->allowUnauthenticated([
+            'display',
+            'home',
+            'recommendationQuiz',
+        ]);
     }
 
     /**
@@ -130,5 +134,27 @@ class PagesController extends AppController
             'courseCount',
             'lessonCount'
         ));
+    }
+
+    /**
+     * Display a notice for the future recommendation quiz.
+     *
+     * @return \Cake\Http\Response
+     */
+    public function recommendationQuiz(): Response
+    {
+        $this->request->allowMethod(['get']);
+
+        $this->Flash->warning(
+            __(
+                'The course recommendation quiz is not available yet. ' .
+                'Please browse our available courses in the meantime.'
+            )
+        );
+
+        return $this->redirect([
+            'controller' => 'Courses',
+            'action' => 'index',
+        ]);
     }
 }

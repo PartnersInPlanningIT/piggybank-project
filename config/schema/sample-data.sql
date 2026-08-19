@@ -68,167 +68,168 @@ SELECT 'Investing', 'investing'
 
 -- ============================================================
 
+-- Commenting out the original sample courses for now, as they are not needed for the current implementation. They can be uncommented and used if required in the future.
 
--- Budgeting 101
-INSERT INTO courses (
-    category_id,
-    title,
-    slug,
-    short_description,
-    status,
-    published_at,
-    created_by
-)
-SELECT
-    cc.id,
-    'Budgeting 101',
-    'budgeting-101',
-    'Learn the basics of budgeting.',
-    'published',
-    CURRENT_TIMESTAMP,
-    'd252a1e9-f84d-4776-8a9c-feb565b2356e'
-FROM course_categories cc
-WHERE cc.id = 1
-  AND NOT EXISTS (
-    SELECT 1
-    FROM courses
-    WHERE slug = 'budgeting-101'
-);
-
-
--- Saving Strategies
-INSERT INTO courses (
-    category_id,
-    title,
-    slug,
-    short_description,
-    status,
-    published_at,
-    created_by
-)
-SELECT
-    cc.id,
-    'Saving Strategies',
-    'saving-strategies',
-    'Advanced techniques for saving money.',
-    'published',
-    CURRENT_TIMESTAMP,
-    'd252a1e9-f84d-4776-8a9c-feb565b2356e'
-FROM course_categories cc
-WHERE cc.id = 2
-  AND NOT EXISTS (
-    SELECT 1
-    FROM courses
-    WHERE slug = 'saving-strategies'
-);
+-- -- Budgeting 101
+-- INSERT INTO courses (
+--     category_id,
+--     title,
+--     slug,
+--     short_description,
+--     status,
+--     published_at,
+--     created_by
+-- )
+-- SELECT
+--     cc.id,
+--     'Budgeting 101',
+--     'budgeting-101',
+--     'Learn the basics of budgeting.',
+--     'published',
+--     CURRENT_TIMESTAMP,
+--     'd252a1e9-f84d-4776-8a9c-feb565b2356e'
+-- FROM course_categories cc
+-- WHERE cc.id = 1
+--   AND NOT EXISTS (
+--     SELECT 1
+--     FROM courses
+--     WHERE slug = 'budgeting-101'
+-- );
 
 
--- Superannuation Simplified
-INSERT INTO courses (
-    category_id,
-    title,
-    slug,
-    short_description,
-    status,
-    published_at,
-    created_by
-)
-SELECT
-    cc.id,
-    'Superannuation Simplified',
-    'superannuation-simplified',
-    'Everything you need to know about Super.',
-    'published',
-    CURRENT_TIMESTAMP,
-    'd252a1e9-f84d-4776-8a9c-feb565b2356e'
-FROM course_categories cc
-WHERE cc.id = 3
-  AND NOT EXISTS (
-    SELECT 1
-    FROM courses
-    WHERE slug = 'superannuation-simplified'
-);
+-- -- Saving Strategies
+-- INSERT INTO courses (
+--     category_id,
+--     title,
+--     slug,
+--     short_description,
+--     status,
+--     published_at,
+--     created_by
+-- )
+-- SELECT
+--     cc.id,
+--     'Saving Strategies',
+--     'saving-strategies',
+--     'Advanced techniques for saving money.',
+--     'published',
+--     CURRENT_TIMESTAMP,
+--     'd252a1e9-f84d-4776-8a9c-feb565b2356e'
+-- FROM course_categories cc
+-- WHERE cc.id = 2
+--   AND NOT EXISTS (
+--     SELECT 1
+--     FROM courses
+--     WHERE slug = 'saving-strategies'
+-- );
 
 
--- Investing for the Future
-INSERT INTO courses (
-    category_id,
-    title,
-    slug,
-    short_description,
-    status,
-    published_at,
-    created_by
-)
-SELECT
-    cc.id,
-    'Investing for the Future',
-    'investing-future',
-    'Long term wealth creation.',
-    'published',
-    CURRENT_TIMESTAMP,
-    'd252a1e9-f84d-4776-8a9c-feb565b2356e'
-FROM course_categories cc
-WHERE cc.id = 4
-  AND NOT EXISTS (
-    SELECT 1
-    FROM courses
-    WHERE slug = 'investing-future'
-);
+-- -- Superannuation Simplified
+-- INSERT INTO courses (
+--     category_id,
+--     title,
+--     slug,
+--     short_description,
+--     status,
+--     published_at,
+--     created_by
+-- )
+-- SELECT
+--     cc.id,
+--     'Superannuation Simplified',
+--     'superannuation-simplified',
+--     'Everything you need to know about Super.',
+--     'published',
+--     CURRENT_TIMESTAMP,
+--     'd252a1e9-f84d-4776-8a9c-feb565b2356e'
+-- FROM course_categories cc
+-- WHERE cc.id = 3
+--   AND NOT EXISTS (
+--     SELECT 1
+--     FROM courses
+--     WHERE slug = 'superannuation-simplified'
+-- );
 
 
--- Advanced Budgeting
-INSERT INTO courses (
-    category_id,
-    title,
-    slug,
-    short_description,
-    status,
-    published_at,
-    created_by
-)
-SELECT
-    cc.id,
-    'Advanced Budgeting',
-    'advanced-budgeting',
-    'Take control of your finances.',
-    'published',
-    CURRENT_TIMESTAMP,
-    'd252a1e9-f84d-4776-8a9c-feb565b2356e'
-FROM course_categories cc
-WHERE cc.id = 1
-  AND NOT EXISTS (
-    SELECT 1
-    FROM courses
-    WHERE slug = 'advanced-budgeting'
-);
+-- -- Investing for the Future
+-- INSERT INTO courses (
+--     category_id,
+--     title,
+--     slug,
+--     short_description,
+--     status,
+--     published_at,
+--     created_by
+-- )
+-- SELECT
+--     cc.id,
+--     'Investing for the Future',
+--     'investing-future',
+--     'Long term wealth creation.',
+--     'published',
+--     CURRENT_TIMESTAMP,
+--     'd252a1e9-f84d-4776-8a9c-feb565b2356e'
+-- FROM course_categories cc
+-- WHERE cc.id = 4
+--   AND NOT EXISTS (
+--     SELECT 1
+--     FROM courses
+--     WHERE slug = 'investing-future'
+-- );
 
 
--- Investing Basics
-INSERT INTO courses (
-    category_id,
-    title,
-    slug,
-    short_description,
-    status,
-    published_at,
-    created_by
-)
-SELECT
-    cc.id,
-    'Investing Basics',
-    'investing-basics',
-    'Introduction to investing.',
-    'draft',
-    NULL,
-    'd252a1e9-f84d-4776-8a9c-feb565b2356e'
-FROM course_categories cc
-WHERE cc.id = 4
-  AND NOT EXISTS (
-    SELECT 1
-    FROM courses
-    WHERE slug = 'investing-basics'
-);
+-- -- Advanced Budgeting
+-- INSERT INTO courses (
+--     category_id,
+--     title,
+--     slug,
+--     short_description,
+--     status,
+--     published_at,
+--     created_by
+-- )
+-- SELECT
+--     cc.id,
+--     'Advanced Budgeting',
+--     'advanced-budgeting',
+--     'Take control of your finances.',
+--     'published',
+--     CURRENT_TIMESTAMP,
+--     'd252a1e9-f84d-4776-8a9c-feb565b2356e'
+-- FROM course_categories cc
+-- WHERE cc.id = 1
+--   AND NOT EXISTS (
+--     SELECT 1
+--     FROM courses
+--     WHERE slug = 'advanced-budgeting'
+-- );
+
+
+-- -- Investing Basics
+-- INSERT INTO courses (
+--     category_id,
+--     title,
+--     slug,
+--     short_description,
+--     status,
+--     published_at,
+--     created_by
+-- )
+-- SELECT
+--     cc.id,
+--     'Investing Basics',
+--     'investing-basics',
+--     'Introduction to investing.',
+--     'draft',
+--     NULL,
+--     'd252a1e9-f84d-4776-8a9c-feb565b2356e'
+-- FROM course_categories cc
+-- WHERE cc.id = 4
+--   AND NOT EXISTS (
+--     SELECT 1
+--     FROM courses
+--     WHERE slug = 'investing-basics'
+-- );
 
 
 -- ============================================================
