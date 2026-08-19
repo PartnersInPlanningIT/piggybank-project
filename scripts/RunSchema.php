@@ -43,7 +43,7 @@ $cakeCommand = escapeshellarg($cakeBinary);
 
 // Define your list of commands
 $commands = [
-    'Importing the piggy_bank_project schema' => $mysqlCommand . ' < config/schema/piggy_bank_project.sql',
+    'Importing the team151_app schema' => $mysqlCommand . ' < config/schema/team151_app.sql',
     'Running the default users seed' => $cakeCommand . ' seeds run DefaultUsersSeed',
     'Running the content blocks seed' => $cakeCommand . ' seeds run ContentBlocksSeed',
 ];
