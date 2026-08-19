@@ -18,6 +18,7 @@ declare(strict_types=1);
 use Cake\Chronos\Chronos;
 use Cake\Core\Configure;
 use Cake\TestSuite\ConnectionHelper;
+use Migrations\Migrations;
 use Migrations\TestSuite\Migrator;
 
 /**
@@ -57,4 +58,11 @@ ConnectionHelper::addTestAliases();
 // use Cake\TestSuite\Fixture\SchemaLoader;
 // (new SchemaLoader())->loadSqlFiles('./tests/schema.sql', 'test');
 
-(new Migrator())->run();
+(new Migrator())->runMany([
+    [],
+    ['plugin' => 'ContentBlocks'],
+]);
+(new Migrations())->seed([
+    'connection' => 'test',
+    'seed' => 'ContentBlocksSeed',
+]);

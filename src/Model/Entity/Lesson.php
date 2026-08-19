@@ -23,10 +23,16 @@ use Cake\ORM\Entity;
  *
  * @property \App\Model\Entity\Course $course
  * @property \App\Model\Entity\LessonBlock[] $lesson_blocks
- * @property \App\Model\Entity\LessonProgres[] $lesson_progress
+ * @property \App\Model\Entity\LessonProgress[] $lesson_progress
  */
 class Lesson extends Entity
 {
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_ARCHIVED = 'archived';
+
     /**
      * Fields that can be mass assigned using newEntity() or patchEntity().
      *

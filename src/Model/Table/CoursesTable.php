@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Model\Entity\Course;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
@@ -12,6 +13,7 @@ use Cake\Validation\Validator;
  * Courses Model
  *
  * @property \App\Model\Table\CourseCategoriesTable&\Cake\ORM\Association\BelongsTo $Categories
+ * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Creators
  * @property \App\Model\Table\QuizzesTable&\Cake\ORM\Association\HasOne $Quizzes
  * @property \App\Model\Table\CourseBookmarksTable&\Cake\ORM\Association\HasMany $CourseBookmarks
  * @property \App\Model\Table\CourseCatalogueSummaryTable&\Cake\ORM\Association\HasMany $CourseCatalogueSummary
@@ -25,7 +27,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\RecommendationOptionCoursesTable&\Cake\ORM\Association\HasMany $RecommendationOptionCourses
  * @property \App\Model\Table\AudiencesTable&\Cake\ORM\Association\BelongsToMany $Audiences
  * @property \App\Model\Table\TagsTable&\Cake\ORM\Association\BelongsToMany $Tags
- *
  * @method \App\Model\Entity\Course newEmptyEntity()
  * @method \App\Model\Entity\Course newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Course> newEntities(array $data, array $options = [])
@@ -39,7 +40,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Course>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Course> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Course>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Course>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Course>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Course> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class CoursesTable extends Table
@@ -64,6 +64,11 @@ class CoursesTable extends Table
             'foreignKey' => 'category_id',
             'className' => 'CourseCategories',
             'joinType' => 'INNER',
+        ]);
+        $this->belongsTo('Creators', [
+            'className' => 'Users',
+            'foreignKey' => 'created_by',
+            'joinType' => 'LEFT',
         ]);
         $this->hasOne('Quizzes', [
             'foreignKey' => 'course_id',
@@ -90,6 +95,7 @@ class CoursesTable extends Table
             'foreignKey' => 'course_id',
         ]);
         $this->hasMany('Lessons', [
+            'dependent' => true,
             'foreignKey' => 'course_id',
         ]);
         $this->hasMany('QuizAttempts', [
@@ -116,7 +122,7 @@ class CoursesTable extends Table
      */
     public function findPublished(SelectQuery $query): SelectQuery
     {
-        return $query->where(['Courses.status' => 'published']);
+        return $query->where(['Courses.status' => Course::STATUS_PUBLISHED]);
     }
 
     /**
@@ -128,22 +134,13 @@ class CoursesTable extends Table
     {
         $query = $this->findPublished($query);
 
-        /*
-         * Filter by tag
-         */
         if (!empty($options['tag'])) {
             $query->innerJoinWith('Tags')
                 ->where([
-                    'Tags.slug' => $options['tag']
+                    'Tags.slug' => $options['tag'],
                 ]);
         }
 
-        /*
-         * Filter by search term
-         *
-         * Search across the course title, short description
-         * and full description.
-         */
         if (!empty($options['search'])) {
             $search = trim((string)$options['search']);
 
@@ -170,6 +167,8 @@ class CoursesTable extends Table
     public function validationDefault(Validator $validator): Validator
     {
         $validator
+            ->integer('category_id')
+            ->requirePresence('category_id', 'create')
             ->notEmptyString('category_id');
 
         $validator
@@ -198,6 +197,12 @@ class CoursesTable extends Table
         $validator
             ->scalar('difficulty')
             ->maxLength('difficulty', 20)
+            ->inList('difficulty', [
+                Course::DIFFICULTY_BEGINNER,
+                Course::DIFFICULTY_INTERMEDIATE,
+                Course::DIFFICULTY_ADVANCED,
+            ])
+            ->requirePresence('difficulty', 'create')
             ->notEmptyString('difficulty');
 
         $validator
@@ -207,6 +212,12 @@ class CoursesTable extends Table
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
+            ->inList('status', [
+                Course::STATUS_DRAFT,
+                Course::STATUS_PUBLISHED,
+                Course::STATUS_ARCHIVED,
+            ])
+            ->requirePresence('status', 'create')
             ->notEmptyString('status');
 
         $validator
@@ -249,6 +260,9 @@ class CoursesTable extends Table
     {
         $rules->add($rules->isUnique(['slug']), ['errorField' => 'slug']);
         $rules->add($rules->existsIn(['category_id'], 'Categories'), ['errorField' => 'category_id']);
+        $rules->add($rules->existsInNullable(['created_by'], 'Creators'), [
+            'errorField' => 'created_by',
+        ]);
 
         return $rules;
     }

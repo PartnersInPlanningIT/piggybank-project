@@ -26,7 +26,8 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
  *
- * @property \App\Model\Entity\Category $category
+ * @property \App\Model\Entity\CourseCategory $category
+ * @property \App\Model\Entity\User|null $creator
  * @property \App\Model\Entity\Quiz $quiz
  * @property \App\Model\Entity\CourseBookmark[] $course_bookmarks
  * @property \App\Model\Entity\CourseCatalogueSummary[] $course_catalogue_summary
@@ -34,7 +35,7 @@ use Cake\ORM\Entity;
  * @property \App\Model\Entity\CourseReview[] $course_reviews
  * @property \App\Model\Entity\EnrolmentProgressSummary[] $enrolment_progress_summary
  * @property \App\Model\Entity\Enrolment[] $enrolments
- * @property \App\Model\Entity\LessonProgres[] $lesson_progress
+ * @property \App\Model\Entity\LessonProgress[] $lesson_progress
  * @property \App\Model\Entity\Lesson[] $lessons
  * @property \App\Model\Entity\QuizAttempt[] $quiz_attempts
  * @property \App\Model\Entity\RecommendationOptionCourse[] $recommendation_option_courses
@@ -43,6 +44,18 @@ use Cake\ORM\Entity;
  */
 class Course extends Entity
 {
+    public const DIFFICULTY_BEGINNER = 'beginner';
+
+    public const DIFFICULTY_INTERMEDIATE = 'intermediate';
+
+    public const DIFFICULTY_ADVANCED = 'advanced';
+
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_ARCHIVED = 'archived';
+
     /**
      * Fields that can be mass assigned using newEntity() or patchEntity().
      *
@@ -70,6 +83,7 @@ class Course extends Entity
         'created' => true,
         'modified' => true,
         'category' => true,
+        'creator' => true,
         'quiz' => true,
         'course_bookmarks' => true,
         'course_catalogue_summary' => true,

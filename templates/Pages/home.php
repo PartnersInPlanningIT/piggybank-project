@@ -6,9 +6,11 @@
  * @var int $lessonCount
  */
 
+$courses = $courses ?? [];
+$courseCount = $courseCount ?? count($courses);
+$lessonCount = $lessonCount ?? 0;
+
 $this->assign('title', 'The Piggy Bank Project');
-
-
 ?>
 
 <!-- TODO: Turn inline svgs into own files to make code more reusable; also adjust styling for auth sections -->

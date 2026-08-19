@@ -1,9 +1,7 @@
--- Team151 local development database example.
+-- Legacy minimal-schema filename retained for compatibility.
 --
--- Import this file into MariaDB/MySQL using phpMyAdmin or the mysql client.
--- It is intended for a new local database and does not drop existing data.
--- No sample user is inserted: create one through /auth/register so CakePHP
--- hashes the password correctly and always assigns the learner role.
+-- New installations must use config/schema/piggy_bank_project.sql. This file
+-- only contains the original users-table example and is not a complete schema.
 
 CREATE DATABASE IF NOT EXISTS `piggy_bank_project`
     CHARACTER SET utf8mb4

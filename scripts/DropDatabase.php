@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 // scripts/DropDatabase.php
 
 $configFile = dirname(__DIR__) . '/config/app_local.php';
@@ -20,24 +22,35 @@ $password = $matchesPass[1] ?? '';
 preg_match('/(?:database|database\')\s*(?:=>|=)\s*\'([^\']+)\'/', $content, $matchesDB);
 $database = $matchesDB[1] ?? '';
 
-if (empty($username) || empty($password) || empty($database)) {
-    echo "⚠️ Error: Could not find all required database credentials in config.\n";
+if ($username === '' || $database === '') {
+    echo "⚠️ Error: Could not find the database username or name in config.\n";
+    exit(1);
+}
+
+if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) {
+    echo "⚠️ Error: The configured database name contains invalid characters.\n";
     exit(1);
 }
 
 echo "✅ Username: {$username}\n";
-echo "✅ Password: {$password}\n";
 echo "✅ Database: {$database}\n";
 
+$passwordOption = $password === '' ? '' : ' -p' . escapeshellarg($password);
+$mysqlBinary = 'mysql';
+$xamppMysql = dirname(__DIR__, 3) . '/mysql/bin/mysql.exe';
+if (PHP_OS_FAMILY === 'Windows' && is_file($xamppMysql)) {
+    $mysqlBinary = escapeshellarg($xamppMysql);
+}
+$mysqlCommand = $mysqlBinary . ' -u ' . escapeshellarg($username) . $passwordOption;
+
 // Define your list of commands
-// Notice: No spaces between -p and the password, and escapeshellarg safely wraps them.
 $commands = [
-    "mysql -u " . escapeshellarg($username) . " -p" . escapeshellarg($password) . " -e 'DROP DATABASE " . escapeshellarg($database) . ";'",
+    $mysqlCommand . ' -e ' . escapeshellarg("DROP DATABASE IF EXISTS `{$database}`;"),
 ];
 
 // Run each command one by one
 foreach ($commands as $command) {
-    echo "🚀 Running: {$command}\n";
+    echo "🚀 Dropping the configured database.\n";
     passthru($command, $resultCode);
 
     // Stop the whole process if any command fails

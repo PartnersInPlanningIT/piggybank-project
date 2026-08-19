@@ -27,23 +27,26 @@ $layoutConfig = [
 ];
 
 $isLoggedIn = $this->Identity->isLoggedIn();
-$displayName = trim(implode(' ', array_filter([
-    (string)$this->Identity->get('first_name'),
-    (string)$this->Identity->get('last_name'),
-])));
 ?>
 
 <header class="site-nav header-relative">
     <nav class="container-lg nav-layout">
 
-    <a class="link-teal visually-hidden-focusable" href="#content">Skip to main content</a>
+        <a class="link-teal visually-hidden-focusable" href="#content">Skip to main content</a>
 
         <a href="<?= h($this->Url->build('/')) ?>" class="nav-brand">
             <?= $this->ContentBlock->image('header-logo', ['alt' => 'Logo for the Piggy Bank Project']); ?>
             <span>The Piggy Bank Project</span>
         </a>
 
-        <button class="navbar-toggler" type="button" data-site-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation">
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-site-nav-toggle
+            aria-controls="site-nav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+        >
             <span class="navbar-toggler-icon">≡</span>
         </button>
 
@@ -61,14 +64,14 @@ $displayName = trim(implode(' ', array_filter([
                         ) ?>
                     </li>
                 <?php endforeach; ?>
-                <?php if ((string)$this->Identity->get('role') == 'admin') : ?>
+                <?php if ((string)$this->Identity->get('role') === 'admin') : ?>
                     <li>
                         <?= $this->Html->link(
-                            'Manage Content',
-                            ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index'],
+                            'Admin',
+                            '/admin/insights',
                             [
-                                'class' => 'nav-item' . ($activeNav === 'manage-content' ? ' active' : ''),
-                                'data-sidebar-close' => '1',
+                                'class' => 'nav-item' . ($activeNav === 'admin' ? ' active' : ''),
+                                'data-site-nav-close' => '1',
                             ],
                         ) ?>
                     </li>
@@ -85,10 +88,16 @@ $displayName = trim(implode(' ', array_filter([
                         'data-site-nav-close' => '1',
                     ]) ?>
                 <?php else : ?>
-                 <div class="nav-auth-panel">
-                <?= $this->Html->link('Log in', ['controller' => 'Auth', 'action' => 'login'], ['class' => 'btn btn-secondary btn-sm']) ?>
-                <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-primary btn-sm']) ?>
-            </div>
+                    <?= $this->Html->link(
+                        'Log in',
+                        ['controller' => 'Auth', 'action' => 'login'],
+                        ['class' => 'btn btn-secondary btn-sm'],
+                    ) ?>
+                    <?= $this->Html->link(
+                        'Start learning',
+                        ['controller' => 'Auth', 'action' => 'register'],
+                        ['class' => 'btn btn-primary btn-sm'],
+                    ) ?>
                 <?php endif; ?>
             </div>
         </div>

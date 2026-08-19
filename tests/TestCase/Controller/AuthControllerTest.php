@@ -5,11 +5,13 @@ namespace App\Test\TestCase\Controller;
 
 use App\Model\Entity\User;
 use App\Model\Table\UsersTable;
+use App\Security\NumericCaptcha;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\I18n\DateTime;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Cake\Utility\Hash;
 
 /**
  * App\Controller\AuthController Test Case.
@@ -21,6 +23,9 @@ class AuthControllerTest extends TestCase
 
     private const RESET_MESSAGE =
         'Please check your inbox (or spam folder) for an email regarding how to reset your account password.';
+
+    private const CAPTCHA_ERROR =
+        'The security answer is incorrect. Please try the new question.';
 
     /**
      * @var array<string>
@@ -48,6 +53,7 @@ class AuthControllerTest extends TestCase
         $this->get('/auth/login');
 
         $this->assertResponseOk();
+        $this->assertArithmeticCaptchaIsRendered();
     }
 
     public function testLoginPageLinksToForgetPassword(): void
@@ -65,6 +71,7 @@ class AuthControllerTest extends TestCase
         $this->get('/auth/register');
 
         $this->assertResponseOk();
+        $this->assertArithmeticCaptchaIsRendered();
     }
 
     public function testRegisterPageHasPasswordVisibilityControls(): void
@@ -222,6 +229,7 @@ class AuthControllerTest extends TestCase
     public function testRegisterAlwaysCreatesLearnerWithHashedPassword(): void
     {
         $plainPassword = 'SecurePassword123!';
+        $captcha = $this->loadCaptcha('/auth/register');
         $this->enableCsrfToken();
         $this->post('/auth/register', [
             'first_name' => 'New',
@@ -229,6 +237,7 @@ class AuthControllerTest extends TestCase
             'email' => 'new.learner@example.com',
             'password' => $plainPassword,
             'password_confirm' => $plainPassword,
+            ...$captcha,
             // A public request must never be able to elevate its own role.
             'role' => 'admin',
         ]);
@@ -245,6 +254,7 @@ class AuthControllerTest extends TestCase
     {
         $this->createUser(['email' => 'duplicate@example.com']);
 
+        $captcha = $this->loadCaptcha('/auth/register');
         $this->enableCsrfToken();
         $this->post('/auth/register', [
             'first_name' => 'Duplicate',
@@ -252,6 +262,7 @@ class AuthControllerTest extends TestCase
             'email' => 'duplicate@example.com',
             'password' => 'AnotherPassword123!',
             'password_confirm' => 'AnotherPassword123!',
+            ...$captcha,
         ]);
 
         $this->assertResponseOk();
@@ -259,6 +270,27 @@ class AuthControllerTest extends TestCase
             1,
             $this->Users->find()->where(['email' => 'duplicate@example.com'])->count(),
         );
+    }
+
+    public function testInvalidCaptchaDoesNotRegisterUser(): void
+    {
+        $captcha = $this->loadCaptcha('/auth/register');
+        $captcha['captcha_answer'] = '999999';
+
+        $this->enableCsrfToken();
+        $this->post('/auth/register', [
+            'first_name' => 'Blocked',
+            'last_name' => 'Learner',
+            'email' => 'blocked@example.com',
+            'password' => 'SecurePassword123!',
+            'password_confirm' => 'SecurePassword123!',
+            ...$captcha,
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains(self::CAPTCHA_ERROR);
+        $this->assertSame(0, $this->Users->findByEmail('blocked@example.com')->count());
+        $this->assertCaptchaWasRotated($captcha['captcha_id']);
     }
 
     public function testValidLoginCreatesSessionAndRedirectsHome(): void
@@ -275,10 +307,12 @@ class AuthControllerTest extends TestCase
     {
         $this->createUser();
 
+        $captcha = $this->loadCaptcha('/auth/login');
         $this->enableCsrfToken();
         $this->post('/auth/login?redirect=%2Fcourses', [
             'email' => 'learner@example.com',
             'password' => 'SecurePassword123!',
+            ...$captcha,
         ]);
 
         $this->assertRedirect('/courses');
@@ -289,13 +323,80 @@ class AuthControllerTest extends TestCase
     {
         $this->createUser();
 
+        $captcha = $this->loadCaptcha('/auth/login');
         $this->enableCsrfToken();
         $this->post('/auth/login', [
             'email' => 'learner@example.com',
             'password' => 'wrong-password',
+            ...$captcha,
         ]);
 
         $this->assertResponseOk();
+        $this->assertSessionNotHasKey('Auth');
+        $this->assertCaptchaWasRotated($captcha['captcha_id']);
+    }
+
+    public function testInvalidCaptchaWithCorrectCredentialsDoesNotCreateSession(): void
+    {
+        $this->createUser();
+        $captcha = $this->loadCaptcha('/auth/login');
+        $captcha['captcha_answer'] = '999999';
+
+        $this->enableCsrfToken();
+        $this->post('/auth/login', [
+            'email' => 'learner@example.com',
+            'password' => 'SecurePassword123!',
+            ...$captcha,
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains(self::CAPTCHA_ERROR);
+        $this->assertSessionNotHasKey('Auth');
+        $this->assertCaptchaWasRotated($captcha['captcha_id']);
+    }
+
+    public function testMissingCaptchaWithCorrectCredentialsDoesNotCreateSession(): void
+    {
+        $this->createUser();
+        $this->loadCaptcha('/auth/login');
+
+        $this->enableCsrfToken();
+        $this->post('/auth/login', [
+            'email' => 'learner@example.com',
+            'password' => 'SecurePassword123!',
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains(self::CAPTCHA_ERROR);
+        $this->assertSessionNotHasKey('Auth');
+        $this->assertArithmeticCaptchaIsRendered();
+    }
+
+    public function testConsumedCaptchaCannotBeReplayedForLogin(): void
+    {
+        $this->createUser();
+        $captcha = $this->loadCaptcha('/auth/login');
+
+        $this->enableCsrfToken();
+        $this->post('/auth/login', [
+            'email' => 'learner@example.com',
+            'password' => 'wrong-password',
+            ...$captcha,
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertSessionNotHasKey('Auth');
+        $this->assertCaptchaWasRotated($captcha['captcha_id']);
+
+        $this->enableCsrfToken();
+        $this->post('/auth/login', [
+            'email' => 'learner@example.com',
+            'password' => 'SecurePassword123!',
+            ...$captcha,
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains(self::CAPTCHA_ERROR);
         $this->assertSessionNotHasKey('Auth');
     }
 
@@ -348,11 +449,91 @@ class AuthControllerTest extends TestCase
 
     private function postLogin(string $email, string $password): void
     {
+        $captcha = $this->loadCaptcha('/auth/login');
         $this->enableCsrfToken();
         $this->post('/auth/login', [
             'email' => $email,
             'password' => $password,
+            ...$captcha,
         ]);
+    }
+
+    /**
+     * @return array{captcha_id: string, captcha_answer: string}
+     */
+    private function loadCaptcha(string $url): array
+    {
+        $this->get($url);
+
+        $this->assertResponseOk();
+
+        return $this->captchaFromResponse();
+    }
+
+    /**
+     * @return array{captcha_id: string, captcha_answer: string}
+     */
+    private function captchaFromResponse(): array
+    {
+        $body = (string)$this->_response->getBody();
+        $text = html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5);
+
+        $questionMatched = preg_match(
+            '/What is\s+(\d+)\s*\+\s*(\d+)\s*\?/',
+            $text,
+            $question,
+        );
+        $this->assertSame(1, $questionMatched, 'Expected an arithmetic CAPTCHA question.');
+
+        $idMatched = preg_match(
+            '/<input(?=[^>]*\bname="captcha_id")(?=[^>]*\bvalue="([^"]+)")[^>]*>/i',
+            $body,
+            $id,
+        );
+        $this->assertSame(1, $idMatched, 'Expected a CAPTCHA challenge identifier.');
+
+        $captchaId = html_entity_decode($id[1], ENT_QUOTES | ENT_HTML5);
+        $answer = (int)$question[1] + (int)$question[2];
+        // Server::run() closes the request Session. Cake's own session
+        // constraints therefore inspect $_SESSION instead of calling read(),
+        // which would start a fresh session and erase the captured data.
+        $challenges = Hash::get($_SESSION, NumericCaptcha::SESSION_KEY);
+        $this->assertIsArray($challenges, 'Expected CAPTCHA challenges in the response session.');
+        $this->assertSame(
+            $answer,
+            $challenges[NumericCaptcha::CONTEXT_LOGIN][$captchaId]['answer']
+                ?? $challenges[NumericCaptcha::CONTEXT_REGISTER][$captchaId]['answer']
+                ?? null,
+            'The rendered arithmetic question must match its server-side answer.',
+        );
+
+        // IntegrationTestTrait does not automatically copy a response session
+        // into the next synthetic request as a browser session cookie would.
+        $this->session([NumericCaptcha::SESSION_KEY => $challenges]);
+
+        return [
+            'captcha_id' => $captchaId,
+            'captcha_answer' => (string)$answer,
+        ];
+    }
+
+    private function assertArithmeticCaptchaIsRendered(): void
+    {
+        $captcha = $this->captchaFromResponse();
+        $body = (string)$this->_response->getBody();
+
+        $this->assertNotSame('', $captcha['captcha_id']);
+        $this->assertMatchesRegularExpression(
+            '/<input(?=[^>]*\bname="captcha_answer")[^>]*>/i',
+            $body,
+        );
+    }
+
+    private function assertCaptchaWasRotated(string $previousId): void
+    {
+        $nextCaptcha = $this->captchaFromResponse();
+
+        $this->assertNotSame($previousId, $nextCaptcha['captcha_id']);
     }
 
     private function setResetNonce(User $user, ?DateTime $expiry = null): string

@@ -23,11 +23,19 @@ use Cake\ORM\Entity;
  * @property \App\Model\Entity\Course $course
  * @property \App\Model\Entity\Certificate $certificate
  * @property \App\Model\Entity\EnrolmentProgressSummary[] $enrolment_progress_summary
- * @property \App\Model\Entity\LessonProgres[] $lesson_progress
+ * @property \App\Model\Entity\LessonProgress[] $lesson_progress
  * @property \App\Model\Entity\QuizAttempt[] $quiz_attempts
  */
 class Enrolment extends Entity
 {
+    public const STATUS_NOT_STARTED = 'not_started';
+
+    public const STATUS_IN_PROGRESS = 'in_progress';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUS_WITHDRAWN = 'withdrawn';
+
     /**
      * Fields that can be mass assigned using newEntity() or patchEntity().
      *

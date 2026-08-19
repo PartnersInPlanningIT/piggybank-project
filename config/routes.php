@@ -104,9 +104,29 @@ return function (RouteBuilder $routes): void {
         );
         $builder->connect('/contact-us', ['controller' => 'Pages', 'action' => 'display', 'contact-us']);
 
-        $builder->connect('/admin/manage-content', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index']);
-        $builder->connect('/admin/manage-content/edit/{id}', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'edit'], ['pass' => ['id'], 'id' => '\\d+']);
-
+        $builder->connect('/admin', [
+            'prefix' => 'Admin',
+            'controller' => 'Insights',
+            'action' => 'index',
+        ]);
+        $builder->connect('/admin/insights', [
+            'prefix' => 'Admin',
+            'controller' => 'Insights',
+            'action' => 'index',
+        ]);
+        $builder->connect('/admin/manage-content', [
+            'plugin' => 'ContentBlocks',
+            'controller' => 'ContentBlocks',
+            'action' => 'index',
+        ]);
+        $builder->connect('/admin/manage-content/edit/{id}', [
+            'plugin' => 'ContentBlocks',
+            'controller' => 'ContentBlocks',
+            'action' => 'edit',
+        ], [
+            'pass' => ['id'],
+            'id' => '\\d+',
+        ]);
 
         /*
          * ...and connect the rest of 'Pages' controller's URLs.

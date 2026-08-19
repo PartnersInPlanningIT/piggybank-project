@@ -18,7 +18,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Controller\Controller;
-use App\Model\Entity\User;
 use Cake\Http\Response;
 
 /**
@@ -51,6 +50,11 @@ class AppController extends Controller
         $this->loadComponent('Authentication.Authentication');
     }
 
+    /**
+     * Return the authenticated user's fields used by controller guards.
+     *
+     * @return array<string, mixed>|null
+     */
     protected function getCurrentUser(): ?array
     {
         if (!$this->components()->has('Authentication')) {
@@ -74,11 +78,19 @@ class AppController extends Controller
         ];
     }
 
+    /**
+     * Check whether the current request has an authenticated identity.
+     */
     protected function isLoggedIn(): bool
     {
         return $this->getCurrentUser() !== null;
     }
 
+    /**
+     * Check whether the authenticated user has one of the supplied roles.
+     *
+     * @param string|array<string> $roles Allowed role or roles.
+     */
     protected function hasRole(string|array $roles): bool
     {
         $user = $this->getCurrentUser();
@@ -91,6 +103,9 @@ class AppController extends Controller
         return in_array((string)($user['role'] ?? ''), $roleList, true);
     }
 
+    /**
+     * Redirect unauthenticated users to the login page.
+     */
     protected function requireLogin(): ?Response
     {
         if ($this->isLoggedIn()) {
@@ -99,9 +114,19 @@ class AppController extends Controller
 
         $this->Flash->error(__('Please log in to access the portal.'));
 
-        return $this->redirect('/login');
+        return $this->redirect([
+            'plugin' => false,
+            'prefix' => false,
+            'controller' => 'Auth',
+            'action' => 'login',
+        ]);
     }
 
+    /**
+     * Require authentication and one of the supplied roles.
+     *
+     * @param string|array<string> $roles Allowed role or roles.
+     */
     protected function requireRole(string|array $roles): ?Response
     {
         $loginRedirect = $this->requireLogin();
@@ -116,6 +141,11 @@ class AppController extends Controller
         $this->Flash->error(__('You do not have permission to access that area.'));
         // TODO: check if all flashes have been replaced with toasts
 
-        return $this->redirect('/login');
+        return $this->redirect([
+            'plugin' => false,
+            'prefix' => false,
+            'controller' => 'Auth',
+            'action' => 'login',
+        ]);
     }
 }

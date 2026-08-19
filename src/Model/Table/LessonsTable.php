@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
+use App\Model\Entity\Lesson;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -14,7 +14,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\CoursesTable&\Cake\ORM\Association\BelongsTo $Courses
  * @property \App\Model\Table\LessonBlocksTable&\Cake\ORM\Association\HasMany $LessonBlocks
  * @property \App\Model\Table\LessonProgressTable&\Cake\ORM\Association\HasMany $LessonProgress
- *
  * @method \App\Model\Entity\Lesson newEmptyEntity()
  * @method \App\Model\Entity\Lesson newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Lesson> newEntities(array $data, array $options = [])
@@ -28,7 +27,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Lesson>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Lesson> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Lesson>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Lesson>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Lesson>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Lesson> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class LessonsTable extends Table
@@ -58,6 +56,7 @@ class LessonsTable extends Table
             'sort' => ['LessonBlocks.display_order' => 'ASC'],
         ]);
         $this->hasMany('LessonProgress', [
+            'dependent' => true,
             'foreignKey' => 'lesson_id',
         ]);
     }
@@ -71,6 +70,8 @@ class LessonsTable extends Table
     public function validationDefault(Validator $validator): Validator
     {
         $validator
+            ->integer('course_id')
+            ->requirePresence('course_id', 'create')
             ->notEmptyString('course_id');
 
         $validator
@@ -104,9 +105,16 @@ class LessonsTable extends Table
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
+            ->inList('status', [
+                Lesson::STATUS_DRAFT,
+                Lesson::STATUS_PUBLISHED,
+                Lesson::STATUS_ARCHIVED,
+            ])
+            ->requirePresence('status', 'create')
             ->notEmptyString('status');
 
         $validator
+
             ->dateTime('published_at')
             ->allowEmptyDateTime('published_at');
 
@@ -122,9 +130,18 @@ class LessonsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['course_id', 'slug']), ['errorField' => 'course_id', 'message' => __('This combination of course_id and slug already exists')]);
-        $rules->add($rules->isUnique(['course_id', 'display_order']), ['errorField' => 'course_id', 'message' => __('This combination of course_id and display_order already exists')]);
-        $rules->add($rules->isUnique(['id', 'course_id']), ['errorField' => 'id', 'message' => __('This combination of id and course_id already exists')]);
+        $rules->add($rules->isUnique(['course_id', 'slug']), [
+            'errorField' => 'slug',
+            'message' => __('This combination of course_id and slug already exists'),
+        ]);
+        $rules->add($rules->isUnique(['course_id', 'display_order']), [
+            'errorField' => 'display_order',
+            'message' => __('This combination of course_id and display_order already exists'),
+        ]);
+        $rules->add($rules->isUnique(['id', 'course_id']), [
+            'errorField' => 'id',
+            'message' => __('This combination of id and course_id already exists'),
+        ]);
         $rules->add($rules->existsIn(['course_id'], 'Courses'), ['errorField' => 'course_id']);
 
         return $rules;

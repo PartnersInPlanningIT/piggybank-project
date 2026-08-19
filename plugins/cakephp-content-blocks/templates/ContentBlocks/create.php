@@ -7,13 +7,6 @@
 
 $this->assign('title', 'Create new resource');
 
-$this->setLayout('portal');
-$this->set('portalRole', 'admin');
-$this->set('activeNav', 'manageContent');
-
-
-// $this->setLayout('admin'); - TODO - adjust styling - takes more work than just setting layout + adding css (needs stuff from ckeditor script?)
-
 echo $this->Html->script('ContentBlocks.ckeditor/ckeditor');
 
 echo $this->Html->css('ContentBlocks.content-blocks');
@@ -31,7 +24,7 @@ echo $this->Html->css('ContentBlocks.content-blocks');
 <div class="page-head page-head-split">
     <div>
         <div class="crumb-row">
-            <span class="crumb-light"><?= $this->Html->link('Manage Content', '/admin/manageContent') ?></span>
+            <span class="crumb-light"><?= $this->Html->link('Manage Content', '/admin/manage-content') ?></span>
             <span>/</span>
             <span class="crumb-strong">Create new resource</span>
         </div>
@@ -39,7 +32,7 @@ echo $this->Html->css('ContentBlocks.content-blocks');
         <p>Create a new resource to be displayed in the resources tab of the main website.</p>
     </div>
     <div class="page-head-actions">
-        <?= $this->Html->link('Back to list', '/admin/manageContent', ['class' => 'btn btn-outline-secondary', 'confirm' => __("Are you sure you want to go back to the list? \nYour new resource will not be saved.")]) ?>
+        <?= $this->Html->link('Back to list', '/admin/manage-content', ['class' => 'btn btn-outline-secondary', 'confirm' => __("Are you sure you want to go back to the list? \nYour new resource will not be saved.")]) ?>
         <!-- TODO: add similar confirmation to go back when any data could be lost e.g. account creation / editing -->
     </div>
 </div>
@@ -109,7 +102,7 @@ echo $this->Html->css('ContentBlocks.content-blocks');
 
     ?>
     <div class="toolbar-actions mt-4">
-        <?= $this->Html->link('Back', '/admin/manageContent/', ['class' => 'btn btn-outline-secondary']) ?>
+        <?= $this->Html->link('Back', '/admin/manage-content', ['class' => 'btn btn-outline-secondary']) ?>
         <!-- [<opening tag commented out]?= $this->Form->button(__('Save as draft [?] [do we want to have drafts?]'), ['type' => 'button']) ?> -->
         <?= $this->Form->button('Save and publish', ['class' => 'btn btn-info']) ?>
     </div>
