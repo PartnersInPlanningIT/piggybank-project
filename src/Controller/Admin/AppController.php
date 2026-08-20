@@ -31,7 +31,7 @@ class AppController extends BaseController
         parent::beforeFilter($event);
 
         if ($this->Authentication->getIdentity() !== null && !$this->hasRole(User::ROLE_ADMIN)) {
-            throw new ForbiddenException('Administrator access is required.');
+            $this->requireRole('admin');
         }
     }
 }
