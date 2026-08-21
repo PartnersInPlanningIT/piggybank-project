@@ -116,6 +116,8 @@ $courseList = is_array($courses)
                                 <strong class="admin-table-primary">
                                     <?= h($course->title) ?>
                                 </strong>
+                            </td>
+
 
                             <td>
                                 <?= h(

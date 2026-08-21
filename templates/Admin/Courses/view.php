@@ -204,13 +204,18 @@ $tags = $course->tags ?? [];
         <?= count($lessons) === 1 ? 'lesson' : 'lessons' ?>
     </span>
 
-            <span
-                class="btn btn-sm btn-outline-primary disabled"
-                aria-disabled="true"
-                title="Lesson management is the next implementation step"
-            >
-        Manage lessons
-    </span>
+            <?= $this->Html->link(
+                'Manage lessons',
+                [
+                    'prefix' => 'Admin',
+                    'controller' => 'Lessons',
+                    'action' => 'index',
+                    $course->id,
+                ],
+                [
+                    'class' => 'btn btn-sm btn-outline-primary',
+                ]
+            ) ?>
         </div>
     </div>
 
@@ -285,13 +290,18 @@ $tags = $course->tags ?? [];
         </span>
             <?php endif; ?>
 
-            <span
-                class="btn btn-sm btn-outline-primary disabled"
-                aria-disabled="true"
-                title="Quiz management will follow lesson management"
-            >
-        Manage quiz
-    </span>
+            <?= $this->Html->link(
+                'Manage quiz',
+                [
+                    'prefix' => 'Admin',
+                    'controller' => 'Quizzes',
+                    'action' => 'index',
+                    $course->id,
+                ],
+                [
+                    'class' => 'btn btn-sm btn-outline-primary',
+                ]
+            ) ?>
         </div>
     </div>
 

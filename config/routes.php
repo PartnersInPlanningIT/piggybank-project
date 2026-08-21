@@ -180,6 +180,227 @@ return function (RouteBuilder $routes): void {
             'pass' => ['id'],
             'id' => '\d+',
         ]);
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/lessons',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Lessons',
+                'action' => 'index',
+            ],
+            [
+                'pass' => ['courseId'],
+                'courseId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/lessons/add',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Lessons',
+                'action' => 'add',
+            ],
+            [
+                'pass' => ['courseId'],
+                'courseId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/lessons/{lessonId}/edit',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Lessons',
+                'action' => 'edit',
+            ],
+            [
+                'pass' => ['courseId', 'lessonId'],
+                'courseId' => '\d+',
+                'lessonId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/lessons/{lessonId}/delete',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Lessons',
+                'action' => 'delete',
+            ],
+            [
+                'pass' => ['courseId', 'lessonId'],
+                'courseId' => '\d+',
+                'lessonId' => '\d+',
+            ]
+        );
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/lessons/{lessonId}/blocks',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'LessonBlocks',
+                'action' => 'index',
+            ],
+            [
+                'pass' => ['courseId', 'lessonId'],
+                'courseId' => '\d+',
+                'lessonId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/lessons/{lessonId}/blocks/add',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'LessonBlocks',
+                'action' => 'add',
+            ],
+            [
+                'pass' => ['courseId', 'lessonId'],
+                'courseId' => '\d+',
+                'lessonId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/lessons/{lessonId}/blocks/{blockId}/edit',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'LessonBlocks',
+                'action' => 'edit',
+            ],
+            [
+                'pass' => ['courseId', 'lessonId', 'blockId'],
+                'courseId' => '\d+',
+                'lessonId' => '\d+',
+                'blockId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/lessons/{lessonId}/blocks/{blockId}/delete',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'LessonBlocks',
+                'action' => 'delete',
+            ],
+            [
+                'pass' => ['courseId', 'lessonId', 'blockId'],
+                'courseId' => '\d+',
+                'lessonId' => '\d+',
+                'blockId' => '\d+',
+            ]
+        );
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/quiz',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Quizzes',
+                'action' => 'index',
+            ],
+            [
+                'pass' => ['courseId'],
+                'courseId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/quiz/add',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Quizzes',
+                'action' => 'add',
+            ],
+            [
+                'pass' => ['courseId'],
+                'courseId' => '\d+',
+            ]
+        );
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/quiz/{quizId}/questions',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'QuizQuestions',
+                'action' => 'index',
+            ],
+            [
+                'pass' => ['courseId', 'quizId'],
+                'courseId' => '\d+',
+                'quizId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/quiz/{quizId}/questions/add',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'QuizQuestions',
+                'action' => 'add',
+            ],
+            [
+                'pass' => ['courseId', 'quizId'],
+                'courseId' => '\d+',
+                'quizId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/quiz/{quizId}/questions/{questionId}/edit',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'QuizQuestions',
+                'action' => 'edit',
+            ],
+            [
+                'pass' => ['courseId', 'quizId', 'questionId'],
+                'courseId' => '\d+',
+                'quizId' => '\d+',
+                'questionId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/quiz/{quizId}/questions/{questionId}/delete',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'QuizQuestions',
+                'action' => 'delete',
+            ],
+            [
+                'pass' => ['courseId', 'quizId', 'questionId'],
+                'courseId' => '\d+',
+                'quizId' => '\d+',
+                'questionId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/quiz/{quizId}/edit',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Quizzes',
+                'action' => 'edit',
+            ],
+            [
+                'pass' => ['courseId', 'quizId'],
+                'courseId' => '\d+',
+                'quizId' => '\d+',
+            ]
+        );
+
+        $builder->connect(
+            '/admin/manage-courses/{courseId}/quiz/{quizId}/delete',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Quizzes',
+                'action' => 'delete',
+            ],
+            [
+                'pass' => ['courseId', 'quizId'],
+                'courseId' => '\d+',
+                'quizId' => '\d+',
+            ]
+        );
+
         $builder->connect('/admin/manage-courses/{id}', [
             'prefix' => 'Admin',
             'controller' => 'Courses',
