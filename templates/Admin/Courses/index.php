@@ -31,14 +31,19 @@ $courseList = is_array($courses)
         </div>
 
         <div class="course-management-heading-actions">
-        <span
-            class="btn btn-info disabled"
-            aria-disabled="true"
-            title="Course creation will be added in the next step"
-        >
-            <i class="fa-solid fa-plus" aria-hidden="true"></i>
-            Add course
-        </span>
+            <?= $this->Html->link(
+                '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
+                '<span>Add course</span>',
+                [
+                    'prefix' => 'Admin',
+                    'controller' => 'Courses',
+                    'action' => 'add',
+                ],
+                [
+                    'class' => 'btn btn-info',
+                    'escape' => false,
+                ]
+            ) ?>
         </div>
     </header>
 
@@ -82,12 +87,12 @@ $courseList = is_array($courses)
                 <table class="admin-data-table course-management-table">
                     <thead>
                     <tr>
+                        <th scope="col">Order</th>
                         <th scope="col">Course</th>
                         <th scope="col">Topic</th>
                         <th scope="col">Status</th>
                         <th scope="col">Lessons</th>
                         <th scope="col">Final quiz</th>
-                        <th scope="col">Display order</th>
                         <th scope="col">Actions</th>
                     </tr>
                     </thead>
@@ -102,14 +107,15 @@ $courseList = is_array($courses)
 
                         <tr>
                             <td>
+        <span class="course-management-order">
+            <?= h((string)$course->display_order) ?>
+        </span>
+                            </td>
+
+                            <td>
                                 <strong class="admin-table-primary">
                                     <?= h($course->title) ?>
                                 </strong>
-
-                                <span class="admin-table-secondary">
-                                        /courses/<?= h($course->slug) ?>
-                                    </span>
-                            </td>
 
                             <td>
                                 <?= h(
@@ -157,47 +163,20 @@ $courseList = is_array($courses)
                                 <?php endif; ?>
                             </td>
 
-                            <td>
-                                <?= h((string)$course->display_order) ?>
-                            </td>
 
                             <td>
-                                <div class="course-management-actions">
-                                    <?php if (
-                                        $course->status === 'published'
-                                    ): ?>
-                                        <?= $this->Html->link(
-                                            'View',
-                                            [
-                                                'prefix' => false,
-                                                'controller' => 'Courses',
-                                                'action' => 'content',
-                                                $course->slug,
-                                            ],
-                                            [
-                                                'class' =>
-                                                    'btn btn-sm ' .
-                                                    'btn-outline-secondary',
-                                            ]
-                                        ) ?>
-                                    <?php endif; ?>
-
-                                    <span
-                                        class="
-                                                btn
-                                                btn-sm
-                                                btn-outline-primary
-                                                disabled
-                                            "
-                                        aria-disabled="true"
-                                        title="
-                                                Editing will be added in
-                                                the next step
-                                            "
-                                    >
-                                            Edit
-                                        </span>
-                                </div>
+                                <?= $this->Html->link(
+                                    'View / edit',
+                                    [
+                                        'prefix' => 'Admin',
+                                        'controller' => 'Courses',
+                                        'action' => 'view',
+                                        $course->id,
+                                    ],
+                                    [
+                                        'class' => 'btn btn-sm btn-outline-primary',
+                                    ]
+                                ) ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

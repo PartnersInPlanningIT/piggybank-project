@@ -167,6 +167,27 @@ return function (RouteBuilder $routes): void {
             'controller' => 'Courses',
             'action' => 'index',
         ]);
+        $builder->connect('/admin/manage-courses/add', [
+            'prefix' => 'Admin',
+            'controller' => 'Courses',
+            'action' => 'add',
+        ]);
+        $builder->connect('/admin/manage-courses/{id}/edit', [
+            'prefix' => 'Admin',
+            'controller' => 'Courses',
+            'action' => 'edit',
+        ], [
+            'pass' => ['id'],
+            'id' => '\d+',
+        ]);
+        $builder->connect('/admin/manage-courses/{id}', [
+            'prefix' => 'Admin',
+            'controller' => 'Courses',
+            'action' => 'view',
+        ], [
+            'pass' => ['id'],
+            'id' => '\d+',
+        ]);
         $builder->connect('/admin/manage-content', [
             'plugin' => 'ContentBlocks',
             'controller' => 'ContentBlocks',
