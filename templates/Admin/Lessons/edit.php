@@ -69,7 +69,8 @@ $blocks = $lesson->lesson_blocks ?? [];
             </span>
 
             <?= $this->Html->link(
-                'Manage content blocks',
+                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                '<span>Edit</span>',
                 [
                     'prefix' => 'Admin',
                     'controller' => 'LessonBlocks',
@@ -78,7 +79,10 @@ $blocks = $lesson->lesson_blocks ?? [];
                     $lesson->id,
                 ],
                 [
-                    'class' => 'btn btn-sm btn-outline-primary',
+                    'class' =>
+                        'btn btn-sm btn-outline-primary ' .
+                        'course-management-edit-button',
+                    'escape' => false,
                 ]
             ) ?>
         </div>
@@ -92,11 +96,35 @@ $blocks = $lesson->lesson_blocks ?? [];
         </div>
     <?php else: ?>
         <div class="admin-panel-body">
-            <p class="course-management-form-note">
-                This lesson contains <?= count($blocks) ?>
-                <?= count($blocks) === 1 ? 'content block' : 'content blocks' ?>.
-                Use Manage content blocks to edit or reorder them.
-            </p>
+            <ol class="course-management-question-preview">
+                <?php foreach ($blocks as $block): ?>
+                    <?php
+                    $blockType = ucwords(str_replace(
+                        '_',
+                        ' ',
+                        (string)$block->block_type
+                    ));
+
+                    $blockTitle = trim((string)$block->title);
+
+                    if ($blockTitle === '') {
+                        $blockTitle = $blockType . ' block';
+                    }
+                    ?>
+
+                    <li>
+                    <span class="course-management-order">
+                        <?= h((string)$block->display_order) ?>
+                    </span>
+
+                        <span class="course-management-preview-copy">
+                        <strong><?= h($blockTitle) ?></strong>
+
+                        <small><?= h($blockType) ?></small>
+                    </span>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
         </div>
     <?php endif; ?>
 </section>

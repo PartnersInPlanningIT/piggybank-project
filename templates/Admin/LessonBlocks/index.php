@@ -98,7 +98,8 @@ $blockList = is_array($blocks)
 
                             <div class="course-management-item-actions">
                                 <?= $this->Html->link(
-                                    'View / edit',
+                                    '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                                    '<span>Edit</span>',
                                     [
                                         'prefix' => 'Admin',
                                         'controller' => 'LessonBlocks',
@@ -109,8 +110,9 @@ $blockList = is_array($blocks)
                                     ],
                                     [
                                         'class' =>
-                                            'btn btn-sm ' .
-                                            'btn-outline-primary',
+                                            'btn btn-sm btn-outline-primary ' .
+                                            'course-management-edit-button',
+                                        'escape' => false,
                                     ]
                                 ) ?>
 

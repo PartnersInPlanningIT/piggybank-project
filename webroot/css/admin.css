@@ -839,7 +839,8 @@
 /* Admin course overview */
 
 .course-management-back-link {
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
     margin-bottom: var(--spacing-xl);
     color: var(--teal-text);
     font-size: 14px;
@@ -869,10 +870,73 @@
 .course-management-section {
     margin-bottom: var(--spacing-3xl);
 }
+.course-management-question-preview {
+    display: grid;
+    gap: var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.course-management-question-preview li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-base);
+    padding: var(--spacing-base);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    color: var(--text-dark);
+    background: var(--bg-light);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.course-management-question-preview .course-management-order {
+    flex: 0 0 auto;
+}
+.course-management-preview-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.course-management-preview-copy strong {
+    color: var(--text-dark);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.course-management-preview-copy small {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.course-management-form + .course-management-section,
+form.course-management-form + .course-management-section {
+    margin-top: var(--spacing-3xl);
+}
+
+.course-management-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    min-width: 92px;
+    white-space: nowrap;
+}
+
+.course-management-section-actions .btn,
+.course-management-item-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+}
 
 .course-management-details {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--spacing-xl);
     margin: 0;
 }

@@ -103,7 +103,8 @@ $questionList = is_array($questions)
 
                         <div class="course-management-item-actions">
                             <?= $this->Html->link(
-                                'View / edit',
+                                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                                '<span>Edit</span>',
                                 [
                                     'prefix' => 'Admin',
                                     'controller' => 'QuizQuestions',
@@ -114,8 +115,9 @@ $questionList = is_array($questions)
                                 ],
                                 [
                                     'class' =>
-                                        'btn btn-sm ' .
-                                        'btn-outline-primary',
+                                        'btn btn-sm btn-outline-primary ' .
+                                        'course-management-edit-button',
+                                    'escape' => false,
                                 ]
                             ) ?>
 

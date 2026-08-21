@@ -107,7 +107,8 @@ $attempts = $quiz?->quiz_attempts ?? [];
 
             <div class="course-management-item-actions">
                 <?= $this->Html->link(
-                    'Edit quiz settings',
+                    '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                    '<span>Edit</span>',
                     [
                         'prefix' => 'Admin',
                         'controller' => 'Quizzes',
@@ -115,7 +116,12 @@ $attempts = $quiz?->quiz_attempts ?? [];
                         $course->id,
                         $quiz->id,
                     ],
-                    ['class' => 'btn btn-sm btn-outline-primary']
+                    [
+                        'class' =>
+                            'btn btn-sm btn-outline-primary ' .
+                            'course-management-edit-button',
+                        'escape' => false,
+                    ]
                 ) ?>
 
                 <?= $this->Form->postLink(
@@ -158,7 +164,8 @@ $attempts = $quiz?->quiz_attempts ?? [];
             </span>
 
                 <?= $this->Html->link(
-                    'Manage questions',
+                    '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                    '<span>Edit</span>',
                     [
                         'prefix' => 'Admin',
                         'controller' => 'QuizQuestions',
@@ -167,10 +174,37 @@ $attempts = $quiz?->quiz_attempts ?? [];
                         $quiz->id,
                     ],
                     [
-                        'class' => 'btn btn-sm btn-outline-primary',
+                        'class' =>
+                            'btn btn-sm btn-outline-primary ' .
+                            'course-management-edit-button',
+                        'escape' => false,
                     ]
                 ) ?>
             </div>
         </div>
+
+        <?php if ($questions === []): ?>
+            <div class="admin-empty-state">
+                <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                <strong>No questions created</strong>
+                <p>Use Edit to add the first quiz question.</p>
+            </div>
+        <?php else: ?>
+            <div class="admin-panel-body">
+                <ol class="course-management-question-preview">
+                    <?php foreach ($questions as $question): ?>
+                        <li>
+                        <span class="course-management-order">
+                            <?= h((string)$question->display_order) ?>
+                        </span>
+
+                            <span>
+                            <?= h($question->prompt) ?>
+                        </span>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            </div>
+        <?php endif; ?>
     </section>
 <?php endif; ?>

@@ -40,23 +40,6 @@ $tags = $course->tags ?? [];
             <?= h($course->short_description) ?>
         </p>
     </div>
-
-    <div class="course-management-heading-actions">
-        <?= $this->Html->link(
-            '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-            '<span>Edit course details</span>',
-            [
-                'prefix' => 'Admin',
-                'controller' => 'Courses',
-                'action' => 'edit',
-                $course->id,
-            ],
-            [
-                'class' => 'btn btn-info',
-                'escape' => false,
-            ]
-        ) ?>
-    </div>
 </header>
 
 <section class="course-management-summary-grid">
@@ -138,6 +121,25 @@ $tags = $course->tags ?? [];
                 General information shown in the course catalogue.
             </p>
         </div>
+
+        <div class="course-management-section-actions">
+            <?= $this->Html->link(
+                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                '<span>Edit</span>',
+                [
+                    'prefix' => 'Admin',
+                    'controller' => 'Courses',
+                    'action' => 'edit',
+                    $course->id,
+                ],
+                [
+                    'class' =>
+                        'btn btn-sm btn-outline-primary ' .
+                        'course-management-edit-button',
+                    'escape' => false,
+                ]
+            ) ?>
+        </div>
     </div>
 
     <div class="admin-panel-body">
@@ -205,7 +207,8 @@ $tags = $course->tags ?? [];
     </span>
 
             <?= $this->Html->link(
-                'Manage lessons',
+                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                '<span>Edit</span>',
                 [
                     'prefix' => 'Admin',
                     'controller' => 'Lessons',
@@ -213,7 +216,10 @@ $tags = $course->tags ?? [];
                     $course->id,
                 ],
                 [
-                    'class' => 'btn btn-sm btn-outline-primary',
+                    'class' =>
+                        'btn btn-sm btn-outline-primary ' .
+                        'course-management-edit-button',
+                    'escape' => false,
                 ]
             ) ?>
         </div>
@@ -291,7 +297,8 @@ $tags = $course->tags ?? [];
             <?php endif; ?>
 
             <?= $this->Html->link(
-                'Manage quiz',
+                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                '<span>Edit</span>',
                 [
                     'prefix' => 'Admin',
                     'controller' => 'Quizzes',
@@ -299,7 +306,10 @@ $tags = $course->tags ?? [];
                     $course->id,
                 ],
                 [
-                    'class' => 'btn btn-sm btn-outline-primary',
+                    'class' =>
+                        'btn btn-sm btn-outline-primary ' .
+                        'course-management-edit-button',
+                    'escape' => false,
                 ]
             ) ?>
         </div>
@@ -382,4 +392,3 @@ $tags = $course->tags ?? [];
             </ol>
         </div>
     <?php endif; ?>
-</section>

@@ -114,7 +114,8 @@ $lessonList = is_array($lessons)
 
                             <div class="course-management-item-actions">
                                 <?= $this->Html->link(
-                                    'View / edit',
+                                    '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                                    '<span>Edit</span>',
                                     [
                                         'prefix' => 'Admin',
                                         'controller' => 'Lessons',
@@ -124,8 +125,9 @@ $lessonList = is_array($lessons)
                                     ],
                                     [
                                         'class' =>
-                                            'btn btn-sm ' .
-                                            'btn-outline-primary',
+                                            'btn btn-sm btn-outline-primary ' .
+                                            'course-management-edit-button',
+                                        'escape' => false,
                                     ]
                                 ) ?>
 

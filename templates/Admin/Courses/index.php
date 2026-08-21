@@ -168,7 +168,8 @@ $courseList = is_array($courses)
 
                             <td>
                                 <?= $this->Html->link(
-                                    'View / edit',
+                                    '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                                    '<span>Manage</span>',
                                     [
                                         'prefix' => 'Admin',
                                         'controller' => 'Courses',
@@ -176,7 +177,10 @@ $courseList = is_array($courses)
                                         $course->id,
                                     ],
                                     [
-                                        'class' => 'btn btn-sm btn-outline-primary',
+                                        'class' =>
+                                            'btn btn-sm btn-outline-primary ' .
+                                            'course-management-edit-button',
+                                        'escape' => false,
                                     ]
                                 ) ?>
                             </td>
