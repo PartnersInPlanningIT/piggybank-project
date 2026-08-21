@@ -162,6 +162,11 @@ return function (RouteBuilder $routes): void {
             'controller' => 'Learners',
             'action' => 'index',
         ]);
+        $builder->connect('/admin/manage-courses', [
+            'prefix' => 'Admin',
+            'controller' => 'Courses',
+            'action' => 'index',
+        ]);
         $builder->connect('/admin/manage-content', [
             'plugin' => 'ContentBlocks',
             'controller' => 'ContentBlocks',

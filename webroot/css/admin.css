@@ -782,6 +782,60 @@
     background: #d92d20;
 }
 
+/* Course management */
+
+.course-management-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.course-management-heading-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    white-space: nowrap;
+}
+
+.course-management-count {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: var(--spacing-sm) var(--spacing-base);
+    border-radius: var(--radius-full);
+    color: var(--teal-text);
+    background: var(--bg-teal-light);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.course-management-table {
+    min-width: 1040px;
+}
+
+.course-management-count-value {
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.course-management-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.course-management-actions .btn {
+    white-space: nowrap;
+}
+
+.course-management-actions .disabled,
+.course-management-heading-actions .disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
 @media (max-width: 1180px) {
     .admin-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -914,6 +968,14 @@
     .admin-funnel-step progress {
         grid-column: 1 / -1;
         grid-row: 2;
+    }
+    .course-management-heading-actions {
+        margin-top: var(--spacing-xl);
+    }
+
+    .course-management-heading-actions .btn {
+        width: 100%;
+        justify-content: center;
     }
 }
 
