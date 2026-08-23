@@ -32,7 +32,6 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
                 <div class="feature-card">
                     <?= $this->Form->create($enquiry, ['class' => 'auth-form']) ?>
                     <div class="form-grid">
-                        <div class="form-group-block form-span-2">
                             <?= $this->Form->control('full_name', [
                                 'label' => ['text' => 'Full name', 'class' => 'form-label'],
                                 'class' => 'form-control',
@@ -40,30 +39,23 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
                                 'value' => $enquiry['full_name'],
                                 'onInput' => "this.value = this.value.replace(/\d/g, '')" // Regex - prevent typing any numbers
                             ]) ?>
-                        </div>
-                        <div class="form-group-block">
                             <?= $this->Form->control('email', [
                                 'label' => ['text' => 'Email address', 'class' => 'form-label'],
                                 'class' => 'form-control',
                                 'placeholder' => 'name@example.com',
                                 'value' => $enquiry['email'],
                             ]) ?>
-                        </div>
-                        <div class="form-group-block form-span-2">
                             <?= $this->Form->control('subject', [
                                 'label' => ['text' => 'Subject', 'class' => 'form-label'],
                                 'class' => 'form-control',
                                 'placeholder' => 'What is this enquiry about?',
                             ]) ?>
-                        </div>
-                        <div class="form-group-block form-span-2">
                             <?= $this->Form->control('message', [
                                 'label' => ['text' => 'Message', 'class' => 'form-label'],
                                 'class' => 'form-control',
                                 'rows' => 6,
                                 'placeholder' => 'Tell us about your enquiry',
                             ]) ?>
-                        </div>
                     </div>
                     <div class="form-actions">
                         <?= $this->Form->button('Send enquiry', ['class' => 'btn btn-primary btn-lg']) ?>
