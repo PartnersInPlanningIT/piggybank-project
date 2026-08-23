@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
@@ -16,6 +17,8 @@ class QuizQuestionOptionsTable extends Table
         $this->setDisplayField('option_text');
         $this->setPrimaryKey('id');
 
+        $this->addBehavior('Timestamp');
+
         $this->belongsTo('QuizQuestions', [
             'foreignKey' => 'question_id',
             'joinType' => 'INNER',
@@ -28,8 +31,53 @@ class QuizQuestionOptionsTable extends Table
         ]);
     }
 
-    public function validationDefault(Validator $validator): Validator
-    {
+    public function validationDefault(
+        Validator $validator
+    ): Validator {
+        $validator
+            ->integer('question_id')
+            ->requirePresence('question_id', 'create')
+            ->notEmptyString('question_id');
+
+        $validator
+            ->scalar('option_text')
+            ->requirePresence('option_text', 'create')
+            ->notEmptyString('option_text');
+
+        $validator
+            ->boolean('is_correct')
+            ->notEmptyString('is_correct');
+
+        $validator
+            ->scalar('feedback')
+            ->allowEmptyString('feedback');
+
+        $validator
+            ->integer('display_order')
+            ->requirePresence('display_order', 'create')
+            ->notEmptyString('display_order');
+
         return $validator;
+    }
+
+    public function buildRules(RulesChecker $rules): RulesChecker
+    {
+        $rules->add(
+            $rules->isUnique([
+                'question_id',
+                'display_order',
+            ]),
+            ['errorField' => 'display_order']
+        );
+
+        $rules->add(
+            $rules->existsIn(
+                ['question_id'],
+                'QuizQuestions'
+            ),
+            ['errorField' => 'question_id']
+        );
+
+        return $rules;
     }
 }

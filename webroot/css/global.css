@@ -985,6 +985,17 @@ body {
     border-radius: var(--radius-md);
 }
 
+.required label::after {
+    content: "*";
+    color: red;
+    margin-left: 5px;
+}
+
+.form-control:user-invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(247, 100, 137, 0.15);
+}
+
 .form-input-spacing {
     margin: var(--spacing-md) 0 var(--spacing-xl);
 }
