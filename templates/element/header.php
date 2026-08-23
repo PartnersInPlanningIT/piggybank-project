@@ -30,7 +30,7 @@ $isLoggedIn = $this->Identity->isLoggedIn();
 ?>
 
 <header class="site-nav header-relative">
-    <nav class="container-lg nav-layout">
+    <nav class="site-nav-container nav-layout">
 
         <a class="link-teal visually-hidden-focusable" href="#content">Skip to main content</a>
 
@@ -78,7 +78,7 @@ $isLoggedIn = $this->Identity->isLoggedIn();
                 <?php endif; ?>
             </ul>
 
-            <div class="nav-auth-panel ms-lg-auto">
+            <div class="nav-auth-panel">
                 <?php if ($isLoggedIn) : ?>
                     <span class="text-muted">
                         Welcome, <?= h((string)$this->Identity->get('first_name')) ?>
