@@ -5,7 +5,7 @@
  * @var \App\Model\Entity\Enquiry $enquiry
  * @var int $num1
  * @var int $num2
- * @var null|array $currentUser
+ * @var array|null $currentUser
  */
 $this->assign('title', 'Contact us');
 $this->set('activeNav', 'contact');
@@ -23,7 +23,8 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
                     </div>
                     <h1 class="title-primary">We're here to help</h1>
                     <p class="body">
-                        Have a question about a course or need some help? Reach out to us and we'll get back to you as soon as possible. You can also check out our FAQ page for answers to common questions.
+                        Have a question about a course or need some help? Reach out to us and we'll get back to
+                        you as soon as possible. You can also check out our FAQ page for answers to common questions.
                     </p>
                 </div>
             </div>
@@ -37,7 +38,8 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
                                 'class' => 'form-control',
                                 'placeholder' => 'Enter your full name',
                                 'value' => $enquiry['full_name'],
-                                'onInput' => "this.value = this.value.replace(/\d/g, '')" // Regex - prevent typing any numbers
+                                // Regex - prevent typing any numbers.
+                                'onInput' => "this.value = this.value.replace(/\d/g, '')",
                             ]) ?>
                             <?= $this->Form->control('email', [
                                 'label' => ['text' => 'Email address', 'class' => 'form-label'],
@@ -54,6 +56,7 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
                                 'label' => ['text' => 'Message', 'class' => 'form-label'],
                                 'class' => 'form-control',
                                 'rows' => 6,
+                                'maxlength' => 16000,
                                 'placeholder' => 'Tell us about your enquiry',
                             ]) ?>
                     </div>

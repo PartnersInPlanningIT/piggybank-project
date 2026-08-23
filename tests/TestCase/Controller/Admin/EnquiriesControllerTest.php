@@ -1,0 +1,264 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Test\TestCase\Controller\Admin;
+
+use Cake\Database\Connection;
+use Cake\Datasource\ConnectionManager;
+use Cake\I18n\DateTime;
+use Cake\TestSuite\EmailTrait;
+use Cake\TestSuite\IntegrationTestTrait;
+use Cake\TestSuite\TestCase;
+
+/**
+ * Administrator enquiry inbox tests.
+ */
+class EnquiriesControllerTest extends TestCase
+{
+    use EmailTrait;
+    use IntegrationTestTrait;
+
+    private const ADMIN_ID = '10000000-0000-4000-8000-000000000001';
+
+    private const LEARNER_ID = '10000000-0000-4000-8000-000000000002';
+
+    private const ADMIN_EMAIL = 'inbox@example.com';
+
+    /**
+     * @var array<string>
+     */
+    protected array $fixtures = [
+        'app.Users',
+        'app.Enquiries',
+    ];
+
+    private Connection $connection;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        /** @var \Cake\Database\Connection $connection */
+        $connection = ConnectionManager::get('test');
+        $this->connection = $connection;
+        $this->seedUsers();
+        $this->seedEnquiries();
+        $this->connection->update(
+            'content_blocks',
+            ['value' => self::ADMIN_EMAIL],
+            ['slug' => 'footer-email-address'],
+        );
+    }
+
+    protected function tearDown(): void
+    {
+        unset($this->connection);
+
+        parent::tearDown();
+    }
+
+    public function testGuestIsRedirectedToLogin(): void
+    {
+        $this->get('/admin/enquiries');
+
+        $this->assertRedirectContains('/auth/login');
+        $this->assertRedirectContains('redirect=%2Fadmin%2Fenquiries');
+    }
+
+    public function testLearnerCannotAccessInbox(): void
+    {
+        $this->loginAs(self::LEARNER_ID, 'learner');
+
+        $this->get('/admin/enquiries');
+
+        $this->assertResponseCode(403);
+    }
+
+    public function testAdminCanViewAllEnquiriesNewestFirst(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/admin/enquiries');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Enquiry management');
+        $this->assertResponseContains('Quick reply');
+        $this->assertResponseContains(self::ADMIN_EMAIL);
+        $body = (string)$this->_response->getBody();
+        $this->assertStringContainsString('Older question', $body);
+        $this->assertStringContainsString('Latest question', $body);
+        $this->assertLessThan(
+            strpos($body, 'Older question'),
+            strpos($body, 'Latest question'),
+            'The newest enquiry should appear first.',
+        );
+    }
+
+    public function testStatusAndSearchFiltersNarrowTheInbox(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/admin/enquiries?status=new&q=Older');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Older question');
+        $this->assertResponseNotContains('Latest question');
+    }
+
+    public function testDetailEscapesMessageAndOffersServerSideReply(): void
+    {
+        $this->connection->update(
+            'enquiries',
+            ['message' => '<script>alert("xss")</script>'],
+            ['id' => 2],
+        );
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/admin/enquiries/2');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;');
+        $this->assertResponseNotContains('<script>alert("xss")</script>');
+        $this->assertResponseContains('name="reply_message"');
+        $this->assertResponseContains(self::ADMIN_EMAIL);
+    }
+
+    public function testValidQuickReplyUsesConfiguredEmailAndTracksResponse(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->enableCsrfToken();
+        $this->post('/admin/enquiries/1/reply', [
+            'reply_subject' => 'Re: Older question',
+            'reply_message' => 'Thanks for getting in touch. Here is the answer you need.',
+        ]);
+
+        $this->assertRedirect('/admin/enquiries/1');
+        $this->assertMailCount(1);
+        $this->assertMailSentTo('older.sender@example.com');
+        $this->assertMailSentFrom(self::ADMIN_EMAIL);
+        $this->assertMailSubjectContains('Re: Older question');
+        $this->assertMailContains('Here is the answer');
+
+        $enquiry = $this->fetchTable('Enquiries')->get(1);
+        $this->assertSame('in_progress', $enquiry->status);
+        $this->assertSame(self::ADMIN_ID, $enquiry->assigned_admin_id);
+        $this->assertSame(self::ADMIN_EMAIL, $enquiry->reply_from_email);
+        $this->assertSame('Re: Older question', $enquiry->reply_subject);
+        $this->assertNotNull($enquiry->replied_at);
+        $this->assertNull($enquiry->resolved_at);
+    }
+
+    public function testReplyCanResolveTheEnquiry(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->enableCsrfToken();
+        $this->post('/admin/enquiries/1/reply', [
+            'reply_subject' => 'Re: Older question',
+            'reply_message' => 'This resolves your enquiry.',
+            'mark_resolved' => '1',
+        ]);
+
+        $this->assertRedirect('/admin/enquiries/1');
+        $enquiry = $this->fetchTable('Enquiries')->get(1);
+        $this->assertSame('resolved', $enquiry->status);
+        $this->assertNotNull($enquiry->resolved_at);
+    }
+
+    public function testEmptyReplyDoesNotSendOrChangeWorkflow(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->enableCsrfToken();
+        $this->post('/admin/enquiries/1/reply', [
+            'reply_subject' => 'Re: Older question',
+            'reply_message' => '   ',
+        ]);
+
+        $this->assertRedirect('/admin/enquiries/1#reply');
+        $this->assertNoMailSent();
+        $enquiry = $this->fetchTable('Enquiries')->get(1);
+        $this->assertSame('new', $enquiry->status);
+        $this->assertNull($enquiry->replied_at);
+    }
+
+    public function testStatusCanBeUpdatedWithoutSendingEmail(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->enableCsrfToken();
+        $this->post('/admin/enquiries/1/status', ['status' => 'resolved']);
+
+        $this->assertRedirect('/admin/enquiries/1');
+        $this->assertNoMailSent();
+        $enquiry = $this->fetchTable('Enquiries')->get(1);
+        $this->assertSame('resolved', $enquiry->status);
+        $this->assertSame(self::ADMIN_ID, $enquiry->assigned_admin_id);
+        $this->assertNotNull($enquiry->resolved_at);
+    }
+
+    public function testReplyEndpointRejectsGet(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/admin/enquiries/1/reply');
+
+        $this->assertResponseCode(405);
+    }
+
+    private function seedUsers(): void
+    {
+        $this->connection->insert('users', [
+            'id' => self::ADMIN_ID,
+            'first_name' => 'Peter',
+            'last_name' => 'Admin',
+            'email' => 'peter.admin@example.com',
+            'password' => 'not-used-in-this-test',
+            'role' => 'admin',
+        ]);
+        $this->connection->insert('users', [
+            'id' => self::LEARNER_ID,
+            'first_name' => 'Alex',
+            'last_name' => 'Learner',
+            'email' => 'alex.learner@example.com',
+            'password' => 'not-used-in-this-test',
+            'role' => 'learner',
+        ]);
+    }
+
+    private function seedEnquiries(): void
+    {
+        $this->connection->insert('enquiries', [
+            'id' => 1,
+            'full_name' => 'Older Sender',
+            'email' => 'older.sender@example.com',
+            'subject' => 'Older question',
+            'message' => 'This enquiry arrived first.',
+            'status' => 'new',
+            'created' => DateTime::now()->subDays(2),
+            'modified' => DateTime::now()->subDays(2),
+        ]);
+        $this->connection->insert('enquiries', [
+            'id' => 2,
+            'full_name' => 'Latest Sender',
+            'email' => 'latest.sender@example.com',
+            'subject' => 'Latest question',
+            'message' => 'This enquiry arrived most recently.',
+            'status' => 'in_progress',
+            'confirmation_sent_at' => DateTime::now()->subDays(1),
+            'created' => DateTime::now()->subDays(1),
+            'modified' => DateTime::now()->subDays(1),
+        ]);
+    }
+
+    private function loginAs(string $id, string $role): void
+    {
+        $isAdmin = $role === 'admin';
+        $this->session([
+            'Auth' => [
+                'id' => $id,
+                'first_name' => $isAdmin ? 'Peter' : 'Alex',
+                'last_name' => $isAdmin ? 'Admin' : 'Learner',
+                'email' => $isAdmin ? 'peter.admin@example.com' : 'alex.learner@example.com',
+                'role' => $role,
+            ],
+        ]);
+    }
+}

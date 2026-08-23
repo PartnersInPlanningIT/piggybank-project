@@ -19,6 +19,11 @@ $adminLinks = [
         'url' => '/admin/learners',
         'icon' => 'fa-user-graduate',
     ],
+    'enquiries' => [
+        'label' => 'Enquiries',
+        'url' => '/admin/enquiries',
+        'icon' => 'fa-envelope',
+    ],
     'courses' => [
         'label' => 'Manage courses',
         'url' => '/admin/manage-courses',

@@ -690,7 +690,7 @@ CREATE TABLE `course_recommendations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
--- Certificates and contact enquiries
+-- Certificates and enquiries
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE `certificates` (
@@ -712,33 +712,38 @@ CREATE TABLE `certificates` (
 
 -- user_id is nullable: both authenticated users and visitors can submit.
 -- Sender details are snapshots and remain available if an account is removed.
-CREATE TABLE `contact_enquiries` (
+CREATE TABLE `enquiries` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `user_id` CHAR(36) DEFAULT NULL,
-    `sender_name` VARCHAR(180) NOT NULL,
-    `sender_email` VARCHAR(254) NOT NULL,
+    `full_name` VARCHAR(180) NOT NULL,
+    `email` VARCHAR(254) NOT NULL,
     `subject` VARCHAR(180) NOT NULL,
     `message` TEXT NOT NULL,
     `status` VARCHAR(20) NOT NULL DEFAULT 'new',
     `assigned_admin_id` CHAR(36) DEFAULT NULL,
     `resolved_at` TIMESTAMP NULL DEFAULT NULL,
+    `confirmation_sent_at` TIMESTAMP NULL DEFAULT NULL,
+    `reply_subject` VARCHAR(255) DEFAULT NULL,
+    `reply_message` TEXT DEFAULT NULL,
+    `reply_from_email` VARCHAR(254) DEFAULT NULL,
+    `replied_at` TIMESTAMP NULL DEFAULT NULL,
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
-    KEY `idx_contact_enquiries_status_created` (`status`, `created`),
-    KEY `idx_contact_enquiries_user` (`user_id`, `created`),
-    KEY `idx_contact_enquiries_assignee`
+    KEY `idx_enquiries_status_created` (`status`, `created`),
+    KEY `idx_enquiries_user` (`user_id`, `created`),
+    KEY `idx_enquiries_assignee`
         (`assigned_admin_id`, `status`),
-    CONSTRAINT `fk_contact_enquiries_user`
+    CONSTRAINT `fk_enquiries_user`
         FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
         ON UPDATE RESTRICT ON DELETE SET NULL,
-    CONSTRAINT `fk_contact_enquiries_assignee`
+    CONSTRAINT `fk_enquiries_assignee`
         FOREIGN KEY (`assigned_admin_id`) REFERENCES `users` (`id`)
         ON UPDATE RESTRICT ON DELETE SET NULL,
-    CONSTRAINT `chk_contact_enquiries_status`
+    CONSTRAINT `chk_enquiries_status`
         CHECK (`status` IN ('new', 'in_progress', 'resolved', 'spam')),
-    CONSTRAINT `chk_contact_enquiries_resolved_at`
+    CONSTRAINT `chk_enquiries_resolved_at`
         CHECK (`status` <> 'resolved' OR `resolved_at` IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

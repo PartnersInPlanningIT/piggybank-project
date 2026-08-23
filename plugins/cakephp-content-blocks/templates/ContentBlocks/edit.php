@@ -35,13 +35,18 @@ echo $this->Html->css('ContentBlocks.content-blocks');
         ?>
         <?php
         if ($contentBlock->type === 'text') {
-            echo $this->Form->control('value', [
-                'type' => 'textarea',
+            $textFieldOptions = [
+                'type' => $contentBlock->slug === 'footer-email-address' ? 'email' : 'textarea',
                 'value' => html_entity_decode($contentBlock->value),
                 'label' => 'Content:',
                 'class' => 'form-control',
-                'rows' => '3',
-            ]);
+            ];
+
+            if ($contentBlock->slug !== 'footer-email-address') {
+                $textFieldOptions['rows'] = '3';
+            }
+
+            echo $this->Form->control('value', $textFieldOptions);
         } else if ($contentBlock->type === 'html') {
             echo $this->Form->control('value', [
                 'type' => 'textarea',

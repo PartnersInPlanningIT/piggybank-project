@@ -722,6 +722,11 @@ CREATE TABLE `enquiries` (
     `status` VARCHAR(20) NOT NULL DEFAULT 'new',
     `assigned_admin_id` CHAR(36) DEFAULT NULL,
     `resolved_at` TIMESTAMP NULL DEFAULT NULL,
+    `confirmation_sent_at` TIMESTAMP NULL DEFAULT NULL,
+    `reply_subject` VARCHAR(255) DEFAULT NULL,
+    `reply_message` TEXT DEFAULT NULL,
+    `reply_from_email` VARCHAR(254) DEFAULT NULL,
+    `replied_at` TIMESTAMP NULL DEFAULT NULL,
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,

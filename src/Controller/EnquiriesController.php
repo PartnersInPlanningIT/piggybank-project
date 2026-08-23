@@ -1,18 +1,31 @@
 <?php
-
 declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Entity\Enquiry;
+use App\Model\Table\EnquiriesTable;
+use App\Service\AdminEmailService;
 use Cake\Http\Response;
-use Cake\Core\Configure;
+use Cake\I18n\DateTime;
+use Cake\Log\Log;
 use Cake\Mailer\Mailer;
+use Cake\Routing\Router;
+use Throwable;
 
 class EnquiriesController extends AppController
 {
+    /**
+     * Configure public access and shared contact-page view data.
+     */
     public function initialize(): void
     {
         parent::initialize();
+
+        $this->Authentication->allowUnauthenticated([
+            'contact',
+            'success',
+        ]);
         $this->loadComponent('FormProtection');
 
         $this->viewBuilder()->setLayout('default');
@@ -22,62 +35,122 @@ class EnquiriesController extends AppController
         $this->set('currentUser', $currentUser);
     }
 
+    /**
+     * Display and process the public contact form.
+     */
     public function contact(): ?Response
     {
-
         $enquiriesTable = $this->fetchTable('Enquiries');
         $enquiry = $enquiriesTable->newEmptyEntity();
+        $currentUser = $this->getCurrentUser();
+
+        if (!$this->request->is('post') && $currentUser !== null) {
+            $enquiry->patch([
+                'full_name' => $currentUser['full_name'],
+                'email' => $currentUser['email'],
+            ]);
+        }
 
         if ($this->request->is('post')) {
-            $data = $this->request->getData();
+            $enquiry = $enquiriesTable->patchEntity(
+                $enquiry,
+                $this->request->getData(),
+                [
+                    'fields' => [
+                        'full_name',
+                        'email',
+                        'subject',
+                        'message',
+                    ],
+                ],
+            );
 
-            $enquiry = $enquiriesTable->patchEntity($enquiry, $this->request->getData());
+            if ($currentUser !== null) {
+                $enquiry->set('user_id', $currentUser['id']);
+            }
+            $enquiry->set('status', EnquiriesTable::STATUS_NEW);
 
+            $saved = false;
+            if (!$enquiry->hasErrors()) {
+                try {
+                    $saved = $enquiriesTable->save($enquiry) !== false;
+                } catch (Throwable $exception) {
+                    Log::error('Unable to save enquiry: ' . $exception->getMessage());
+                }
 
-            $enquiry->status = 'new';
-            $enquiry->email_sent = false;
+                if (!$saved) {
+                    $this->Flash->error(
+                        __('Your enquiry could not be saved. Please try again.'),
+                    );
+                }
+            }
 
-            if (!$enquiry->hasErrors() && $enquiriesTable->save($enquiry)) {
-                $this->request->getSession()->delete('Contact.captcha_answer');
+            if ($saved) {
+                $confirmationSent = false;
+                $adminEmail = null;
 
-                // Send confirmation email to sender
+                try {
+                    $adminEmail = (new AdminEmailService($this->getTableLocator()))->getEmail();
+                } catch (Throwable $exception) {
+                    Log::error(sprintf(
+                        'Unable to resolve the administrator email for enquiry %s: %s',
+                        (string)$enquiry->id,
+                        $exception->getMessage(),
+                    ));
+                }
 
-                $mailer = new Mailer('default');
-                $mailer
-                    ->setEmailFormat('html')
-                    ->setTo($enquiry->email)
-                    ->setFrom(Configure::read('EnquiryMail.from'))
-                    ->setSubject('Enquiry confirmation: ' . (string)$enquiry->subject)
-                    ->viewBuilder()
-                    ->disableAutoLayout()
-                    ->setTemplate('enquiry_confirmation');
+                if ($adminEmail !== null) {
+                    try {
+                        $this->sendConfirmationEmail($enquiry, $adminEmail);
+                        $confirmationSent = true;
+                    } catch (Throwable $exception) {
+                        Log::error(sprintf(
+                            'Unable to send confirmation email for enquiry %s: %s',
+                            (string)$enquiry->id,
+                            $exception->getMessage(),
+                        ));
+                    }
 
-                $mailer->setViewVars([
-                    'full_name' => $enquiry->full_name,
-                    'subject' => $enquiry->subject,
-                    'original_message' => $enquiry->message,
-                ]);
+                    if ($confirmationSent) {
+                        $enquiry->set('confirmation_sent_at', DateTime::now());
 
-                $mailer->deliver();
+                        try {
+                            if (!$enquiriesTable->save($enquiry)) {
+                                Log::error(sprintf(
+                                    'Unable to record confirmation delivery for enquiry %s.',
+                                    (string)$enquiry->id,
+                                ));
+                            }
+                        } catch (Throwable $exception) {
+                            Log::error(sprintf(
+                                'Unable to record confirmation delivery for enquiry %s: %s',
+                                (string)$enquiry->id,
+                                $exception->getMessage(),
+                            ));
+                        }
+                    }
 
-                // Send alert to admin
+                    try {
+                        $dashboardUrl = Router::url([
+                            'prefix' => 'Admin',
+                            'controller' => 'Enquiries',
+                            'action' => 'view',
+                            $enquiry->id,
+                        ], true);
+                        $this->sendAdminAlert($enquiry, $adminEmail, $dashboardUrl);
+                    } catch (Throwable $exception) {
+                        Log::error(sprintf(
+                            'Unable to send administrator alert for enquiry %s: %s',
+                            (string)$enquiry->id,
+                            $exception->getMessage(),
+                        ));
+                    }
+                }
 
-                $mailer
-                    ->setEmailFormat('html')
-                    ->setTo('admin@u26s1151.iedev.org')
-                    ->setFrom(Configure::read('EnquiryMail.from'))
-                    ->setSubject('New enquiry from ' . (string)$enquiry->full_name)
-                    ->viewBuilder()
-                    ->disableAutoLayout()
-                    ->setTemplate('admin_enquiry_alert');
-
-                $mailer->setViewVars([
-                    'sender' => $enquiry->full_name,
-                    'subject' => $enquiry->subject,
-                    'original_message' => $enquiry->message,
-                ]);
-
-                $mailer->deliver();
+                $this->request->getSession()->write(
+                    'Contact.confirmation_sent',
+                    $confirmationSent,
+                );
 
                 return $this->redirect('/contact/success');
             }
@@ -88,8 +161,72 @@ class EnquiriesController extends AppController
         return null;
     }
 
-    public function success(): void
+    /**
+     * Display the post-submission acknowledgement page.
+     */
+    public function success(): ?Response
     {
+        $session = $this->request->getSession();
+        if (!$session->check('Contact.confirmation_sent')) {
+            return $this->redirect('/contact');
+        }
+
+        $confirmationSent = (bool)$session->consume('Contact.confirmation_sent');
+
         $this->set('publicPageTitle', 'Message received');
+        $this->set(compact('confirmationSent'));
+
+        return null;
+    }
+
+    /**
+     * Send a copy of the enquiry to its sender.
+     */
+    private function sendConfirmationEmail(Enquiry $enquiry, string $adminEmail): void
+    {
+        $mailer = new Mailer('default');
+        $mailer
+            ->setEmailFormat('html')
+            ->setTo((string)$enquiry->email)
+            ->setFrom($adminEmail)
+            ->setSubject('Enquiry confirmation: ' . (string)$enquiry->subject)
+            ->viewBuilder()
+            ->disableAutoLayout()
+            ->setTemplate('enquiry_confirmation');
+
+        $mailer->setViewVars([
+            'full_name' => $enquiry->full_name,
+            'subject' => $enquiry->subject,
+            'original_message' => $enquiry->message,
+        ]);
+        $mailer->deliver();
+    }
+
+    /**
+     * Notify the administrator that a new enquiry is ready for review.
+     */
+    private function sendAdminAlert(
+        Enquiry $enquiry,
+        string $adminEmail,
+        string $dashboardUrl,
+    ): void {
+        $mailer = new Mailer('default');
+        $mailer
+            ->setEmailFormat('html')
+            ->setTo($adminEmail)
+            ->setFrom($adminEmail)
+            ->setReplyTo((string)$enquiry->email)
+            ->setSubject('New enquiry from ' . (string)$enquiry->full_name)
+            ->viewBuilder()
+            ->disableAutoLayout()
+            ->setTemplate('admin_enquiry_alert');
+
+        $mailer->setViewVars([
+            'sender' => $enquiry->full_name,
+            'subject' => $enquiry->subject,
+            'original_message' => $enquiry->message,
+            'dashboardUrl' => $dashboardUrl,
+        ]);
+        $mailer->deliver();
     }
 }
