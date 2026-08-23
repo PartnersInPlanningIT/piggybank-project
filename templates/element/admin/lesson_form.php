@@ -31,7 +31,7 @@
             <div class="course-management-form-grid">
                 <div class="course-management-field is-full-width">
                     <?= $this->Form->control('title', [
-                        'label' => 'Lesson title *',
+                        'label' => 'Lesson title',
                         'class' => 'form-control',
                         'required' => true,
                         'maxlength' => 180,
@@ -50,7 +50,7 @@
 
                 <div class="course-management-field">
                     <?= $this->Form->control('position', [
-                        'label' => 'Lesson position *',
+                        'label' => 'Lesson position',
                         'class' => 'form-select',
                         'options' => $positionOptions,
                         'value' => $selectedPosition,
@@ -62,7 +62,7 @@
 
                 <div class="course-management-field">
                     <?= $this->Form->control('estimated_minutes', [
-                        'label' => 'Estimated minutes *',
+                        'label' => 'Estimated minutes',
                         'type' => 'number',
                         'class' => 'form-control',
                         'required' => true,
@@ -74,7 +74,7 @@
 
                 <div class="course-management-field">
                     <?= $this->Form->control('status', [
-                        'label' => 'Lesson status *',
+                        'label' => 'Lesson status',
                         'class' => 'form-select',
                         'options' => [
                             'draft' => 'Draft',

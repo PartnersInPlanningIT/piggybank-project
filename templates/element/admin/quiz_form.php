@@ -26,7 +26,7 @@
             <div class="course-management-form-grid">
                 <div class="course-management-field is-full-width">
                     <?= $this->Form->control('title', [
-                        'label' => 'Quiz title *',
+                        'label' => 'Quiz title',
                         'class' => 'form-control',
                         'required' => true,
                         'maxlength' => 180,
@@ -45,7 +45,7 @@
 
                 <div class="course-management-field">
                     <?= $this->Form->control('pass_percentage', [
-                        'label' => 'Pass percentage *',
+                        'label' => 'Pass percentage',
                         'type' => 'number',
                         'class' => 'form-control',
                         'required' => true,
@@ -70,7 +70,7 @@
 
                 <div class="course-management-field">
                     <?= $this->Form->control('status', [
-                        'label' => 'Quiz status *',
+                        'label' => 'Quiz status',
                         'class' => 'form-select',
                         'options' => [
                             'draft' => 'Draft',

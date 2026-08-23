@@ -47,7 +47,7 @@ $errors = $question->getErrors();
             <div class="course-management-form-grid">
                 <div class="course-management-field is-full-width">
                     <?= $this->Form->control('prompt', [
-                        'label' => 'Question *',
+                        'label' => 'Question',
                         'type' => 'textarea',
                         'class' => 'form-control',
                         'required' => true,
@@ -57,7 +57,7 @@ $errors = $question->getErrors();
 
                 <div class="course-management-field">
                     <?= $this->Form->control('position', [
-                        'label' => 'Question position *',
+                        'label' => 'Question position',
                         'class' => 'form-select',
                         'options' => $positionOptions,
                         'value' => $selectedPosition,
@@ -112,7 +112,7 @@ $errors = $question->getErrors();
                             'options.' . $index . '.option_text',
                             [
                                 'label' =>
-                                    'Option ' . ($index + 1) . ' *',
+                                    'Option ' . ($index + 1),
                                 'class' => 'form-control',
                                 'required' => true,
                                 'value' => $optionValues[$index] ?? '',

@@ -64,7 +64,7 @@ $this->set('activeAdminNav', 'courses');
             <div class="course-management-form-grid">
                 <div class="course-management-field is-full-width">
                     <?= $this->Form->control('title', [
-                        'label' => 'Course title *',
+                        'label' => 'Course title',
                         'class' => 'form-control',
                         'required' => true,
                         'maxlength' => 180,
@@ -77,7 +77,7 @@ $this->set('activeAdminNav', 'courses');
 
                 <div class="course-management-field">
                     <?= $this->Form->control('category_id', [
-                        'label' => 'Primary topic *',
+                        'label' => 'Primary topic',
                         'class' => 'form-select',
                         'options' => $categories,
                         'empty' => 'Choose a topic',
@@ -89,7 +89,7 @@ $this->set('activeAdminNav', 'courses');
 
                 <div class="course-management-field">
                     <?= $this->Form->control('difficulty', [
-                        'label' => 'Difficulty *',
+                        'label' => 'Difficulty',
                         'class' => 'form-select',
                         'options' => [
                             'beginner' => 'Beginner',
@@ -102,7 +102,7 @@ $this->set('activeAdminNav', 'courses');
 
                 <div class="course-management-field is-full-width">
                     <?= $this->Form->control('short_description', [
-                        'label' => 'Short description *',
+                        'label' => 'Short description',
                         'type' => 'textarea',
                         'class' => 'form-control',
                         'required' => true,
@@ -128,7 +128,7 @@ $this->set('activeAdminNav', 'courses');
 
                 <div class="course-management-field">
                     <?= $this->Form->control('status', [
-                        'label' => 'Course status *',
+                        'label' => 'Course status',
                         'class' => 'form-select',
                         'options' => [
                             'draft' => 'Draft',
@@ -144,7 +144,7 @@ $this->set('activeAdminNav', 'courses');
 
                 <div class="course-management-field">
                     <?= $this->Form->control('position', [
-                        'label' => 'Course position *',
+                        'label' => 'Course position',
                         'class' => 'form-select',
                         'options' => $positionOptions,
                         'value' => $selectedPosition,
