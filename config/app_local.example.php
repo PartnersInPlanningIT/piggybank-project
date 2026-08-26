@@ -94,4 +94,26 @@ return [
             'url' => env('EMAIL_TRANSPORT_DEFAULT_URL', null),
         ],
     ],
+
+    /*
+     * Fixed application email identities. Enquiry mail does not read its From
+     * or destination address from Content Blocks.
+     */
+    'Email' => [
+        'default' => [
+            'from' => env('EMAIL_DEFAULT_FROM', 'admin@u26s1151.iedev.org'),
+            'returnPath' => env(
+                'EMAIL_RETURN_PATH',
+                env('EMAIL_DEFAULT_FROM', 'admin@u26s1151.iedev.org'),
+            ),
+        ],
+    ],
+
+    'EnquiryMail' => [
+        'to' => env('ENQUIRY_MAIL_TO', 'admin@u26s1151.iedev.org'),
+        'from' => env(
+            'ENQUIRY_MAIL_FROM',
+            env('EMAIL_DEFAULT_FROM', 'admin@u26s1151.iedev.org'),
+        ),
+    ],
 ];

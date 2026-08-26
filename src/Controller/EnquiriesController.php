@@ -5,7 +5,7 @@ namespace App\Controller;
 
 use App\Model\Entity\Enquiry;
 use App\Model\Table\EnquiriesTable;
-use App\Service\AdminEmailService;
+use App\Service\EnquiryMailService;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
 use Cake\Log\Log;
@@ -87,21 +87,33 @@ class EnquiriesController extends AppController
 
             if ($saved) {
                 $confirmationSent = false;
-                $adminEmail = null;
+                $fromEmail = null;
+                $adminInboxEmail = null;
+                $mailConfig = new EnquiryMailService();
 
                 try {
-                    $adminEmail = (new AdminEmailService($this->getTableLocator()))->getEmail();
+                    $fromEmail = $mailConfig->getFromEmail();
                 } catch (Throwable $exception) {
                     Log::error(sprintf(
-                        'Unable to resolve the administrator email for enquiry %s: %s',
+                        'Unable to resolve EnquiryMail.from for enquiry %s: %s',
                         (string)$enquiry->id,
                         $exception->getMessage(),
                     ));
                 }
 
-                if ($adminEmail !== null) {
+                try {
+                    $adminInboxEmail = $mailConfig->getToEmail();
+                } catch (Throwable $exception) {
+                    Log::error(sprintf(
+                        'Unable to resolve EnquiryMail.to for enquiry %s: %s',
+                        (string)$enquiry->id,
+                        $exception->getMessage(),
+                    ));
+                }
+
+                if ($fromEmail !== null) {
                     try {
-                        $this->sendConfirmationEmail($enquiry, $adminEmail);
+                        $this->sendConfirmationEmail($enquiry, $fromEmail);
                         $confirmationSent = true;
                     } catch (Throwable $exception) {
                         Log::error(sprintf(
@@ -129,7 +141,9 @@ class EnquiriesController extends AppController
                             ));
                         }
                     }
+                }
 
+                if ($fromEmail !== null && $adminInboxEmail !== null) {
                     try {
                         $dashboardUrl = Router::url([
                             'prefix' => 'Admin',
@@ -137,7 +151,12 @@ class EnquiriesController extends AppController
                             'action' => 'view',
                             $enquiry->id,
                         ], true);
-                        $this->sendAdminAlert($enquiry, $adminEmail, $dashboardUrl);
+                        $this->sendAdminAlert(
+                            $enquiry,
+                            $adminInboxEmail,
+                            $fromEmail,
+                            $dashboardUrl,
+                        );
                     } catch (Throwable $exception) {
                         Log::error(sprintf(
                             'Unable to send administrator alert for enquiry %s: %s',
@@ -182,13 +201,14 @@ class EnquiriesController extends AppController
     /**
      * Send a copy of the enquiry to its sender.
      */
-    private function sendConfirmationEmail(Enquiry $enquiry, string $adminEmail): void
+    private function sendConfirmationEmail(Enquiry $enquiry, string $fromEmail): void
     {
         $mailer = new Mailer('default');
         $mailer
             ->setEmailFormat('html')
             ->setTo((string)$enquiry->email)
-            ->setFrom($adminEmail)
+            ->setFrom($fromEmail)
+            ->setReplyTo($fromEmail)
             ->setSubject('Enquiry confirmation: ' . (string)$enquiry->subject)
             ->viewBuilder()
             ->disableAutoLayout()
@@ -207,14 +227,15 @@ class EnquiriesController extends AppController
      */
     private function sendAdminAlert(
         Enquiry $enquiry,
-        string $adminEmail,
+        string $adminInboxEmail,
+        string $fromEmail,
         string $dashboardUrl,
     ): void {
         $mailer = new Mailer('default');
         $mailer
             ->setEmailFormat('html')
-            ->setTo($adminEmail)
-            ->setFrom($adminEmail)
+            ->setTo($adminInboxEmail)
+            ->setFrom($fromEmail)
             ->setReplyTo((string)$enquiry->email)
             ->setSubject('New enquiry from ' . (string)$enquiry->full_name)
             ->viewBuilder()

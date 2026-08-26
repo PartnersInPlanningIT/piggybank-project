@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Model\Table\EnquiriesTable;
-use App\Service\AdminEmailService;
+use App\Service\EnquiryMailService;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
 use Cake\Mailer\Mailer;
@@ -85,7 +85,7 @@ class EnquiriesController extends AppController
                 'q' => $search,
             ],
             'statusOptions' => EnquiriesTable::STATUS_OPTIONS,
-            'adminEmail' => $this->configuredAdminEmail(),
+            'senderEmail' => $this->configuredSenderEmail(),
         ]);
     }
 
@@ -106,7 +106,7 @@ class EnquiriesController extends AppController
             'activeAdminNav' => 'enquiries',
             'enquiry' => $enquiry,
             'statusOptions' => EnquiriesTable::STATUS_OPTIONS,
-            'adminEmail' => $this->configuredAdminEmail(),
+            'senderEmail' => $this->configuredSenderEmail(),
             'replySubject' => str_starts_with(strtolower($subject), 're:')
                 ? $subject
                 : 'Re: ' . $subject,
@@ -140,11 +140,11 @@ class EnquiriesController extends AppController
         }
 
         try {
-            $adminEmail = (new AdminEmailService($this->getTableLocator()))->getEmail();
+            $senderEmail = (new EnquiryMailService())->getFromEmail();
         } catch (RuntimeException $exception) {
-            $this->log('Unable to resolve the administrator email: ' . $exception->getMessage(), 'error');
+            $this->log('Unable to resolve EnquiryMail.from: ' . $exception->getMessage(), 'error');
             $this->Flash->error(
-                __('Set a valid Email Address in Manage Content before replying to enquiries.'),
+                __('Configure a valid EnquiryMail.from address before replying to enquiries.'),
             );
 
             return $this->redirectToEnquiry($id, 'reply');
@@ -155,8 +155,8 @@ class EnquiriesController extends AppController
             $mailer
                 ->setEmailFormat('html')
                 ->setTo([(string)$enquiry->email => (string)$enquiry->full_name])
-                ->setFrom([$adminEmail => 'Piggy Bank Project Support'])
-                ->setReplyTo([$adminEmail => 'Piggy Bank Project Support'])
+                ->setFrom([$senderEmail => 'Piggy Bank Project Support'])
+                ->setReplyTo([$senderEmail => 'Piggy Bank Project Support'])
                 ->setSubject($subject)
                 ->viewBuilder()
                 ->disableAutoLayout()
@@ -187,7 +187,7 @@ class EnquiriesController extends AppController
         $enquiry->patch([
             'reply_subject' => $subject,
             'reply_message' => $message,
-            'reply_from_email' => $adminEmail,
+            'reply_from_email' => $senderEmail,
             'replied_at' => $now,
             'assigned_admin_id' => $currentUser['id'] ?? null,
             'status' => $markResolved
@@ -251,14 +251,14 @@ class EnquiriesController extends AppController
     }
 
     /**
-     * Return the current Manage Content email, or null for a read-only warning.
+     * Return the fixed enquiry sender, or null for a read-only warning.
      */
-    private function configuredAdminEmail(): ?string
+    private function configuredSenderEmail(): ?string
     {
         try {
-            return (new AdminEmailService($this->getTableLocator()))->getEmail();
+            return (new EnquiryMailService())->getFromEmail();
         } catch (RuntimeException $exception) {
-            $this->log('Unable to resolve the administrator email: ' . $exception->getMessage(), 'error');
+            $this->log('Unable to resolve EnquiryMail.from: ' . $exception->getMessage(), 'error');
 
             return null;
         }

@@ -3,12 +3,15 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller\Admin;
 
+use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
 use Cake\I18n\DateTime;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Cake\TestSuite\TestEmailTransport;
+use function Cake\Core\env;
 
 /**
  * Administrator enquiry inbox tests.
@@ -22,7 +25,11 @@ class EnquiriesControllerTest extends TestCase
 
     private const LEARNER_ID = '10000000-0000-4000-8000-000000000002';
 
-    private const ADMIN_EMAIL = 'inbox@example.com';
+    private const MAIL_FROM = 'fixed-sender@example.com';
+
+    private const MAIL_TO = 'configured-inbox@example.com';
+
+    private const FOOTER_EMAIL = 'footer-only@example.com';
 
     /**
      * @var array<string>
@@ -34,6 +41,11 @@ class EnquiriesControllerTest extends TestCase
 
     private Connection $connection;
 
+    /**
+     * @var array<string, mixed>
+     */
+    private array $originalEnquiryMailConfig = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -41,17 +53,23 @@ class EnquiriesControllerTest extends TestCase
         /** @var \Cake\Database\Connection $connection */
         $connection = ConnectionManager::get('test');
         $this->connection = $connection;
+        $this->originalEnquiryMailConfig = (array)Configure::read('EnquiryMail');
+        Configure::write('EnquiryMail', [
+            'to' => self::MAIL_TO,
+            'from' => self::MAIL_FROM,
+        ]);
         $this->seedUsers();
         $this->seedEnquiries();
         $this->connection->update(
             'content_blocks',
-            ['value' => self::ADMIN_EMAIL],
+            ['value' => self::FOOTER_EMAIL],
             ['slug' => 'footer-email-address'],
         );
     }
 
     protected function tearDown(): void
     {
+        Configure::write('EnquiryMail', $this->originalEnquiryMailConfig);
         unset($this->connection);
 
         parent::tearDown();
@@ -83,7 +101,7 @@ class EnquiriesControllerTest extends TestCase
         $this->assertResponseOk();
         $this->assertResponseContains('Enquiry management');
         $this->assertResponseContains('Quick reply');
-        $this->assertResponseContains(self::ADMIN_EMAIL);
+        $this->assertResponseContains(self::MAIL_FROM);
         $body = (string)$this->_response->getBody();
         $this->assertStringContainsString('Older question', $body);
         $this->assertStringContainsString('Latest question', $body);
@@ -120,7 +138,7 @@ class EnquiriesControllerTest extends TestCase
         $this->assertResponseContains('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;');
         $this->assertResponseNotContains('<script>alert("xss")</script>');
         $this->assertResponseContains('name="reply_message"');
-        $this->assertResponseContains(self::ADMIN_EMAIL);
+        $this->assertResponseContains(self::MAIL_FROM);
     }
 
     public function testValidQuickReplyUsesConfiguredEmailAndTracksResponse(): void
@@ -135,14 +153,22 @@ class EnquiriesControllerTest extends TestCase
         $this->assertRedirect('/admin/enquiries/1');
         $this->assertMailCount(1);
         $this->assertMailSentTo('older.sender@example.com');
-        $this->assertMailSentFrom(self::ADMIN_EMAIL);
+        $this->assertMailSentFrom(self::MAIL_FROM);
+        $this->assertMailSentWith(self::MAIL_FROM, 'replyTo');
         $this->assertMailSubjectContains('Re: Older question');
         $this->assertMailContains('Here is the answer');
+
+        $expectedReturnPath = (string)env(
+            'EMAIL_RETURN_PATH',
+            env('EMAIL_DEFAULT_FROM', 'admin@u26s1151.iedev.org'),
+        );
+        $message = TestEmailTransport::getMessages()[0];
+        $this->assertArrayHasKey($expectedReturnPath, $message->getReturnPath());
 
         $enquiry = $this->fetchTable('Enquiries')->get(1);
         $this->assertSame('in_progress', $enquiry->status);
         $this->assertSame(self::ADMIN_ID, $enquiry->assigned_admin_id);
-        $this->assertSame(self::ADMIN_EMAIL, $enquiry->reply_from_email);
+        $this->assertSame(self::MAIL_FROM, $enquiry->reply_from_email);
         $this->assertSame('Re: Older question', $enquiry->reply_subject);
         $this->assertNotNull($enquiry->replied_at);
         $this->assertNull($enquiry->resolved_at);
@@ -171,6 +197,23 @@ class EnquiriesControllerTest extends TestCase
         $this->post('/admin/enquiries/1/reply', [
             'reply_subject' => 'Re: Older question',
             'reply_message' => '   ',
+        ]);
+
+        $this->assertRedirect('/admin/enquiries/1#reply');
+        $this->assertNoMailSent();
+        $enquiry = $this->fetchTable('Enquiries')->get(1);
+        $this->assertSame('new', $enquiry->status);
+        $this->assertNull($enquiry->replied_at);
+    }
+
+    public function testInvalidFixedSenderPreventsQuickReply(): void
+    {
+        Configure::write('EnquiryMail.from', 'not-an-email');
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->enableCsrfToken();
+        $this->post('/admin/enquiries/1/reply', [
+            'reply_subject' => 'Re: Older question',
+            'reply_message' => 'This message must not be sent.',
         ]);
 
         $this->assertRedirect('/admin/enquiries/1#reply');

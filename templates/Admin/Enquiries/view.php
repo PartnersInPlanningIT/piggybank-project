@@ -3,7 +3,7 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Enquiry $enquiry
  * @var array<string, string> $statusOptions
- * @var string|null $adminEmail
+ * @var string|null $senderEmail
  * @var string $replySubject
  */
 
@@ -15,7 +15,7 @@ $statusOptions = $statusOptions ?? [];
 $status = (string)($enquiry->status ?? 'new');
 $statusKey = preg_replace('/[^a-z0-9]+/', '-', strtolower(trim($status))) ?: 'unknown';
 $statusLabel = (string)($statusOptions[$status] ?? ucwords(str_replace('_', ' ', $status)));
-$configuredAdminEmail = trim((string)($adminEmail ?? ''));
+$configuredSenderEmail = trim((string)($senderEmail ?? ''));
 $replySubject = (string)($replySubject ?? 'Re: ' . (string)$enquiry->subject);
 
 $formatDate = static function (mixed $value): string {
@@ -249,13 +249,13 @@ $hasPreviousReply = $replyMessage !== ''
             </div>
         </header>
         <div class="admin-panel-body">
-            <div class="enquiry-from-address<?= $configuredAdminEmail === '' ? ' is-warning' : '' ?>">
+            <div class="enquiry-from-address<?= $configuredSenderEmail === '' ? ' is-warning' : '' ?>">
                 <span>From</span>
-                <?php if ($configuredAdminEmail !== '') : ?>
-                    <strong><?= h($configuredAdminEmail) ?></strong>
+                <?php if ($configuredSenderEmail !== '') : ?>
+                    <strong><?= h($configuredSenderEmail) ?></strong>
                 <?php else : ?>
                     <strong>Not configured</strong>
-                    <?= $this->Html->link('Manage content', '/admin/manage-content') ?>
+                    <span>Set <code>EnquiryMail.from</code> in the application configuration.</span>
                 <?php endif; ?>
             </div>
 
@@ -310,7 +310,7 @@ $hasPreviousReply = $replyMessage !== ''
                             'type' => 'submit',
                             'class' => 'btn btn-primary',
                             'escapeTitle' => false,
-                            'disabled' => $configuredAdminEmail === '',
+                            'disabled' => $configuredSenderEmail === '',
                         ],
                     ) ?>
                 </div>

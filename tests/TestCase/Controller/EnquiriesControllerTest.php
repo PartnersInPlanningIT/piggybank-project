@@ -3,10 +3,13 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use Cake\Core\Configure;
 use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Cake\TestSuite\TestEmailTransport;
+use function Cake\Core\env;
 
 /**
  * Public Contact Us submission tests.
@@ -16,7 +19,11 @@ class EnquiriesControllerTest extends TestCase
     use EmailTrait;
     use IntegrationTestTrait;
 
-    private const ADMIN_EMAIL = 'support@example.com';
+    private const MAIL_FROM = 'fixed-sender@example.com';
+
+    private const MAIL_TO = 'configured-inbox@example.com';
+
+    private const FOOTER_EMAIL = 'footer-only@example.com';
 
     /**
      * @var array<string>
@@ -26,15 +33,33 @@ class EnquiriesControllerTest extends TestCase
         'app.Enquiries',
     ];
 
+    /**
+     * @var array<string, mixed>
+     */
+    private array $originalEnquiryMailConfig = [];
+
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->originalEnquiryMailConfig = (array)Configure::read('EnquiryMail');
+        Configure::write('EnquiryMail', [
+            'to' => self::MAIL_TO,
+            'from' => self::MAIL_FROM,
+        ]);
+
         ConnectionManager::get('test')->update(
             'content_blocks',
-            ['value' => self::ADMIN_EMAIL],
+            ['value' => self::FOOTER_EMAIL],
             ['slug' => 'footer-email-address'],
         );
+    }
+
+    protected function tearDown(): void
+    {
+        Configure::write('EnquiryMail', $this->originalEnquiryMailConfig);
+
+        parent::tearDown();
     }
 
     public function testContactPageIsPublic(): void
@@ -66,11 +91,21 @@ class EnquiriesControllerTest extends TestCase
         $this->assertRedirect('/contact/success');
         $this->assertMailCount(2);
         $this->assertMailSentToAt(0, 'jordan.sender@example.com');
-        $this->assertMailSentToAt(1, self::ADMIN_EMAIL);
-        $this->assertMailSentFromAt(0, self::ADMIN_EMAIL);
-        $this->assertMailSentFromAt(1, self::ADMIN_EMAIL);
+        $this->assertMailSentToAt(1, self::MAIL_TO);
+        $this->assertMailSentFromAt(0, self::MAIL_FROM);
+        $this->assertMailSentFromAt(1, self::MAIL_FROM);
+        $this->assertMailSentWithAt(0, self::MAIL_FROM, 'replyTo');
+        $this->assertMailSentWithAt(1, 'jordan.sender@example.com', 'replyTo');
         $this->assertMailSubjectContainsAt(0, 'Help with budgeting');
         $this->assertMailContainsAt(0, 'first-time budget');
+
+        $expectedReturnPath = (string)env(
+            'EMAIL_RETURN_PATH',
+            env('EMAIL_DEFAULT_FROM', 'admin@u26s1151.iedev.org'),
+        );
+        foreach (TestEmailTransport::getMessages() as $message) {
+            $this->assertArrayHasKey($expectedReturnPath, $message->getReturnPath());
+        }
 
         $enquiry = $this->fetchTable('Enquiries')
             ->find()
@@ -87,13 +122,42 @@ class EnquiriesControllerTest extends TestCase
         $this->assertResponseContains('sent a confirmation email');
     }
 
-    public function testSubmissionIsSavedWhenAdminEmailIsInvalid(): void
+    public function testFooterContentBlockDoesNotControlEnquiryMail(): void
     {
         ConnectionManager::get('test')->update(
             'content_blocks',
             ['value' => 'not-an-email'],
             ['slug' => 'footer-email-address'],
         );
+
+        $this->enableCsrfToken();
+        $this->enableSecurityToken();
+        $this->post('/contact', [
+            'full_name' => 'Jordan Sender',
+            'email' => 'jordan.sender@example.com',
+            'subject' => 'Email transport fallback',
+            'message' => 'Please keep this enquiry even when email is unavailable.',
+        ]);
+
+        $this->assertRedirect('/contact/success');
+        $this->assertMailCount(2);
+        $this->assertMailSentToAt(1, self::MAIL_TO);
+        $this->assertMailSentFromAt(0, self::MAIL_FROM);
+        $this->assertMailSentFromAt(1, self::MAIL_FROM);
+        $this->assertSame(1, $this->fetchTable('Enquiries')->find()->count());
+
+        $enquiry = $this->fetchTable('Enquiries')->find()->firstOrFail();
+        $this->assertNotNull($enquiry->confirmation_sent_at);
+
+        $this->session(['Contact.confirmation_sent' => true]);
+        $this->get('/contact/success');
+        $this->assertResponseOk();
+        $this->assertResponseContains('sent a confirmation email');
+    }
+
+    public function testSubmissionIsSavedWhenFixedSenderConfigIsInvalid(): void
+    {
+        Configure::write('EnquiryMail.from', 'not-an-email');
 
         $this->enableCsrfToken();
         $this->enableSecurityToken();
@@ -112,6 +176,28 @@ class EnquiriesControllerTest extends TestCase
         $this->get('/contact/success');
         $this->assertResponseOk();
         $this->assertResponseContains('could not send the usual confirmation email');
+    }
+
+    public function testInvalidAdminInboxStillSendsSubmitterConfirmation(): void
+    {
+        Configure::write('EnquiryMail.to', 'not-an-email');
+
+        $this->enableCsrfToken();
+        $this->enableSecurityToken();
+        $this->post('/contact', [
+            'full_name' => 'Jordan Sender',
+            'email' => 'jordan.sender@example.com',
+            'subject' => 'Confirmation should still send',
+            'message' => 'Please save this enquiry and confirm it to me.',
+        ]);
+
+        $this->assertRedirect('/contact/success');
+        $this->assertMailCount(1);
+        $this->assertMailSentTo('jordan.sender@example.com');
+        $this->assertMailSentFrom(self::MAIL_FROM);
+
+        $enquiry = $this->fetchTable('Enquiries')->find()->firstOrFail();
+        $this->assertNotNull($enquiry->confirmation_sent_at);
     }
 
     public function testInvalidEmailIsNotSavedOrMailed(): void
