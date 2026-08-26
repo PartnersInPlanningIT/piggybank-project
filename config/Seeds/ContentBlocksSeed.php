@@ -33,6 +33,14 @@ class ContentBlocksSeed extends BaseSeed
                 'value' => 'admin@partnersinplanning.com.au',
             ],
             [
+                'parent' => 'Email Content',
+                'slug' => 'email-signature',
+                'label' => 'Email Signature',
+                'description' => 'Signature appended below enquiry replies and password reset emails.',
+                'type' => 'html',
+                'value' => '<p>Kind regards,</p><p><strong>Piggy Bank Project Support</strong></p>',
+            ],
+            [
                 'parent' => 'Global Website Content',
                 'slug' => 'footer-phone-number',
                 'label' => 'Phone Number',

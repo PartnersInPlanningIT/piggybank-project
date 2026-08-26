@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller\Admin;
 
+use App\Service\EmailSignatureService;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
@@ -30,6 +31,10 @@ class EnquiriesControllerTest extends TestCase
     private const MAIL_TO = 'configured-inbox@example.com';
 
     private const FOOTER_EMAIL = 'footer-only@example.com';
+
+    private const EMAIL_SIGNATURE_HTML = '<p>Kind regards,</p>'
+        . '<p><strong>Managed Signature Team</strong></p>'
+        . '<img src="/content-blocks/uploads/signature.png" alt="Signature mark">';
 
     /**
      * @var array<string>
@@ -64,6 +69,11 @@ class EnquiriesControllerTest extends TestCase
             'content_blocks',
             ['value' => self::FOOTER_EMAIL],
             ['slug' => 'footer-email-address'],
+        );
+        $this->connection->update(
+            'content_blocks',
+            ['value' => self::EMAIL_SIGNATURE_HTML],
+            ['slug' => EmailSignatureService::EMAIL_SIGNATURE_SLUG],
         );
     }
 
@@ -139,6 +149,9 @@ class EnquiriesControllerTest extends TestCase
         $this->assertResponseNotContains('<script>alert("xss")</script>');
         $this->assertResponseContains('name="reply_message"');
         $this->assertResponseContains(self::MAIL_FROM);
+        $this->assertResponseContains('Email signature');
+        $this->assertResponseContains('Managed Signature Team');
+        $this->assertResponseRegExp('/href="\/admin\/manage-content\/edit\/\d+"/');
     }
 
     public function testValidQuickReplyUsesConfiguredEmailAndTracksResponse(): void
@@ -157,6 +170,7 @@ class EnquiriesControllerTest extends TestCase
         $this->assertMailSentWith(self::MAIL_FROM, 'replyTo');
         $this->assertMailSubjectContains('Re: Older question');
         $this->assertMailContains('Here is the answer');
+        $this->assertMailContains('Managed Signature Team');
 
         $expectedReturnPath = (string)env(
             'EMAIL_RETURN_PATH',
@@ -164,6 +178,16 @@ class EnquiriesControllerTest extends TestCase
         );
         $message = TestEmailTransport::getMessages()[0];
         $this->assertArrayHasKey($expectedReturnPath, $message->getReturnPath());
+        $htmlBody = $message->getBodyHtml();
+        $messagePosition = strpos($htmlBody, 'Here is the answer');
+        $signaturePosition = strpos($htmlBody, 'Managed Signature Team');
+        $this->assertNotFalse($messagePosition);
+        $this->assertNotFalse($signaturePosition);
+        $this->assertLessThan($signaturePosition, $messagePosition);
+        $this->assertStringContainsString(
+            'src="http://localhost/content-blocks/uploads/signature.png"',
+            $htmlBody,
+        );
 
         $enquiry = $this->fetchTable('Enquiries')->get(1);
         $this->assertSame('in_progress', $enquiry->status);
@@ -172,6 +196,30 @@ class EnquiriesControllerTest extends TestCase
         $this->assertSame('Re: Older question', $enquiry->reply_subject);
         $this->assertNotNull($enquiry->replied_at);
         $this->assertNull($enquiry->resolved_at);
+    }
+
+    public function testBlankSignatureDoesNotPreventReply(): void
+    {
+        $this->connection->update(
+            'content_blocks',
+            ['value' => ''],
+            ['slug' => EmailSignatureService::EMAIL_SIGNATURE_SLUG],
+        );
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->enableCsrfToken();
+        $this->post('/admin/enquiries/1/reply', [
+            'reply_subject' => 'Re: Older question',
+            'reply_message' => 'A reply without a configured signature.',
+        ]);
+
+        $this->assertRedirect('/admin/enquiries/1');
+        $this->assertMailCount(1);
+        $message = TestEmailTransport::getMessages()[0];
+        $this->assertStringContainsString(
+            'A reply without a configured signature.',
+            $message->getBodyHtml(),
+        );
+        $this->assertStringNotContainsString('Managed Signature Team', $message->getBodyHtml());
     }
 
     public function testReplyCanResolveTheEnquiry(): void

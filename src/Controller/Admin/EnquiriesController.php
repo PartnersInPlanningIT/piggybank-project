@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Model\Table\EnquiriesTable;
+use App\Service\EmailSignatureService;
 use App\Service\EnquiryMailService;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
@@ -100,6 +101,7 @@ class EnquiriesController extends AppController
         $enquiriesTable = $this->fetchTable('Enquiries');
         $enquiry = $enquiriesTable->get($id, contain: ['AssignedAdmins']);
         $subject = (string)$enquiry->subject;
+        $signatureService = new EmailSignatureService();
 
         $this->set([
             'activeNav' => 'admin',
@@ -107,6 +109,7 @@ class EnquiriesController extends AppController
             'enquiry' => $enquiry,
             'statusOptions' => EnquiriesTable::STATUS_OPTIONS,
             'senderEmail' => $this->configuredSenderEmail(),
+            'emailSignature' => $signatureService->getEmailSignature(),
             'replySubject' => str_starts_with(strtolower($subject), 're:')
                 ? $subject
                 : 'Re: ' . $subject,
@@ -139,8 +142,10 @@ class EnquiriesController extends AppController
             return $this->redirectToEnquiry($id, 'reply');
         }
 
+        $mailService = new EnquiryMailService();
+
         try {
-            $senderEmail = (new EnquiryMailService())->getFromEmail();
+            $senderEmail = $mailService->getFromEmail();
         } catch (RuntimeException $exception) {
             $this->log('Unable to resolve EnquiryMail.from: ' . $exception->getMessage(), 'error');
             $this->Flash->error(
@@ -149,6 +154,8 @@ class EnquiriesController extends AppController
 
             return $this->redirectToEnquiry($id, 'reply');
         }
+
+        $emailSignature = (new EmailSignatureService())->getEmailSignature();
 
         try {
             $mailer = new Mailer('default');
@@ -163,9 +170,8 @@ class EnquiriesController extends AppController
                 ->setTemplate('enquiry_reply');
 
             $mailer->setViewVars([
-                'fullName' => (string)$enquiry->full_name,
                 'replyMessage' => $message,
-                'originalSubject' => (string)$enquiry->subject,
+                'signatureHtml' => $emailSignature['html'],
             ]);
             $mailer->deliver();
         } catch (Throwable $exception) {

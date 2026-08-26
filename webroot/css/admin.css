@@ -495,6 +495,10 @@
     -webkit-overflow-scrolling: touch;
 }
 
+.content-management-section + .content-management-section {
+    margin-top: var(--spacing-4xl);
+}
+
 .admin-data-table {
     width: 100%;
     min-width: 920px;
@@ -1864,6 +1868,81 @@ form.course-management-form + .course-management-section {
     resize: vertical;
 }
 
+.enquiry-signature-preview {
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    background: #fff;
+}
+
+.enquiry-signature-preview-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-base);
+    padding: var(--spacing-base) var(--spacing-lg);
+    border-bottom: 1px solid var(--border-light);
+    background: var(--bg-light);
+}
+
+.enquiry-signature-preview-header h3 {
+    margin: 0;
+    color: var(--text-dark);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.enquiry-signature-preview-header p {
+    margin: var(--spacing-xs) 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.enquiry-signature-edit-link {
+    flex: 0 0 auto;
+    color: var(--teal-text);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.enquiry-signature-edit-link:hover {
+    color: var(--dark-ultramarine);
+    text-decoration: underline;
+}
+
+.enquiry-signature-preview-content {
+    min-height: 96px;
+    padding: var(--spacing-lg);
+    color: var(--text-dark);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.enquiry-signature-preview-content > :first-child {
+    margin-top: 0;
+}
+
+.enquiry-signature-preview-content > :last-child {
+    margin-bottom: 0;
+}
+
+.enquiry-signature-preview-content img,
+.enquiry-signature-preview-content table {
+    max-width: 100%;
+}
+
+.enquiry-signature-preview-content img {
+    height: auto;
+}
+
+.enquiry-signature-empty {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
 .enquiry-form-field .form-control:focus,
 .enquiry-form-field .form-select:focus {
     border-color: var(--teal-dark);
@@ -2001,5 +2080,9 @@ form.course-management-form + .course-management-section {
 
     .enquiry-from-address a {
         margin-left: 0;
+    }
+
+    .enquiry-signature-preview-header {
+        flex-direction: column;
     }
 }
