@@ -402,7 +402,10 @@
 
 .admin-funnel-step {
     display: grid;
-    grid-template-columns: minmax(120px, 170px) minmax(140px, 1fr) minmax(92px, auto);
+    grid-template-columns: minmax(120px, 170px) minmax(140px, 1fr) minmax(
+            92px,
+            auto
+        );
     align-items: center;
     gap: var(--spacing-lg);
 }
@@ -1321,8 +1324,6 @@ form.course-management-form + .course-management-section {
     }
 }
 
-
-
 @media (max-width: 900px) {
     .admin-shell {
         display: block;
@@ -1336,7 +1337,10 @@ form.course-management-form + .course-management-section {
         top: 0;
         left: 0;
         z-index: 110;
-        width: min(var(--admin-sidebar-width), calc(100vw - var(--spacing-5xl)));
+        width: min(
+            var(--admin-sidebar-width),
+            calc(100vw - var(--spacing-5xl))
+        );
         height: 100vh;
         transform: translateX(-105%);
         visibility: hidden;
@@ -1533,6 +1537,11 @@ form.course-management-form + .course-management-section {
 .admin-status.is-new {
     color: var(--admin-blue);
     background: var(--admin-blue-light);
+}
+
+.admin-status.is-in-progress {
+    color: var(--admin-amber);
+    background: var(--admin-amber-light);
 }
 
 .admin-status.is-resolved {
@@ -1815,7 +1824,9 @@ form.course-management-form + .course-management-section {
 
 .enquiry-reply-panel:target {
     border-color: #90ddd8;
-    box-shadow: 0 0 0 4px rgba(0, 192, 184, 0.12), var(--admin-shadow-sm);
+    box-shadow:
+        0 0 0 4px rgba(0, 192, 184, 0.12),
+        var(--admin-shadow-sm);
 }
 
 .enquiry-reply-panel:focus {
