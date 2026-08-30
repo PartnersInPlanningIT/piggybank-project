@@ -162,6 +162,35 @@ return function (RouteBuilder $routes): void {
             'controller' => 'Learners',
             'action' => 'index',
         ]);
+        $builder->connect('/admin/enquiries', [
+            'prefix' => 'Admin',
+            'controller' => 'Enquiries',
+            'action' => 'index',
+        ]);
+        $builder->connect('/admin/enquiries/{id}/reply', [
+            'prefix' => 'Admin',
+            'controller' => 'Enquiries',
+            'action' => 'reply',
+        ], [
+            'pass' => ['id'],
+            'id' => '\\d+',
+        ]);
+        $builder->connect('/admin/enquiries/{id}/status', [
+            'prefix' => 'Admin',
+            'controller' => 'Enquiries',
+            'action' => 'updateStatus',
+        ], [
+            'pass' => ['id'],
+            'id' => '\\d+',
+        ]);
+        $builder->connect('/admin/enquiries/{id}', [
+            'prefix' => 'Admin',
+            'controller' => 'Enquiries',
+            'action' => 'view',
+        ], [
+            'pass' => ['id'],
+            'id' => '\\d+',
+        ]);
         $builder->connect('/admin/manage-courses', [
             'prefix' => 'Admin',
             'controller' => 'Courses',

@@ -116,7 +116,21 @@ class ContentBlocksController extends AppController
 
                 $contentBlock->value = $uploadedPath;
             } else if ($contentBlock->type === 'text') {
-                $contentBlock->value = htmlentities($this->request->getData('value'));
+                $value = (string)$this->request->getData('value');
+
+                if ($contentBlock->slug === 'footer-email-address') {
+                    $value = trim(html_entity_decode(
+                        $value,
+                        ENT_QUOTES | ENT_HTML5,
+                        'UTF-8',
+                    ));
+
+                    if (filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
+                        $contentBlock->setError('value', 'Please enter a valid email address.');
+                    }
+                }
+
+                $contentBlock->value = htmlentities($value);
             } else if ($contentBlock->type === 'html') {
                 // Sanitize the input to make it safe from XSS vulnerabilities.
                 $config = \HTMLPurifier_Config::createDefault();

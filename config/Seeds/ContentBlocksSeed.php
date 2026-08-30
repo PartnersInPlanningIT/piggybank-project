@@ -27,8 +27,8 @@ class ContentBlocksSeed extends BaseSeed
             [
                 'parent' => 'Global Website Content',
                 'slug' => 'footer-email-address',
-                'label' => 'Email Address',
-                'description' => 'Email address that appears in the bottom part of the public-facing website.',
+                'label' => 'Administrator Email Address',
+                'description' => 'Email shown in the footer and used to send enquiry confirmations and replies.',
                 'type' => 'text',
                 'value' => 'admin@partnersinplanning.com.au'
             ],

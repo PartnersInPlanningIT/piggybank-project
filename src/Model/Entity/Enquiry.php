@@ -17,6 +17,11 @@ use Cake\ORM\Entity;
  * @property string $status
  * @property string|null $assigned_admin_id
  * @property \Cake\I18n\DateTime|null $resolved_at
+ * @property \Cake\I18n\DateTime|null $confirmation_sent_at
+ * @property string|null $reply_subject
+ * @property string|null $reply_message
+ * @property string|null $reply_from_email
+ * @property \Cake\I18n\DateTime|null $replied_at
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
  *
@@ -43,6 +48,11 @@ class Enquiry extends Entity
         'status' => true,
         'assigned_admin_id' => true,
         'resolved_at' => true,
+        'confirmation_sent_at' => true,
+        'reply_subject' => true,
+        'reply_message' => true,
+        'reply_from_email' => true,
+        'replied_at' => true,
         'created' => true,
         'modified' => true,
         'user' => true,
