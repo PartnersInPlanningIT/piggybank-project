@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var iterable<\App\Model\Entity\Course> $courses
@@ -9,6 +10,7 @@
 $courses = $courses ?? [];
 $courseCount = $courseCount ?? count($courses);
 $lessonCount = $lessonCount ?? 0;
+$isLoggedIn = $this->Identity->isLoggedIn();
 
 $this->assign('title', 'The Piggy Bank Project');
 ?>
@@ -29,7 +31,9 @@ $this->assign('title', 'The Piggy Bank Project');
         <div class="hero-actions">
             <?= $this->Html->link('Browse courses', '/courses', ['class' => 'btn btn-primary']) ?>
             <!-- TODO: Decide if this should say "Create an account", or if it should check if the user is logged in and say "Start learning" or "Create an account" accordingly. For now, just linking to register page. -->
-            <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-secondary']) ?>
+            <?php if (!$isLoggedIn) : ?>
+                <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-secondary']) ?>
+            <?php endif; ?>
         </div>
 
         <div class="grid-3">
@@ -109,7 +113,7 @@ $this->assign('title', 'The Piggy Bank Project');
 </section>
 
 <!-- WHAT YOU'LL LEARN (CURRICULUM) -->
- <!-- TODO: Update to match actual courses -->
+<!-- TODO: Update to match actual courses -->
 <section class="section-padding container">
     <div class="section-header">
         <div class="badge badge-teal">Curriculum</div>
