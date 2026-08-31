@@ -392,8 +392,10 @@ $messageLines = preg_split('/\R/u', (string)$original_message) ?: [];
                                             <?php foreach ($messageLines as $line) : ?>
                                                 <p><?= h($line) ?></p>
                                             <?php endforeach; ?>
-                                            <p>Open this enquiry in the Piggy Bank Project administrator dashboard:</p>
+                                            <p>Click this link to view this enquiry in the Piggy Bank Project administrator dashboard:</p>
                                             <a href="<?= h($dashboardUrl) ?>"><?= h($dashboardUrl) ?></a>
+                                            <br>
+                                            <p>Alternatively, you can reply directly to this email.</p>
                                             <br>
                                             <p>Kind regards,<br>Piggy Bank Project Support</p>
                                         </td>

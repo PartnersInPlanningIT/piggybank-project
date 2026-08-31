@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
@@ -207,8 +208,8 @@ class EnquiriesController extends AppController
         $mailer
             ->setEmailFormat('html')
             ->setTo((string)$enquiry->email)
-            ->setFrom($fromEmail)
-            ->setReplyTo($fromEmail)
+            ->setFrom([$fromEmail => 'Piggy Bank Project Support'])
+            ->setReplyTo([$fromEmail => 'Piggy Bank Project Support'])
             ->setSubject('Enquiry confirmation: ' . (string)$enquiry->subject)
             ->viewBuilder()
             ->disableAutoLayout()
@@ -235,7 +236,7 @@ class EnquiriesController extends AppController
         $mailer
             ->setEmailFormat('html')
             ->setTo($adminInboxEmail)
-            ->setFrom($fromEmail)
+            ->setFrom([$fromEmail => 'Piggy Bank Project Support'])
             ->setReplyTo((string)$enquiry->email)
             ->setSubject('New enquiry from ' . (string)$enquiry->full_name)
             ->viewBuilder()

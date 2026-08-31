@@ -22,8 +22,11 @@
                 <div class="text-muted mb-md">
                     Email: <a href="mailto:<?= $this->ContentBlock->text('footer-email-address'); ?>" class="footer-link"><?= $this->ContentBlock->text('footer-email-address'); ?></a>
                 </div>
-                <div class="text-muted">
+                <div class="text-muted d-none d-md-inline">
                     Phone: <?= $this->ContentBlock->text('footer-phone-number'); ?>
+                </div>
+                <div class="text-muted d-md-none">
+                    Phone: <a href="tel:<?= $this->ContentBlock->text('footer-phone-number'); ?>" class="footer-link"><?= $this->ContentBlock->text('footer-phone-number'); ?></a>
                 </div>
             </div>
             <!-- <div>

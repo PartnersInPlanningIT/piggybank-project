@@ -89,6 +89,7 @@ GLOBAL.CSS
 body {
     margin: 0;
     font-family: var(--font-base);
+    /* overflow-y: scroll; */
 }
 
 .text-muted {
@@ -246,7 +247,11 @@ body {
 }
 
 .site-nav-container {
-    --site-nav-inline-padding: clamp(var(--spacing-base), 3vw, var(--spacing-4xl));
+    --site-nav-inline-padding: clamp(
+        var(--spacing-base),
+        var(--spacing-xl),
+        var(--spacing-4xl)
+    );
 
     box-sizing: border-box;
     flex: 1 1 auto;
@@ -302,10 +307,9 @@ body {
     z-index: 50;
     align-items: center;
     justify-content: center;
-    min-height: 72px;
     border-bottom: 1px solid var(--border-color);
     background: var(--white);
-    padding: var(--spacing-md) 0;
+    padding: var(--spacing-lg) 0;
 }
 
 .nav-layout {
@@ -368,10 +372,7 @@ body {
     display: flex;
     align-items: center;
     gap: var(--spacing-md);
-    padding: var(--spacing-md);
-    /* border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--bg-light); */
+    /* padding: var(--spacing-md); */
 }
 
 .navbar-toggler {
@@ -1121,12 +1122,12 @@ body {
         flex-direction: row;
         width: 100%;
         box-sizing: border-box;
+        justify-content: space-between;
     }
     .site-nav .nav-auth-panel .btn {
-        flex: 1;
         text-align: center;
         justify-content: center;
-        padding: var(--spacing-md) var(--spacing-base);
+        padding: var(--spacing-md) var(--spacing-4xl);
         font-size: 14px;
     }
     .site-nav .nav-layout {
