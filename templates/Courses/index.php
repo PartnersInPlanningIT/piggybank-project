@@ -74,10 +74,6 @@ $tag = $this->request->getQuery('tag');
                             through practical, easy-to-follow lessons.
                         </p>
 
-                        <div class="mini-progress">
-                            <span></span>
-                        </div>
-
                         <div class="mini-progress-label">
                             <span>Your learning journey</span>
                             <strong>100% free</strong>
