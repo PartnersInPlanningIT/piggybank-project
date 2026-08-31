@@ -75,9 +75,10 @@ echo $this->Html->css('ContentBlocks.content-blocks');
             }
             echo $this->Form->control('value', [
                 'type' => 'file',
-                'accept' => 'image/*',
+                'accept' => 'image/png,image/jpeg,.png,.jpg,.jpeg',
                 'label' => 'Upload New Image:',
-                'class' => 'form-input-spacing'
+                'class' => 'form-input-spacing',
+                'help' => 'PNG and JPEG images only.',
             ]);
         }
         ?>

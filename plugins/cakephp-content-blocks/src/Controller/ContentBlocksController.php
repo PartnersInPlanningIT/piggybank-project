@@ -117,7 +117,13 @@ class ContentBlocksController extends AppController
                 $uploadedPath = $this->uploadFile($file, $contentBlock->slug);
 
                 if (!$uploadedPath) {
-                    $this->Flash->error('Your image could not be uploaded. Please try again, or select a different image.');
+                    $this->Flash->error(
+                        __(
+                            'Please upload a valid PNG or JPEG image. ' .
+                            'Other file formats are not supported.'
+                        )
+                    );
+
                     return $this->redirect(['action' => 'edit', $id]);
                 }
 
@@ -189,7 +195,9 @@ class ContentBlocksController extends AppController
                 ->withType('application/json')
                 ->withStringBody(json_encode([
                     'error' => [
-                        'message' => 'Your image could not be uploaded. Please try again, or select a different image.',
+                        'message' =>
+                            'Please upload a valid PNG or JPEG image. ' .
+                            'Other file formats are not supported.',
                     ]
                 ]));
         }
@@ -201,43 +209,130 @@ class ContentBlocksController extends AppController
             ]));
     }
 
-    private function uploadFile(UploadedFileInterface $file, ?string $filenamePrefix = null)
-    {
-
-
-        $redirect = $this->requireRole('admin');
-        if ($redirect !== null) {
-            return $redirect;
-        }
-
-        if ($file->getError() !== 0) {
-
-            if ($file->getError() == 1) {
-                $this->Flash->error(__('The file you uploaded is too big'));
-            }
-
+    /**
+     * Upload a validated PNG or JPEG image.
+     *
+     * The client filename is not trusted. Both its extension and the
+     * detected content type must represent an allowed image format.
+     *
+     * @param \Psr\Http\Message\UploadedFileInterface|null $file Uploaded file.
+     * @param string|null $filenamePrefix Safe filename prefix.
+     * @return string|false Public image path or false when invalid.
+     */
+    private function uploadFile(
+        ?UploadedFileInterface $file,
+        ?string $filenamePrefix = null
+    ): string|false {
+        if (
+            $file === null ||
+            $file->getError() !== UPLOAD_ERR_OK
+        ) {
             return false;
         }
 
-        $prefix = $filenamePrefix ? $filenamePrefix . '.' : '';
+        $clientFilename = (string)$file->getClientFilename();
 
-        // Don't use the filename from the end user. It could include unsafe characters such as '../../../../etc/passwd'.
-        // But we still want the extension from the client - so lets make that super safe by excluding everything except
-        // alphanumeric characters.
-        $extension = preg_replace(
-            "/[^a-z0-9]/",
-            '',
-            strtolower((new \SplFileInfo($file->getClientFilename()))->getExtension())
+        $clientExtension = strtolower(
+            (string)pathinfo($clientFilename, PATHINFO_EXTENSION)
         );
 
-        $newFilename =  $prefix . md5(random_bytes(10)) . '.' . $extension;
-
-        $destDir = new \SplFileInfo(WWW_ROOT . 'content-blocks' . DIRECTORY_SEPARATOR . 'uploads');
-        if (!$destDir->isDir()) {
-            mkdir($destDir->getPathname(), 0777, true);
+        /*
+         * Reject unsupported extensions before inspecting the file.
+         */
+        if (!in_array(
+            $clientExtension,
+            ['png', 'jpg', 'jpeg'],
+            true
+        )) {
+            return false;
         }
 
-        $file->moveTo($destDir->getPathname() . DIRECTORY_SEPARATOR . $newFilename);
+        /*
+         * Inspect the actual temporary file instead of trusting the MIME
+         * type supplied by the user's browser.
+         */
+        $temporaryPath = $file
+            ->getStream()
+            ->getMetadata('uri');
+
+        if (
+            !is_string($temporaryPath) ||
+            $temporaryPath === '' ||
+            !is_file($temporaryPath)
+        ) {
+            return false;
+        }
+
+        $fileInfo = new \finfo(FILEINFO_MIME_TYPE);
+        $detectedMimeType = $fileInfo->file($temporaryPath);
+
+        $allowedMimeTypes = [
+            'image/png' => 'png',
+            'image/jpeg' => 'jpg',
+        ];
+
+        if (
+            !is_string($detectedMimeType) ||
+            !isset($allowedMimeTypes[$detectedMimeType])
+        ) {
+            return false;
+        }
+
+        /*
+         * Ensure the extension also agrees with the detected file type.
+         */
+        $extensionMatchesMimeType = match ($detectedMimeType) {
+            'image/png' => $clientExtension === 'png',
+            'image/jpeg' => in_array(
+                $clientExtension,
+                ['jpg', 'jpeg'],
+                true
+            ),
+            default => false,
+        };
+
+        if (!$extensionMatchesMimeType) {
+            return false;
+        }
+
+        /*
+         * Use an application-generated filename and a normalised extension.
+         */
+        $prefix = $filenamePrefix !== null
+            ? preg_replace(
+                '/[^a-zA-Z0-9_-]/',
+                '',
+                $filenamePrefix
+            ) . '.'
+            : '';
+
+        $safeExtension = $allowedMimeTypes[$detectedMimeType];
+
+        $newFilename =
+            $prefix .
+            bin2hex(random_bytes(16)) .
+            '.' .
+            $safeExtension;
+
+        $destinationDirectory =
+            WWW_ROOT .
+            'content-blocks' .
+            DIRECTORY_SEPARATOR .
+            'uploads';
+
+        if (
+            !is_dir($destinationDirectory) &&
+            !mkdir($destinationDirectory, 0777, true) &&
+            !is_dir($destinationDirectory)
+        ) {
+            return false;
+        }
+
+        $file->moveTo(
+            $destinationDirectory .
+            DIRECTORY_SEPARATOR .
+            $newFilename
+        );
 
         return '/content-blocks/uploads/' . $newFilename;
     }
