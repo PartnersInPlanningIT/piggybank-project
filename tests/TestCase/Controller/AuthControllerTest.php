@@ -6,11 +6,13 @@ namespace App\Test\TestCase\Controller;
 use App\Model\Entity\User;
 use App\Model\Table\UsersTable;
 use App\Security\NumericCaptcha;
+use App\Service\EmailSignatureService;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\I18n\DateTime;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Cake\TestSuite\TestEmailTransport;
 use Cake\Utility\Hash;
 
 /**
@@ -27,6 +29,9 @@ class AuthControllerTest extends TestCase
     private const CAPTCHA_ERROR =
         'The security answer is incorrect. Please try the new question.';
 
+    private const EMAIL_SIGNATURE_HTML = '<p>Kind regards,</p>'
+        . '<p><strong>Password Signature Team</strong></p>';
+
     /**
      * @var array<string>
      */
@@ -39,6 +44,10 @@ class AuthControllerTest extends TestCase
         parent::setUp();
 
         $this->Users = $this->fetchTable('Users');
+        $this->fetchTable('ContentBlocks.ContentBlocks')->updateAll(
+            ['value' => self::EMAIL_SIGNATURE_HTML],
+            ['slug' => EmailSignatureService::EMAIL_SIGNATURE_SLUG],
+        );
     }
 
     protected function tearDown(): void
@@ -136,6 +145,38 @@ class AuthControllerTest extends TestCase
         $this->assertNotNull($updatedUser->nonce_expiry);
         $this->assertGreaterThan(DateTime::now(), $updatedUser->nonce_expiry);
         $this->assertMailContains($updatedUser->nonce);
+        $this->assertMailContainsHtml('Password Signature Team');
+        $this->assertMailContainsText("Kind regards,\nPassword Signature Team");
+
+        $message = TestEmailTransport::getMessages()[0];
+        $htmlBody = $message->getBodyHtml();
+        $textBody = $message->getBodyText();
+        $this->assertLessThan(
+            strpos($htmlBody, 'Password Signature Team'),
+            strpos($htmlBody, 'If you did not request a password reset'),
+        );
+        $this->assertLessThan(
+            strpos($textBody, 'Password Signature Team'),
+            strpos($textBody, 'If you did not request a password reset'),
+        );
+    }
+
+    public function testBlankSignatureDoesNotPreventPasswordResetEmail(): void
+    {
+        $this->fetchTable('ContentBlocks.ContentBlocks')->updateAll(
+            ['value' => ''],
+            ['slug' => EmailSignatureService::EMAIL_SIGNATURE_SLUG],
+        );
+        $user = $this->createUser();
+
+        $this->enableCsrfToken();
+        $this->post('/auth/forget-password', ['email' => $user->email]);
+
+        $this->assertRedirect('/auth/login');
+        $this->assertMailCount(1);
+        $message = TestEmailTransport::getMessages()[0];
+        $this->assertStringNotContainsString('Password Signature Team', $message->getBodyHtml());
+        $this->assertStringNotContainsString('Password Signature Team', $message->getBodyText());
     }
 
     public function testResetPasswordChangesHashInvalidatesNonceAndCredentials(): void

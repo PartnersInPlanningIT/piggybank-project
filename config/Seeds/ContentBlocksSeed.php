@@ -27,10 +27,18 @@ class ContentBlocksSeed extends BaseSeed
             [
                 'parent' => 'Global Website Content',
                 'slug' => 'footer-email-address',
-                'label' => 'Administrator Email Address',
-                'description' => 'Email shown in the footer and used to send enquiry confirmations and replies.',
+                'label' => 'Footer Email Address',
+                'description' => 'Email address shown in the footer of the public-facing website.',
                 'type' => 'text',
-                'value' => 'admin@partnersinplanning.com.au'
+                'value' => 'admin@partnersinplanning.com.au',
+            ],
+            [
+                'parent' => 'Email Content',
+                'slug' => 'email-signature',
+                'label' => 'Email Signature',
+                'description' => 'Signature appended below enquiry replies and password reset emails.',
+                'type' => 'html',
+                'value' => '<p>Kind regards,</p><p><strong>Piggy Bank Project Support</strong></p>',
             ],
             [
                 'parent' => 'Global Website Content',

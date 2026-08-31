@@ -124,6 +124,8 @@ class InsightsControllerTest extends TestCase
         $this->assertResponseContains('id="admin-sidebar"');
         $this->assertResponseContains('Course insights');
         $this->assertResponseContains('Manage content');
+        $this->assertResponseContains('Email Content');
+        $this->assertResponseContains('Email Signature');
     }
 
     public function testInvalidPeriodFallsBackToAllTime(): void

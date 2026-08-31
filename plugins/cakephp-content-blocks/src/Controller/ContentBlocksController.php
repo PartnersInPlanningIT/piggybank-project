@@ -77,6 +77,13 @@ class ContentBlocksController extends AppController
 
         $this->set(compact('educationalResources'));
 
+        $emailContent = $this->ContentBlocks->find()
+            ->where(['parent' => 'Email Content'])
+            ->orderByAsc('id')
+            ->all();
+
+        $this->set(compact('emailContent'));
+
         $globalWebsiteContent = $this->ContentBlocks->find()
             ->where(['parent' => 'Global Website Content'])
             ->orderByAsc('id')

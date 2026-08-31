@@ -8,7 +8,7 @@ use Cake\Utility\Text;
  * @var array{total?: int, new?: int, in_progress?: int, resolved?: int} $summary
  * @var array{status?: string, q?: string} $filters
  * @var array<string, string> $statusOptions
- * @var string|null $adminEmail
+ * @var string|null $senderEmail
  */
 
 $this->assign('title', 'Enquiries');
@@ -23,7 +23,7 @@ $filters = $filters ?? [];
 $statusOptions = $statusOptions ?? [];
 $selectedStatus = (string)($filters['status'] ?? '');
 $searchQuery = (string)($filters['q'] ?? '');
-$configuredAdminEmail = trim((string)($adminEmail ?? ''));
+$configuredSenderEmail = trim((string)($senderEmail ?? ''));
 
 $formatCount = static fn(mixed $value): string => number_format((int)$value);
 $formatDate = static function (mixed $value): string {
@@ -80,18 +80,18 @@ $confirmationDetails = static function (object $enquiry): array {
     </div>
 </header>
 
-<div class="enquiry-sender-note<?= $configuredAdminEmail === '' ? ' is-warning' : '' ?>" role="note">
+<div class="enquiry-sender-note<?= $configuredSenderEmail === '' ? ' is-warning' : '' ?>" role="note">
     <i
-        class="fa-solid <?= $configuredAdminEmail === '' ? 'fa-triangle-exclamation' : 'fa-paper-plane' ?>"
-        aria-hidden="true"></i>
+        class="fa-solid <?= $configuredSenderEmail === '' ? 'fa-triangle-exclamation' : 'fa-paper-plane' ?>"
+        aria-hidden="true"
+    ></i>
     <span>
-        <?php if ($configuredAdminEmail !== '') : ?>
+        <?php if ($configuredSenderEmail !== '') : ?>
             Replies and submission confirmations are sent from
-            <strong><?= h($configuredAdminEmail) ?></strong>.
+            <strong><?= h($configuredSenderEmail) ?></strong>.
         <?php else : ?>
-            An administrator email address is not configured.
-            <?= $this->Html->link('Update it in Manage content', '/admin/manage-content') ?>
-            before replying.
+            The fixed enquiry sender is not configured. Set <code>EnquiryMail.from</code>
+            in the application email configuration before replying.
         <?php endif; ?>
     </span>
 </div>

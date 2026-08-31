@@ -3,8 +3,9 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Enquiry $enquiry
  * @var array<string, string> $statusOptions
- * @var string|null $adminEmail
+ * @var string|null $senderEmail
  * @var string $replySubject
+ * @var array{id: int|null, html: string, text: string} $emailSignature
  */
 
 $this->assign('title', 'Enquiry #' . (string)$enquiry->id);
@@ -15,8 +16,11 @@ $statusOptions = $statusOptions ?? [];
 $status = (string)($enquiry->status ?? 'new');
 $statusKey = preg_replace('/[^a-z0-9]+/', '-', strtolower(trim($status))) ?: 'unknown';
 $statusLabel = (string)($statusOptions[$status] ?? ucwords(str_replace('_', ' ', $status)));
-$configuredAdminEmail = trim((string)($adminEmail ?? ''));
+$configuredSenderEmail = trim((string)($senderEmail ?? ''));
 $replySubject = (string)($replySubject ?? 'Re: ' . (string)$enquiry->subject);
+$emailSignature = $emailSignature ?? ['id' => null, 'html' => '', 'text' => ''];
+$emailSignatureId = isset($emailSignature['id']) ? (int)$emailSignature['id'] : null;
+$emailSignatureHtml = trim((string)($emailSignature['html'] ?? ''));
 
 $formatDate = static function (mixed $value): string {
     if ($value === null || $value === '') {
@@ -245,17 +249,19 @@ $hasPreviousReply = $replyMessage !== ''
         <header class="admin-panel-header">
             <div>
                 <h2 id="quick-reply-title" class="admin-panel-title">Quick reply</h2>
-                <p class="admin-panel-description">Send a response directly to <?= h((string)$enquiry->email) ?>.</p>
+                <p class="admin-panel-description">
+                    Write the email message; the managed signature is appended automatically.
+                </p>
             </div>
         </header>
         <div class="admin-panel-body">
-            <div class="enquiry-from-address<?= $configuredAdminEmail === '' ? ' is-warning' : '' ?>">
+            <div class="enquiry-from-address<?= $configuredSenderEmail === '' ? ' is-warning' : '' ?>">
                 <span>From</span>
-                <?php if ($configuredAdminEmail !== '') : ?>
-                    <strong><?= h($configuredAdminEmail) ?></strong>
+                <?php if ($configuredSenderEmail !== '') : ?>
+                    <strong><?= h($configuredSenderEmail) ?></strong>
                 <?php else : ?>
                     <strong>Not configured</strong>
-                    <?= $this->Html->link('Manage content', '/admin/manage-content') ?>
+                    <span>Set <code>EnquiryMail.from</code> in the application configuration.</span>
                 <?php endif; ?>
             </div>
 
@@ -285,13 +291,39 @@ $hasPreviousReply = $replyMessage !== ''
                         'type' => 'textarea',
                         'id' => 'reply-message',
                         'class' => 'form-control',
-                        'label' => 'Message',
+                        'label' => 'Email message',
                         'rows' => 8,
                         'maxlength' => 10000,
                         'required' => true,
-                        'placeholder' => 'Write your reply to the sender…',
+                        'placeholder' => 'Write the complete message, including the greeting…',
                     ]) ?>
                 </div>
+                <section
+                    class="enquiry-signature-preview"
+                    aria-labelledby="email-signature-preview-title"
+                    data-email-signature-preview
+                >
+                    <header class="enquiry-signature-preview-header">
+                        <div>
+                            <h3 id="email-signature-preview-title">Email signature</h3>
+                            <p>Added below the message when this reply is sent.</p>
+                        </div>
+                        <?= $this->Html->link(
+                            $emailSignatureId === null ? 'Manage content' : 'Edit signature',
+                            $emailSignatureId === null
+                                ? '/admin/manage-content'
+                                : '/admin/manage-content/edit/' . $emailSignatureId,
+                            ['class' => 'enquiry-signature-edit-link'],
+                        ) ?>
+                    </header>
+                    <div class="enquiry-signature-preview-content">
+                        <?php if ($emailSignatureHtml !== '') : ?>
+                            <?= $emailSignatureHtml ?>
+                        <?php else : ?>
+                            <p class="enquiry-signature-empty">No email signature is currently configured.</p>
+                        <?php endif; ?>
+                    </div>
+                </section>
                 <div class="enquiry-resolve-option">
                     <?= $this->Form->checkbox('mark_resolved', [
                         'id' => 'mark-resolved',
@@ -310,7 +342,7 @@ $hasPreviousReply = $replyMessage !== ''
                             'type' => 'submit',
                             'class' => 'btn btn-primary',
                             'escapeTitle' => false,
-                            'disabled' => $configuredAdminEmail === '',
+                            'disabled' => $configuredSenderEmail === '',
                         ],
                     ) ?>
                 </div>

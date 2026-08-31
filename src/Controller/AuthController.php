@@ -7,6 +7,7 @@ use App\Authenticator\CaptchaFormAuthenticator;
 use App\Model\Entity\User;
 use App\Model\Table\UsersTable;
 use App\Security\NumericCaptcha;
+use App\Service\EmailSignatureService;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
 use Cake\Mailer\Mailer;
@@ -193,10 +194,13 @@ class AuthController extends AppController
                             ->viewBuilder()
                             ->setTemplate('reset_password');
 
+                        $emailSignature = (new EmailSignatureService())->getEmailSignature();
                         $mailer->setViewVars([
                             'resetUrl' => $resetUrl,
                             'firstName' => $user->first_name,
                             'lastName' => $user->last_name,
+                            'signatureHtml' => $emailSignature['html'],
+                            'signatureText' => $emailSignature['text'],
                         ]);
 
                         $mailer->deliver();
