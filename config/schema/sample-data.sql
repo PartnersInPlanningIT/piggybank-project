@@ -2260,3 +2260,599 @@ WHERE q.slug = 'money-basics-final-quiz'
     WHERE qo.question_id = qq.id
       AND qo.display_order = 4
 );
+
+
+INSERT INTO courses_tags (
+    course_id,
+    tag_id
+)
+SELECT
+    c.id,
+    t.id
+FROM courses c
+         INNER JOIN tags t
+WHERE
+    (
+        c.slug = 'money-basics'
+            AND t.slug IN (
+                           'budgeting',
+                           'saving',
+                           'superannuation',
+                           'investing'
+            )
+        )
+   OR
+    (
+        c.slug IN (
+                   'smart-saving',
+                   'saving-smarter'
+            )
+            AND t.slug = 'saving'
+        )
+    ON DUPLICATE KEY UPDATE
+                         created = courses_tags.created;
+
+
+
+-- ============================================================
+-- SMART SAVING QUIZ
+-- ============================================================
+
+INSERT INTO quizzes (
+    course_id,
+    title,
+    slug,
+    description,
+    quiz_type,
+    pass_percentage,
+    maximum_attempts,
+    shuffle_questions,
+    shuffle_options,
+    status,
+    published_at
+)
+SELECT
+    c.id,
+    'Smart Saving Knowledge Check',
+    'smart-saving-final-quiz',
+    'Answer these questions to test what you learned about saving habits, emergency funds and saving goals.',
+    'course_final',
+    100.00,
+    NULL,
+    0,
+    0,
+    'published',
+    CURRENT_TIMESTAMP
+FROM courses c
+WHERE c.slug = 'smart-saving'
+    ON DUPLICATE KEY UPDATE
+                         title = VALUES(title),
+                         slug = VALUES(slug),
+                         description = VALUES(description),
+                         quiz_type = VALUES(quiz_type),
+                         pass_percentage = VALUES(pass_percentage),
+                         maximum_attempts = VALUES(maximum_attempts),
+                         shuffle_questions = VALUES(shuffle_questions),
+                         shuffle_options = VALUES(shuffle_options),
+                         status = VALUES(status),
+                         published_at = COALESCE(
+                         quizzes.published_at,
+                         CURRENT_TIMESTAMP
+                         );
+
+SET @smart_saving_quiz_id = (
+    SELECT q.id
+    FROM quizzes q
+    INNER JOIN courses c
+        ON c.id = q.course_id
+    WHERE c.slug = 'smart-saving'
+    LIMIT 1
+);
+
+-- Question 1
+INSERT INTO quiz_questions (
+    quiz_id,
+    prompt,
+    question_type,
+    points,
+    feedback,
+    display_order,
+    is_required
+)
+VALUES (
+           @smart_saving_quiz_id,
+           'Which action is most likely to help you build a consistent saving habit?',
+           'single_choice',
+           1.00,
+           'Automatically transferring a realistic amount to savings helps make saving regular and consistent.',
+           1,
+           1
+       )
+    ON DUPLICATE KEY UPDATE
+                         prompt = VALUES(prompt),
+                         question_type = VALUES(question_type),
+                         points = VALUES(points),
+                         feedback = VALUES(feedback),
+                         is_required = VALUES(is_required);
+
+SET @smart_saving_question_1 = (
+    SELECT id
+    FROM quiz_questions
+    WHERE quiz_id = @smart_saving_quiz_id
+      AND display_order = 1
+    LIMIT 1
+);
+
+INSERT INTO quiz_question_options (
+    question_id,
+    option_text,
+    is_correct,
+    feedback,
+    display_order
+)
+VALUES
+    (
+        @smart_saving_question_1,
+        'Save only when a large amount of money is left over',
+        0,
+        NULL,
+        1
+    ),
+    (
+        @smart_saving_question_1,
+        'Automatically transfer a realistic amount each payday',
+        1,
+        NULL,
+        2
+    ),
+    (
+        @smart_saving_question_1,
+        'Wait until the end of the year before saving',
+        0,
+        NULL,
+        3
+    ),
+    (
+        @smart_saving_question_1,
+        'Use savings for regular everyday spending',
+        0,
+        NULL,
+        4
+    )
+    ON DUPLICATE KEY UPDATE
+                         option_text = VALUES(option_text),
+                         is_correct = VALUES(is_correct),
+                         feedback = VALUES(feedback);
+
+-- Question 2
+INSERT INTO quiz_questions (
+    quiz_id,
+    prompt,
+    question_type,
+    points,
+    feedback,
+    display_order,
+    is_required
+)
+VALUES (
+           @smart_saving_quiz_id,
+           'What is the main purpose of an emergency fund?',
+           'single_choice',
+           1.00,
+           'An emergency fund helps cover unexpected and necessary expenses without relying immediately on debt.',
+           2,
+           1
+       )
+    ON DUPLICATE KEY UPDATE
+                         prompt = VALUES(prompt),
+                         question_type = VALUES(question_type),
+                         points = VALUES(points),
+                         feedback = VALUES(feedback),
+                         is_required = VALUES(is_required);
+
+SET @smart_saving_question_2 = (
+    SELECT id
+    FROM quiz_questions
+    WHERE quiz_id = @smart_saving_quiz_id
+      AND display_order = 2
+    LIMIT 1
+);
+
+INSERT INTO quiz_question_options (
+    question_id,
+    option_text,
+    is_correct,
+    feedback,
+    display_order
+)
+VALUES
+    (
+        @smart_saving_question_2,
+        'To pay for regular entertainment',
+        0,
+        NULL,
+        1
+    ),
+    (
+        @smart_saving_question_2,
+        'To cover unexpected necessary expenses',
+        1,
+        NULL,
+        2
+    ),
+    (
+        @smart_saving_question_2,
+        'To replace an everyday spending account',
+        0,
+        NULL,
+        3
+    ),
+    (
+        @smart_saving_question_2,
+        'To purchase non-essential items every month',
+        0,
+        NULL,
+        4
+    )
+    ON DUPLICATE KEY UPDATE
+                         option_text = VALUES(option_text),
+                         is_correct = VALUES(is_correct),
+                         feedback = VALUES(feedback);
+
+-- Question 3
+INSERT INTO quiz_questions (
+    quiz_id,
+    prompt,
+    question_type,
+    points,
+    feedback,
+    display_order,
+    is_required
+)
+VALUES (
+           @smart_saving_quiz_id,
+           'Which saving goal is the clearest and easiest to plan for?',
+           'single_choice',
+           1.00,
+           'A useful saving goal includes a specific amount, purpose and target date.',
+           3,
+           1
+       )
+    ON DUPLICATE KEY UPDATE
+                         prompt = VALUES(prompt),
+                         question_type = VALUES(question_type),
+                         points = VALUES(points),
+                         feedback = VALUES(feedback),
+                         is_required = VALUES(is_required);
+
+SET @smart_saving_question_3 = (
+    SELECT id
+    FROM quiz_questions
+    WHERE quiz_id = @smart_saving_quiz_id
+      AND display_order = 3
+    LIMIT 1
+);
+
+INSERT INTO quiz_question_options (
+    question_id,
+    option_text,
+    is_correct,
+    feedback,
+    display_order
+)
+VALUES
+    (
+        @smart_saving_question_3,
+        'Save more money sometime',
+        0,
+        NULL,
+        1
+    ),
+    (
+        @smart_saving_question_3,
+        'Save whatever is left after spending',
+        0,
+        NULL,
+        2
+    ),
+    (
+        @smart_saving_question_3,
+        'Save $1,200 for a laptop within 12 months',
+        1,
+        NULL,
+        3
+    ),
+    (
+        @smart_saving_question_3,
+        'Buy something expensive in the future',
+        0,
+        NULL,
+        4
+    )
+    ON DUPLICATE KEY UPDATE
+                         option_text = VALUES(option_text),
+                         is_correct = VALUES(is_correct),
+                         feedback = VALUES(feedback);
+
+
+
+-- ============================================================
+-- SAVING SMARTER QUIZ
+-- ============================================================
+
+INSERT INTO quizzes (
+    course_id,
+    title,
+    slug,
+    description,
+    quiz_type,
+    pass_percentage,
+    maximum_attempts,
+    shuffle_questions,
+    shuffle_options,
+    status,
+    published_at
+)
+SELECT
+    c.id,
+    'Saving Smarter Knowledge Check',
+    'saving-smarter-final-quiz',
+    'Answer these questions to test what you learned about setting saving goals and building an emergency fund.',
+    'course_final',
+    100.00,
+    NULL,
+    0,
+    0,
+    'published',
+    CURRENT_TIMESTAMP
+FROM courses c
+WHERE c.slug = 'saving-smarter'
+    ON DUPLICATE KEY UPDATE
+                         title = VALUES(title),
+                         slug = VALUES(slug),
+                         description = VALUES(description),
+                         quiz_type = VALUES(quiz_type),
+                         pass_percentage = VALUES(pass_percentage),
+                         maximum_attempts = VALUES(maximum_attempts),
+                         shuffle_questions = VALUES(shuffle_questions),
+                         shuffle_options = VALUES(shuffle_options),
+                         status = VALUES(status),
+                         published_at = COALESCE(
+                         quizzes.published_at,
+                         CURRENT_TIMESTAMP
+                         );
+
+SET @saving_smarter_quiz_id = (
+    SELECT q.id
+    FROM quizzes q
+    INNER JOIN courses c
+        ON c.id = q.course_id
+    WHERE c.slug = 'saving-smarter'
+    LIMIT 1
+);
+
+-- Question 1
+INSERT INTO quiz_questions (
+    quiz_id,
+    prompt,
+    question_type,
+    points,
+    feedback,
+    display_order,
+    is_required
+)
+VALUES (
+           @saving_smarter_quiz_id,
+           'What information should a useful saving goal include?',
+           'single_choice',
+           1.00,
+           'A clear saving goal identifies the amount needed, its purpose and when you want to achieve it.',
+           1,
+           1
+       )
+    ON DUPLICATE KEY UPDATE
+                         prompt = VALUES(prompt),
+                         question_type = VALUES(question_type),
+                         points = VALUES(points),
+                         feedback = VALUES(feedback),
+                         is_required = VALUES(is_required);
+
+SET @saving_smarter_question_1 = (
+    SELECT id
+    FROM quiz_questions
+    WHERE quiz_id = @saving_smarter_quiz_id
+      AND display_order = 1
+    LIMIT 1
+);
+
+INSERT INTO quiz_question_options (
+    question_id,
+    option_text,
+    is_correct,
+    feedback,
+    display_order
+)
+VALUES
+    (
+        @saving_smarter_question_1,
+        'Only the item you want to buy',
+        0,
+        NULL,
+        1
+    ),
+    (
+        @saving_smarter_question_1,
+        'A specific amount, purpose and target date',
+        1,
+        NULL,
+        2
+    ),
+    (
+        @saving_smarter_question_1,
+        'Only the amount currently in your account',
+        0,
+        NULL,
+        3
+    ),
+    (
+        @saving_smarter_question_1,
+        'A list of everything you might want',
+        0,
+        NULL,
+        4
+    )
+    ON DUPLICATE KEY UPDATE
+                         option_text = VALUES(option_text),
+                         is_correct = VALUES(is_correct),
+                         feedback = VALUES(feedback);
+
+-- Question 2
+INSERT INTO quiz_questions (
+    quiz_id,
+    prompt,
+    question_type,
+    points,
+    feedback,
+    display_order,
+    is_required
+)
+VALUES (
+           @saving_smarter_quiz_id,
+           'Which expense would normally be appropriate to pay from an emergency fund?',
+           'single_choice',
+           1.00,
+           'Emergency savings are intended for unexpected and necessary expenses, such as urgent repairs.',
+           2,
+           1
+       )
+    ON DUPLICATE KEY UPDATE
+                         prompt = VALUES(prompt),
+                         question_type = VALUES(question_type),
+                         points = VALUES(points),
+                         feedback = VALUES(feedback),
+                         is_required = VALUES(is_required);
+
+SET @saving_smarter_question_2 = (
+    SELECT id
+    FROM quiz_questions
+    WHERE quiz_id = @saving_smarter_quiz_id
+      AND display_order = 2
+    LIMIT 1
+);
+
+INSERT INTO quiz_question_options (
+    question_id,
+    option_text,
+    is_correct,
+    feedback,
+    display_order
+)
+VALUES
+    (
+        @saving_smarter_question_2,
+        'A planned holiday',
+        0,
+        NULL,
+        1
+    ),
+    (
+        @saving_smarter_question_2,
+        'A new television on sale',
+        0,
+        NULL,
+        2
+    ),
+    (
+        @saving_smarter_question_2,
+        'An unexpected urgent car repair',
+        1,
+        NULL,
+        3
+    ),
+    (
+        @saving_smarter_question_2,
+        'A regular entertainment subscription',
+        0,
+        NULL,
+        4
+    )
+    ON DUPLICATE KEY UPDATE
+                         option_text = VALUES(option_text),
+                         is_correct = VALUES(is_correct),
+                         feedback = VALUES(feedback);
+
+-- Question 3
+INSERT INTO quiz_questions (
+    quiz_id,
+    prompt,
+    question_type,
+    points,
+    feedback,
+    display_order,
+    is_required
+)
+VALUES (
+           @saving_smarter_quiz_id,
+           'What is a practical way to begin building an emergency fund?',
+           'single_choice',
+           1.00,
+           'Starting with a manageable target and making regular contributions helps emergency savings grow over time.',
+           3,
+           1
+       )
+    ON DUPLICATE KEY UPDATE
+                         prompt = VALUES(prompt),
+                         question_type = VALUES(question_type),
+                         points = VALUES(points),
+                         feedback = VALUES(feedback),
+                         is_required = VALUES(is_required);
+
+SET @saving_smarter_question_3 = (
+    SELECT id
+    FROM quiz_questions
+    WHERE quiz_id = @saving_smarter_quiz_id
+      AND display_order = 3
+    LIMIT 1
+);
+
+INSERT INTO quiz_question_options (
+    question_id,
+    option_text,
+    is_correct,
+    feedback,
+    display_order
+)
+VALUES
+    (
+        @saving_smarter_question_3,
+        'Wait until you can save the full amount at once',
+        0,
+        NULL,
+        1
+    ),
+    (
+        @saving_smarter_question_3,
+        'Borrow money to create the fund immediately',
+        0,
+        NULL,
+        2
+    ),
+    (
+        @saving_smarter_question_3,
+        'Set a manageable target and contribute regularly',
+        1,
+        NULL,
+        3
+    ),
+    (
+        @saving_smarter_question_3,
+        'Use the fund for regular weekly purchases',
+        0,
+        NULL,
+        4
+    )
+    ON DUPLICATE KEY UPDATE
+                         option_text = VALUES(option_text),
+                         is_correct = VALUES(is_correct),
+                         feedback = VALUES(feedback);
+
