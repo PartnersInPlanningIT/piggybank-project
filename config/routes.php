@@ -61,6 +61,7 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/about-us', ['controller' => 'Pages', 'action' => 'display', 'about-us']);
         $builder->connect('/privacy-policy', ['controller' => 'Pages', 'action' => 'display', 'privacy-policy']);
         $builder->connect('/terms-and-conditions', ['controller' => 'Pages', 'action' => 'display', 'terms-and-conditions']);
+        $builder->connect('/dashboard', ['controller' => 'Dashboard', 'action' => 'index']);
         $builder->connect(
             '/recommendation-quiz',
             [

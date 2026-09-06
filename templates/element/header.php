@@ -64,6 +64,18 @@ $isLoggedIn = $this->Identity->isLoggedIn();
                         ) ?>
                     </li>
                 <?php endforeach; ?>
+                <?php if ($isLoggedIn && (string)$this->Identity->get('role') === 'learner') : ?>
+                    <li>
+                        <?= $this->Html->link(
+                            'Dashboard',
+                            '/dashboard',
+                            [
+                                'class' => 'nav-item' . ($activeNav === 'dashboard' ? ' active' : ''),
+                                'data-site-nav-close' => '1',
+                            ],
+                        ) ?>
+                    </li>
+                <?php endif; ?>
                 <?php if ((string)$this->Identity->get('role') === 'admin') : ?>
                     <li>
                         <?= $this->Html->link(

@@ -1243,6 +1243,19 @@ class CoursesController extends AppController
                         $quizAttemptsTable
                             ->Enrolments
                             ->saveOrFail($enrolment);
+
+                        /*
+                         * Course completion earns one durable certificate.
+                         * The table method is idempotent, so retrying a
+                         * request cannot issue duplicates.
+                         */
+                        $quizAttemptsTable
+                            ->Enrolments
+                            ->Certificates
+                            ->issueForEnrolment(
+                                (int)$enrolment->id,
+                                $now,
+                            );
                     }
                 }
             );

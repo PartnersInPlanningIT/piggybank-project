@@ -15,6 +15,7 @@ use Cake\ORM\Entity;
  * @property string $email
  * @property string $password
  * @property string $role
+ * @property string|null $avatar_path
  * @property string|null $nonce
  * @property \Cake\I18n\DateTime|null $nonce_expiry
  * @property \Cake\I18n\DateTime $created
@@ -43,6 +44,7 @@ class User extends Entity
         'password' => true,
         'password_confirm' => true,
         'role' => false,
+        'avatar_path' => false,
         'nonce' => false,
         'nonce_expiry' => false,
         'created' => false,
