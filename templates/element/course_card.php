@@ -20,6 +20,8 @@ $userId = $userId
         ?->getIdentifier();
 
 $enrolmentsLoaded = $course->has('enrolments');
+$isLearner = $this->getRequest()->getAttribute('identity')?->get('role')
+    === \App\Model\Entity\User::ROLE_LEARNER;
 
 $enrolment = $enrolmentsLoaded
     ? ($course->enrolments[0] ?? null)
@@ -30,11 +32,14 @@ $courseStateClass = null;
 
 if ($userId && $enrolmentsLoaded) {
     if (!$enrolment) {
-        $courseState = 'Begin now';
+        $courseState = 'Not enrolled';
         $courseStateClass = 'available';
     } elseif ($enrolment->status === 'completed') {
         $courseState = 'Completed ✓';
         $courseStateClass = 'completed';
+    } elseif ($enrolment->status === 'not_started') {
+        $courseState = 'Enrolled';
+        $courseStateClass = 'available';
     } else {
         $courseState = 'In progress';
         $courseStateClass = 'in-progress';
@@ -42,16 +47,8 @@ if ($userId && $enrolmentsLoaded) {
 }
 ?>
 
-<?= $this->Form->create(null, [
-    'url' => $courseUrl,
-    'class' => 'course-card-form',
-]) ?>
-
-<button
-    type="submit"
-    class="course-card course-card-button"
-    aria-label="<?= h('Open ' . $course->title) ?>"
->
+<div class="course-card-form">
+<article class="course-card course-card-button">
 
         <div class="course-card-header course-card-header-gradient">
 
@@ -188,8 +185,34 @@ if ($userId && $enrolmentsLoaded) {
 
             <?php endif; ?>
 
+            <div class="course-card-actions">
+                <?php if ($isLearner && !$enrolment): ?>
+                    <?= $this->Form->create(null, ['url' => $courseUrl]) ?>
+                    <?= $this->Form->button(empty($course->lessons) ? 'Coming soon' : 'Enrol in course', [
+                        'type' => 'submit',
+                        'class' => 'btn btn-primary',
+                        'disabled' => empty($course->lessons),
+                        'aria-label' => 'Enrol in ' . $course->title,
+                    ]) ?>
+                    <?= $this->Form->end() ?>
+                <?php elseif ($isLearner && $enrolment): ?>
+                    <?= $this->Html->link(match ($enrolment->status) {
+                        'completed' => 'Review course',
+                        'not_started' => 'Start course',
+                        default => 'Continue course',
+                    }, ['controller' => 'Courses', 'action' => 'content', $course->slug], [
+                        'class' => 'btn btn-primary',
+                    ]) ?>
+                <?php elseif (!$userId): ?>
+                    <?= $this->Html->link('Log in to enrol', [
+                        'controller' => 'Auth',
+                        'action' => 'login',
+                        '?' => ['redirect' => $this->Url->build(['controller' => 'Courses', 'action' => 'index'])],
+                    ], ['class' => 'btn btn-secondary']) ?>
+                <?php endif; ?>
+            </div>
+
         </div>
 
-</button>
-
-<?= $this->Form->end() ?>
+</article>
+</div>

@@ -275,7 +275,9 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                     <div class="dashboard-empty-icon" aria-hidden="true">↗</div>
                     <div>
                         <p class="dashboard-card-kicker">Your next step</p>
-                        <h2 id="continue-learning-title">Choose your first course</h2>
+                        <h2 id="continue-learning-title">
+                            <?= $courseCount > 0 ? 'Choose your next course' : 'Enrol in your first course' ?>
+                        </h2>
                         <p>Explore the catalogue and begin with the money skill that matters most to you.</p>
                     </div>
                     <?= $this->Html->link(
@@ -290,14 +292,14 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
 
     <section
         class="dashboard-section dashboard-courses-section"
-        aria-labelledby="all-courses-title"
+        aria-labelledby="my-courses-title"
     >
         <div class="dashboard-shell">
             <div class="dashboard-section-heading">
                 <div>
                     <p class="dashboard-eyebrow">Course overview</p>
-                    <h2 id="all-courses-title">All courses</h2>
-                    <p>Track what you have finished, what is underway, and what you can try next.</p>
+                    <h2 id="my-courses-title">My courses</h2>
+                    <p>Your enrolled courses and learning progress, all in one place.</p>
                 </div>
                 <span class="dashboard-section-count">
                     <?= h((string)$courseCount) ?> <?= $courseCount === 1 ? 'course' : 'courses' ?>
@@ -339,9 +341,12 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                             (string)$course->title,
                             $progressPercentage,
                         );
+                        $courseAction = $state === 'completed'
+                            ? 'Review'
+                            : (($card['enrolment']->status ?? '') === 'not_started' ? 'Start' : 'Continue');
                         $courseActionLabel = sprintf(
                             '%s %s',
-                            $state === 'completed' ? 'Review' : 'Continue',
+                            $courseAction,
                             (string)$course->title,
                         );
                         ?>
@@ -394,28 +399,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                                 </div>
 
                                 <div class="dashboard-course-footer">
-                                    <?php if ($state === 'available' && $lessonCount > 0) : ?>
-                                        <?= $this->Form->create(null, [
-                                            'url' => [
-                                                'controller' => 'Courses',
-                                                'action' => 'enrol',
-                                                $course->slug,
-                                            ],
-                                            'class' => 'dashboard-course-action-form',
-                                        ]) ?>
-                                            <?= $this->Form->button(
-                                                'Start course <span aria-hidden="true">→</span>',
-                                                [
-                                                    'type' => 'submit',
-                                                    'class' =>
-                                                        'dashboard-button dashboard-button--primary ' .
-                                                        'dashboard-button--full',
-                                                    'escapeTitle' => false,
-                                                    'aria-label' => 'Start ' . (string)$course->title,
-                                                ],
-                                            ) ?>
-                                        <?= $this->Form->end() ?>
-                                    <?php elseif ($state === 'available') : ?>
+                                    <?php if ($lessonCount === 0) : ?>
                                         <span
                                             class="dashboard-button dashboard-button--disabled"
                                             aria-disabled="true"
@@ -424,9 +408,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                                         </span>
                                     <?php else : ?>
                                         <?= $this->Html->link(
-                                            $state === 'completed'
-                                                ? 'Review course <span aria-hidden="true">→</span>'
-                                                : 'Continue course <span aria-hidden="true">→</span>',
+                                            $courseAction . ' course <span aria-hidden="true">→</span>',
                                             [
                                                 'controller' => 'Courses',
                                                 'action' => 'content',
@@ -449,8 +431,8 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
             <?php else : ?>
                 <div class="dashboard-content-empty" role="status">
                     <div class="dashboard-empty-icon" aria-hidden="true">📚</div>
-                    <h3>No courses are available yet</h3>
-                    <p>New learning opportunities will appear here as soon as they are published.</p>
+                    <h3>No enrolled courses yet</h3>
+                    <p>Browse Courses and select “Enrol in course”. Your courses will then appear here.</p>
                 </div>
             <?php endif; ?>
         </div>

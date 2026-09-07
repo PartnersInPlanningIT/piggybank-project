@@ -96,16 +96,16 @@ class DashboardControllerTest extends TestCase
         $this->assertResponseNotContains('href="#dashboard-certificates"');
     }
 
-    public function testDashboardShowsPublishedCoursesAndScopedProgress(): void
+    public function testDashboardShowsOnlyEnrolledPublishedCoursesAndScopedProgress(): void
     {
         $this->loginAs(self::LEARNER_ID);
 
         $this->get('/dashboard');
 
         $this->assertResponseOk();
-        $this->assertSame(4, $this->viewVariable('courseCount'));
+        $this->assertSame(3, $this->viewVariable('courseCount'));
         $this->assertSame(2, $this->viewVariable('completedCourseCount'));
-        $this->assertSame(50, $this->viewVariable('overallProgressPercentage'));
+        $this->assertSame(67, $this->viewVariable('overallProgressPercentage'));
 
         $courseCards = $this->viewVariable('courseCards');
         $this->assertIsArray($courseCards);
@@ -113,7 +113,6 @@ class DashboardControllerTest extends TestCase
             [
                 'Money basics',
                 'Saving smarter',
-                'Investing essentials',
                 'Debt-free foundations',
             ],
             array_map(
@@ -134,14 +133,9 @@ class DashboardControllerTest extends TestCase
         $this->assertSame(100, $savingSmarter['progress_percentage']);
         $this->assertSame('completed', $savingSmarter['state']);
 
-        $investing = $this->courseCard('Investing essentials');
-        $this->assertNull($investing['enrolment']);
-        $this->assertSame(0, $investing['progress_percentage']);
-        $this->assertSame('available', $investing['state']);
-
         $this->assertResponseContains('Money basics');
         $this->assertResponseContains('Saving smarter');
-        $this->assertResponseContains('Investing essentials');
+        $this->assertResponseNotContains('Investing essentials');
         $this->assertResponseContains('Debt-free foundations');
         $this->assertResponseNotContains('Unpublished course');
         $this->assertResponseNotContains('Archived course');
@@ -332,7 +326,10 @@ class DashboardControllerTest extends TestCase
         $this->get('/dashboard');
 
         $this->assertResponseOk();
-        $this->assertSame(4, $this->viewVariable('courseCount'));
+        $this->assertSame(0, $this->viewVariable('courseCount'));
+        $this->assertSame([], $this->viewVariable('courseCards'));
+        $this->assertResponseContains('No enrolled courses yet');
+        $this->assertResponseNotContains('Money basics');
         $this->assertSame(0, $this->viewVariable('completedCourseCount'));
         $this->assertSame(0, $this->viewVariable('overallProgressPercentage'));
         $this->assertNull($this->viewVariable('featuredCourse'));
@@ -359,6 +356,15 @@ class DashboardControllerTest extends TestCase
             'created' => '2026-08-01 00:00:00',
             'modified' => '2026-08-01 00:00:00',
         ]);
+        $this->connection->insert('enrolments', [
+            'id' => 6,
+            'user_id' => self::LEARNER_ID,
+            'course_id' => 7,
+            'status' => 'not_started',
+            'enrolled_at' => '2026-08-01 00:00:00',
+            'created' => '2026-08-01 00:00:00',
+            'modified' => '2026-08-01 00:00:00',
+        ]);
         $this->loginAs(self::LEARNER_ID);
 
         $this->get('/dashboard');
@@ -378,6 +384,80 @@ class DashboardControllerTest extends TestCase
         $this->post('/dashboard');
 
         $this->assertResponseCode(405);
+    }
+
+    public function testEnrollingAddsOnlySelectedCourseToCurrentLearnerDashboard(): void
+    {
+        $this->loginAs(self::EMPTY_LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->post('/courses/money-basics/enrol', ['user_id' => self::OTHER_LEARNER_ID]);
+        $this->assertRedirect('/dashboard');
+
+        $this->get('/dashboard');
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->viewVariable('courseCount'));
+        $card = $this->courseCard('Money basics');
+        $this->assertSame(self::EMPTY_LEARNER_ID, $card['enrolment']->user_id);
+        $this->assertSame('not_started', $card['enrolment']->status);
+        $this->assertSame(0, $card['progress_percentage']);
+        $this->assertResponseNotContains('Saving smarter');
+        $this->assertResponseContains('Start course');
+
+        $this->post('/courses/money-basics/enrol');
+        $this->assertRedirect('/dashboard');
+        $this->assertSame(1, $this->getTableLocator()->get('Enrolments')->find()->where([
+            'user_id' => self::EMPTY_LEARNER_ID,
+            'course_id' => 1,
+        ])->count());
+    }
+
+    public function testReenrollingRestoresWithdrawnCourseWithoutLosingProgress(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+        $this->post('/courses/investing-essentials/enrol');
+        $this->assertRedirect('/dashboard');
+
+        $this->get('/dashboard');
+        $this->assertResponseOk();
+        $card = $this->courseCard('Investing essentials');
+        $this->assertSame(3, $card['enrolment']->id);
+        $this->assertSame('in_progress', $card['enrolment']->status);
+        $this->assertSame(1, $card['completed_lesson_count']);
+        $this->assertSame(4, $this->viewVariable('courseCount'));
+        $this->assertSame(5, $this->getTableLocator()->get('Enrolments')->find()->count());
+    }
+
+    public function testGuestCannotCreateEnrolment(): void
+    {
+        $this->enableCsrfToken();
+        $this->post('/courses/money-basics/enrol');
+        $this->assertRedirectContains('/auth/login');
+        $this->assertSame(5, $this->getTableLocator()->get('Enrolments')->find()->count());
+    }
+
+    public function testAdminCannotEnrol(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->enableCsrfToken();
+        $this->post('/courses/money-basics/enrol');
+        $this->assertResponseCode(403);
+        $this->assertSame(5, $this->getTableLocator()->get('Enrolments')->find()->count());
+    }
+
+    public function testUnavailableCoursesCannotBeEnrolledIn(): void
+    {
+        $this->loginAs(self::EMPTY_LEARNER_ID);
+        $this->enableCsrfToken();
+        foreach (['unpublished-course', 'archived-course', 'missing-course'] as $slug) {
+            $this->post('/courses/' . $slug . '/enrol');
+            $this->assertRedirect('/courses');
+        }
+        $this->connection->update('lessons', ['status' => 'draft'], ['course_id' => 1]);
+        $this->post('/courses/money-basics/enrol');
+        $this->assertRedirect('/courses');
+        $this->assertSame(5, $this->getTableLocator()->get('Enrolments')->find()->count());
     }
 
     /**

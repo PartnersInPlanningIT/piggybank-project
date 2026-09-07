@@ -38,6 +38,13 @@ class DashboardController extends AppController
 
         $courses = $this->fetchTable('Courses')
             ->find('published')
+            ->innerJoinWith('Enrolments', function ($query) use ($userId) {
+                return $query->where([
+                    'Enrolments.user_id' => $userId,
+                    'Enrolments.status !=' => Enrolment::STATUS_WITHDRAWN,
+                ]);
+            })
+            ->distinct(['Courses.id'])
             ->contain([
                 'Lessons' => function ($query) {
                     return $query

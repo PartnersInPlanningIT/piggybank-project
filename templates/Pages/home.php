@@ -13,6 +13,7 @@ $lessonCount = $lessonCount ?? 0;
 $isLoggedIn = $this->Identity->isLoggedIn();
 
 $this->assign('title', 'The Piggy Bank Project');
+$this->Html->css('courses', ['block' => true]);
 ?>
 
 <!-- TODO: Turn inline svgs into own files to make code more reusable; also adjust styling for auth sections -->

@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Entity\Enrolment;
+use App\Model\Entity\User;
+use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Exception\NotFoundException;
 
 /**
@@ -48,7 +51,9 @@ class CoursesController extends AppController
         $contain = [
             'Categories',
             'Tags',
-            'Lessons',
+            'Lessons' => function ($query) {
+                return $query->where(['Lessons.status' => 'published']);
+            },
         ];
 
         /*
@@ -121,7 +126,7 @@ class CoursesController extends AppController
     }
 
     /**
-     * Enrol the current user in a course, or resume it if already enrolled.
+     * Enrol the current learner in a course and show it on their dashboard.
      *
      * @param string|null $courseSlug Course slug.
      * @return \Cake\Http\Response
@@ -143,6 +148,10 @@ class CoursesController extends AppController
                 'controller' => 'Auth',
                 'action' => 'login',
             ]);
+        }
+
+        if ((string)$identity->get('role') !== User::ROLE_LEARNER) {
+            throw new ForbiddenException(__('Only learner accounts can enrol in courses.'));
         }
 
         $course = $this->Courses->find()
@@ -204,11 +213,19 @@ class CoursesController extends AppController
             ]);
 
             $enrolmentsTable->saveOrFail($enrolment);
+        } elseif ($enrolment->status === Enrolment::STATUS_WITHDRAWN) {
+            $enrolment->status = $enrolment->completed_at
+                ? Enrolment::STATUS_COMPLETED
+                : ($enrolment->started_at ? Enrolment::STATUS_IN_PROGRESS : Enrolment::STATUS_NOT_STARTED);
+            $enrolment->last_accessed_at = new \Cake\I18n\DateTime();
+            $enrolmentsTable->saveOrFail($enrolment);
         }
 
+        $this->Flash->success(__('This course is now in your learner dashboard.'));
+
         return $this->redirect([
-            'action' => 'content',
-            $course->slug,
+            'controller' => 'Dashboard',
+            'action' => 'index',
         ]);
     }
 

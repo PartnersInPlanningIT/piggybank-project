@@ -644,6 +644,24 @@ body {
     text-decoration: none;
 }
 
+article.course-card-button {
+    cursor: default;
+}
+
+.course-card-actions {
+    margin-top: auto;
+    padding-top: var(--spacing-xl);
+}
+
+.course-card-actions form {
+    margin: 0;
+}
+
+.course-card-actions .btn {
+    width: 100%;
+    justify-content: center;
+}
+
 .course-card-header {
     position: relative;
 

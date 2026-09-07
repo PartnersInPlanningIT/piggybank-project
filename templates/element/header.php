@@ -67,7 +67,7 @@ $isLoggedIn = $this->Identity->isLoggedIn();
                 <?php if ($isLoggedIn && (string)$this->Identity->get('role') === 'learner') : ?>
                     <li>
                         <?= $this->Html->link(
-                            'Dashboard',
+                            'Learner',
                             '/dashboard',
                             [
                                 'class' => 'nav-item' . ($activeNav === 'dashboard' ? ' active' : ''),
