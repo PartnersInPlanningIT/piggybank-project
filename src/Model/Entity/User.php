@@ -74,6 +74,11 @@ class User extends Entity
      */
     protected function _getFullName(): string
     {
+        $displayName = trim((string)($this->display_name ?? ''));
+        if ($displayName !== '') {
+            return $displayName;
+        }
+
         return trim($this->first_name . ' ' . $this->last_name);
     }
 

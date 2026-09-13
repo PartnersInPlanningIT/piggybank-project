@@ -17,6 +17,11 @@ $learnerLinks = [
         'url' => '/notifications',
         'icon' => 'fa-bell',
     ],
+    'settings' => [
+        'label' => 'Account settings',
+        'url' => '/settings',
+        'icon' => 'fa-gear',
+    ]
 ];
 $activeLearnerNav = $activeLearnerNav ?? '';
 ?>
