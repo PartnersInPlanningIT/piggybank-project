@@ -126,7 +126,7 @@ class CoursesController extends AppController
     }
 
     /**
-     * Enrol the current learner in a course and show it on their dashboard.
+     * Enrol the current learner in a course and open its content.
      *
      * @param string|null $courseSlug Course slug.
      * @return \Cake\Http\Response
@@ -221,11 +221,11 @@ class CoursesController extends AppController
             $enrolmentsTable->saveOrFail($enrolment);
         }
 
-        $this->Flash->success(__('This course is now in your learner dashboard.'));
+        $this->Flash->success(__('You are now enrolled in this course.'));
 
         return $this->redirect([
-            'controller' => 'Dashboard',
-            'action' => 'index',
+            'action' => 'content',
+            $course->slug,
         ]);
     }
 

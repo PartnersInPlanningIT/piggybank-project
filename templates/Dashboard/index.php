@@ -138,10 +138,10 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                         <p class="dashboard-card-kicker">Overall progress</p>
                         <h2 id="overall-progress-title">
                             <strong><?= h((string)$completedCourseCount) ?></strong>
-                            <span>of <?= h((string)$courseCount) ?> courses completed</span>
+                            <span>of <?= h((string)$courseCount) ?> enrolled courses completed</span>
                         </h2>
                         <p>
-                            Every finished course is another practical skill in your toolkit.
+                            Track how many of your enrolled courses you have completed.
                         </p>
                     </div>
 
@@ -157,7 +157,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                         <progress
                             value="<?= h((string)$overallProgressPercentage) ?>"
                             max="100"
-                            aria-label="Overall course completion: <?= h((string)$overallProgressPercentage) ?> percent"
+                            aria-label="Enrolled course completion: <?= h((string)$overallProgressPercentage) ?> percent"
                         >
                             <?= h((string)$overallProgressPercentage) ?>%
                         </progress>

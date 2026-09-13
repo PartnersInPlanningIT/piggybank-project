@@ -106,6 +106,7 @@ class DashboardControllerTest extends TestCase
         $this->assertSame(3, $this->viewVariable('courseCount'));
         $this->assertSame(2, $this->viewVariable('completedCourseCount'));
         $this->assertSame(67, $this->viewVariable('overallProgressPercentage'));
+        $this->assertResponseContains('of 3 enrolled courses completed');
 
         $courseCards = $this->viewVariable('courseCards');
         $this->assertIsArray($courseCards);
