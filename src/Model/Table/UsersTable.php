@@ -88,7 +88,7 @@ class UsersTable extends Table
             ->minLength(
                 'password',
                 8,
-                'Password must be at least 8 characters long'
+                'Password must be at least 8 characters long',
             )
             ->maxLength('password', 255)
             ->requirePresence('password', 'create')
@@ -145,7 +145,7 @@ class UsersTable extends Table
             ->minLength(
                 'password',
                 8,
-                'Password must be at least 8 characters long'
+                'Password must be at least 8 characters long',
             )
             ->maxLength('password', 255)
             ->requirePresence('password', 'create')

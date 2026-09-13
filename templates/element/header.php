@@ -27,6 +27,11 @@ $layoutConfig = [
 ];
 
 $isLoggedIn = $this->Identity->isLoggedIn();
+$welcomeName = trim((string)$this->Identity->get('display_name'));
+
+if ($welcomeName === '') {
+    $welcomeName = trim((string)$this->Identity->get('first_name'));
+}
 ?>
 
 <header class="site-nav header-relative">
@@ -96,7 +101,7 @@ $isLoggedIn = $this->Identity->isLoggedIn();
                 <?php endif; ?>
                 <?php if ($isLoggedIn) : ?>
                     <span class="text-muted">
-                        Welcome, <?= h((string)$this->Identity->get('first_name')) ?>
+                        Welcome, <?= h($welcomeName) ?>
                     </span>
                     <?= $this->Html->link('Log out', '/auth/logout', [
                         'class' => 'btn btn-outline-danger btn-sm',

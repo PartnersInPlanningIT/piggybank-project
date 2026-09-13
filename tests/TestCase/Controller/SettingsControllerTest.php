@@ -1,0 +1,266 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Test\TestCase\Controller;
+
+use Cake\Database\Connection;
+use Cake\Datasource\ConnectionManager;
+use Cake\TestSuite\IntegrationTestTrait;
+use Cake\TestSuite\TestCase;
+use Laminas\Diactoros\UploadedFile;
+
+/**
+ * App\Controller\SettingsController Test Case.
+ */
+class SettingsControllerTest extends TestCase
+{
+    use IntegrationTestTrait;
+
+    private const LEARNER_ID = '80000000-0000-4000-8000-000000000001';
+
+    private const OTHER_LEARNER_ID = '80000000-0000-4000-8000-000000000002';
+
+    private const ADMIN_ID = '80000000-0000-4000-8000-000000000003';
+
+    /**
+     * @var array<string>
+     */
+    protected array $fixtures = [
+        'app.Users',
+    ];
+
+    private Connection $connection;
+
+    /**
+     * @var array<string>
+     */
+    private array $existingAvatarFiles = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        /** @var \Cake\Database\Connection $connection */
+        $connection = ConnectionManager::get('test');
+        $this->connection = $connection;
+        $this->existingAvatarFiles = glob(WWW_ROOT . 'uploads' . DS . 'avatars' . DS . '*') ?: [];
+
+        $this->insertUser(self::LEARNER_ID, 'Margaret', 'Learner', 'margaret@example.com', 'learner');
+        $this->insertUser(self::OTHER_LEARNER_ID, 'Other', 'Learner', 'other@example.com', 'learner');
+        $this->insertUser(self::ADMIN_ID, 'Peter', 'Admin', 'admin@example.com', 'admin');
+    }
+
+    protected function tearDown(): void
+    {
+        $avatarFiles = glob(WWW_ROOT . 'uploads' . DS . 'avatars' . DS . '*') ?: [];
+
+        foreach (array_diff($avatarFiles, $this->existingAvatarFiles) as $avatarFile) {
+            if (is_file($avatarFile)) {
+                unlink($avatarFile);
+            }
+        }
+
+        unset($this->connection);
+
+        parent::tearDown();
+    }
+
+    public function testGuestIsRedirectedToLogin(): void
+    {
+        $this->get('/settings');
+
+        $this->assertRedirectContains('/auth/login');
+    }
+
+    public function testAdminCannotAccessLearnerSettings(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/settings');
+
+        $this->assertResponseCode(403);
+    }
+
+    public function testLearnerCanViewCurrentProfile(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/settings');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Account settings');
+        $this->assertResponseContains('Margaret');
+        $this->assertResponseContains('margaret@example.com');
+        $this->assertResponseContains('href="/settings"');
+        $this->assertResponseContains('aria-current="page"');
+    }
+
+    public function testLearnerCanUpdateAllowlistedProfileFields(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->post('/settings', [
+            'first_name' => '  Margaret  ',
+            'last_name' => '  Wilson  ',
+            'display_name' => '  Maggie  ',
+            'email' => 'maggie@example.com',
+            'phone' => '+61 400 123 456',
+            'role' => 'admin',
+            'status' => 'disabled',
+        ]);
+
+        $this->assertRedirect('/settings');
+        $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
+        $this->assertSame('Margaret', $learner->first_name);
+        $this->assertSame('Wilson', $learner->last_name);
+        $this->assertSame('Maggie', $learner->display_name);
+        $this->assertSame('Maggie', $learner->full_name);
+        $this->assertSame('maggie@example.com', $learner->email);
+        $this->assertSame('+61 400 123 456', $learner->phone);
+        $this->assertSame('learner', $learner->role);
+        $this->assertSame('active', $learner->status);
+        $this->assertSession('Maggie', 'Auth.display_name');
+        $this->assertSession('maggie@example.com', 'Auth.email');
+    }
+
+    public function testDuplicateEmailIsRejected(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->post('/settings', [
+            'first_name' => 'Margaret',
+            'last_name' => 'Learner',
+            'email' => 'other@example.com',
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Please correct the highlighted fields.');
+        $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
+        $this->assertSame('margaret@example.com', $learner->email);
+    }
+
+    public function testInvalidPhoneIsRejected(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->post('/settings', [
+            'first_name' => 'Margaret',
+            'last_name' => 'Learner',
+            'email' => 'margaret@example.com',
+            'phone' => 'call-me<script>',
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Phone number contains invalid characters');
+        $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
+        $this->assertNull($learner->phone);
+    }
+
+    public function testNonImageAvatarIsRejected(): void
+    {
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'avatar-test-');
+        $this->assertNotFalse($temporaryFile);
+        file_put_contents($temporaryFile, 'This is not an image.');
+
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+        $this->post('/settings', [
+            'first_name' => 'Margaret',
+            'last_name' => 'Learner',
+            'email' => 'margaret@example.com',
+            'avatar_upload' => new UploadedFile(
+                $temporaryFile,
+                filesize($temporaryFile),
+                UPLOAD_ERR_OK,
+                'avatar.png',
+                'image/png',
+            ),
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Profile photos must be PNG or JPEG files.');
+        $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
+        $this->assertNull($learner->avatar_path);
+        unlink($temporaryFile);
+    }
+
+    public function testValidPngAvatarIsStoredWithGeneratedName(): void
+    {
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'avatar-test-');
+        $this->assertNotFalse($temporaryFile);
+        $png = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+            true,
+        );
+        $this->assertNotFalse($png);
+        file_put_contents($temporaryFile, $png);
+
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+        $this->post('/settings', [
+            'first_name' => 'Margaret',
+            'last_name' => 'Learner',
+            'email' => 'margaret@example.com',
+            'avatar_upload' => new UploadedFile(
+                $temporaryFile,
+                filesize($temporaryFile),
+                UPLOAD_ERR_OK,
+                'unsafe-original-name.png',
+                'image/png',
+            ),
+        ]);
+
+        $this->assertRedirect('/settings');
+        $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
+        $this->assertMatchesRegularExpression(
+            '#^/uploads/avatars/[a-f0-9]{32}\.png$#',
+            (string)$learner->avatar_path,
+        );
+        $this->assertFileExists(WWW_ROOT . ltrim(str_replace('/', DS, $learner->avatar_path), DS));
+        $this->assertSession($learner->avatar_path, 'Auth.avatar_path');
+    }
+
+    private function insertUser(
+        string $id,
+        string $firstName,
+        string $lastName,
+        string $email,
+        string $role,
+    ): void {
+        $this->connection->insert('users', [
+            'id' => $id,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'display_name' => null,
+            'email' => $email,
+            'password' => 'not-used-in-this-test',
+            'role' => $role,
+            'status' => 'active',
+            'phone' => null,
+            'avatar_path' => null,
+            'created' => '2026-09-01 10:00:00',
+            'modified' => '2026-09-01 10:00:00',
+        ]);
+    }
+
+    private function loginAs(string $id, string $role = 'learner'): void
+    {
+        $isAdmin = $role === 'admin';
+        $this->session([
+            'Auth' => [
+                'id' => $id,
+                'first_name' => $isAdmin ? 'Peter' : 'Margaret',
+                'last_name' => $isAdmin ? 'Admin' : 'Learner',
+                'display_name' => null,
+                'email' => $isAdmin ? 'admin@example.com' : 'margaret@example.com',
+                'role' => $role,
+                'status' => 'active',
+                'phone' => null,
+                'avatar_path' => null,
+            ],
+        ]);
+    }
+}

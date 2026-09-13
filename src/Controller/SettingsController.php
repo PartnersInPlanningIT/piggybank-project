@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Model\Entity\User;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Response;
+use finfo;
 use Psr\Http\Message\UploadedFileInterface;
 use RuntimeException;
 
@@ -125,7 +126,7 @@ class SettingsController extends AppController
 
         $stream->rewind();
         $contents = $stream->getContents();
-        $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->buffer($contents);
+        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->buffer($contents);
         $extensions = [
             'image/jpeg' => 'jpg',
             'image/png' => 'png',
