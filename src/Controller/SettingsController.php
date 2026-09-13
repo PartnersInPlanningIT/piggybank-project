@@ -87,6 +87,32 @@ class SettingsController extends AppController
     }
 
     /**
+     * Display the learner password-change interface.
+     *
+     * Password processing is added in US8.2 Phase 2.
+     */
+    public function changePassword(): ?Response
+    {
+        $this->request->allowMethod(['get']);
+
+        $identity = $this->request->getAttribute('identity');
+
+        if ((string)$identity?->get('role') !== User::ROLE_LEARNER) {
+            throw new ForbiddenException(
+                __('Account settings are only available to learner accounts.'),
+            );
+        }
+
+        $learner = $this->fetchTable('Users')->get((string)$identity->getIdentifier());
+
+        $this->viewBuilder()->setLayout('learner');
+        $this->set('activeLearnerNav', 'settings');
+        $this->set(compact('learner'));
+
+        return null;
+    }
+
+    /**
      * Keep only editable profile fields and trim submitted text.
      *
      * @param array<string, mixed> $data Submitted request data.

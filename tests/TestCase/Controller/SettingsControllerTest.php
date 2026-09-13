@@ -95,6 +95,29 @@ class SettingsControllerTest extends TestCase
         $this->assertResponseContains('aria-current="page"');
     }
 
+    public function testLearnerCanViewChangePasswordInterface(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/settings/password');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Change password');
+        $this->assertResponseContains('Current password');
+        $this->assertResponseContains('New password');
+        $this->assertResponseContains('Confirm new password');
+        $this->assertResponseContains('disabled="disabled"');
+    }
+
+    public function testAdminCannotAccessChangePasswordInterface(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/settings/password');
+
+        $this->assertResponseCode(403);
+    }
+
     public function testLearnerCanUpdateAllowlistedProfileFields(): void
     {
         $this->loginAs(self::LEARNER_ID);
