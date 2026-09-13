@@ -76,12 +76,6 @@ class UsersTable extends Table
             ->scalar('phone')
             ->allowEmptyString('phone')
             ->maxLength('phone', 32)
-            ->add('phone', 'validFormat', [
-                'rule' => static function ($value): bool {
-                    return preg_match('/^[0-9]{10}$/', (string)$value) === 1;
-                },
-                'message' => 'Phone number must contain exactly 10 digits',
-            ])
             ->add('phone', 'validCharacters', [
                 'rule' => static function ($value): bool {
                     return preg_match('/^[0-9+().\s-]+$/', (string)$value) === 1;
