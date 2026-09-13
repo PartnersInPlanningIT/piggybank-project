@@ -62,10 +62,26 @@ class UsersTable extends Table
             ->notEmptyString('last_name');
 
         $validator
+            ->scalar('display_name')
+            ->maxLength('display_name', 128)
+            ->allowEmptyString('display_name');
+
+        $validator
             ->email('email')
             ->maxLength('email', 254)
             ->requirePresence('email', 'create')
             ->notEmptyString('email');
+
+        $validator
+            ->scalar('phone')
+            ->maxLength('phone', 32)
+            ->allowEmptyString('phone')
+            ->add('phone', 'validCharacters', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/^[0-9+().\s-]+$/', (string)$value) === 1;
+                },
+                'message' => 'Phone number contains invalid characters',
+            ]);
 
         $validator
             ->scalar('password')

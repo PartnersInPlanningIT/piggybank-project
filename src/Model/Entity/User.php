@@ -12,7 +12,9 @@ use Cake\ORM\Entity;
  * @property string $id
  * @property string $first_name
  * @property string $last_name
+ * @property string|null $display_name
  * @property string $email
+ * @property string|null $phone
  * @property string $password
  * @property string $role
  * @property string|null $avatar_path
@@ -40,7 +42,9 @@ class User extends Entity
     protected array $_accessible = [
         'first_name' => true,
         'last_name' => true,
+        'display_name' => true,
         'email' => true,
+        'phone' => true,
         'password' => true,
         'password_confirm' => true,
         'role' => false,
