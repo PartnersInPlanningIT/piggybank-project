@@ -30,9 +30,9 @@ $this->Html->css('settings', ['block' => true]);
         <div class="settings-deletion-body">
             <p>Deleting your account will permanently remove:</p>
             <ul>
-                <li>Your name, email address, phone number and profile photo.</li>
-                <li>Your login credentials and access to enrolled courses.</li>
-                <li>Your enquiries, bookmarks and reviews.</li>
+                <li>Access to your personal learner account and enrolled courses.</li>
+                <li>Your login credentials and personal information.</li>
+                <li>Your progress, enquiries, bookmarks and reviews.</li>
             </ul>
             <p>
                 Anonymous course completion information may remain for reporting,

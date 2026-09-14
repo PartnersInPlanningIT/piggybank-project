@@ -217,6 +217,9 @@ class SettingsController extends AppController
 
             if (!$learner->hasErrors()) {
                 $avatarPath = (string)$learner->avatar_path;
+                $email = (string)$learner->email;
+                $firstName = (string)$learner->first_name;
+                $displayName = (string)($learner->display_name ?? '');
 
                 try {
                     $users->getConnection()->transactional(
@@ -228,6 +231,17 @@ class SettingsController extends AppController
                     );
 
                     $this->removeManagedAvatar($avatarPath);
+
+                    try {
+                        $this->sendAccountDeletedEmail($email, $firstName, $displayName);
+                    } catch (Throwable $exception) {
+                        $this->log(
+                            'Account deleted, but its confirmation email could not be sent: ' .
+                            $exception->getMessage(),
+                            'error',
+                        );
+                    }
+
                     $this->Authentication->logout();
                     $this->request->getSession()->destroy();
 
@@ -259,6 +273,36 @@ class SettingsController extends AppController
     public function deleted(): void
     {
         $this->request->allowMethod(['get']);
+    }
+
+    /**
+     * Send confirmation to the former account email after deletion succeeds.
+     */
+    private function sendAccountDeletedEmail(
+        string $email,
+        string $firstName,
+        string $displayName,
+    ): void {
+        $signature = (new EmailSignatureService())->getEmailSignature();
+        $mailer = new Mailer('default');
+
+        $mailer
+            ->setEmailFormat('both')
+            ->setTo($email)
+            ->setSubject('Your account has been deleted');
+
+        $mailer
+            ->viewBuilder()
+            ->setTemplate('account_deleted');
+
+        $mailer->setViewVars([
+            'firstName' => $firstName,
+            'displayName' => $displayName,
+            'signatureHtml' => $signature['html'],
+            'signatureText' => $signature['text'],
+        ]);
+
+        $mailer->deliver();
     }
 
     /**

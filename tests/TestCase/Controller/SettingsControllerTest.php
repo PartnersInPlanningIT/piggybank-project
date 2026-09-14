@@ -9,6 +9,7 @@ use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Cake\TestSuite\TestEmailTransport;
 use Laminas\Diactoros\UploadedFile;
 
 /**
@@ -31,6 +32,14 @@ class SettingsControllerTest extends TestCase
     private const OTHER_LEARNER_ID = '80000000-0000-4000-8000-000000000002';
 
     private const ADMIN_ID = '80000000-0000-4000-8000-000000000003';
+
+    private const TEST_CATEGORY_ID = 980001;
+
+    private const TEST_COURSE_ID = 980001;
+
+    private const TEST_ENROLMENT_ID = 980001;
+
+    private const TEST_ENQUIRY_ID = 980001;
 
     /**
      * @var array<string>
@@ -62,6 +71,11 @@ class SettingsControllerTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->connection->delete('enquiries', ['id' => self::TEST_ENQUIRY_ID]);
+        $this->connection->delete('enrolments', ['id' => self::TEST_ENROLMENT_ID]);
+        $this->connection->delete('courses', ['id' => self::TEST_COURSE_ID]);
+        $this->connection->delete('course_categories', ['id' => self::TEST_CATEGORY_ID]);
+
         $avatarFiles = glob(WWW_ROOT . 'uploads' . DS . 'avatars' . DS . '*') ?: [];
 
         foreach (array_diff($avatarFiles, $this->existingAvatarFiles) as $avatarFile) {
@@ -149,6 +163,13 @@ class SettingsControllerTest extends TestCase
         $this->assertResponseCode(403);
     }
 
+    public function testGuestCannotAccessDeleteAccountInterface(): void
+    {
+        $this->get('/settings/delete-account');
+
+        $this->assertRedirectContains('/auth/login');
+    }
+
     public function testIncorrectPasswordPreventsAccountDeletion(): void
     {
         $this->loginAs(self::LEARNER_ID);
@@ -164,6 +185,7 @@ class SettingsControllerTest extends TestCase
         $this->assertNotNull(
             $this->fetchTable('Users')->find()->where(['id' => self::LEARNER_ID])->first(),
         );
+        $this->assertNoMailSent();
     }
 
     public function testIncorrectConfirmationPreventsAccountDeletion(): void
@@ -181,10 +203,19 @@ class SettingsControllerTest extends TestCase
         $this->assertNotNull(
             $this->fetchTable('Users')->find()->where(['id' => self::LEARNER_ID])->first(),
         );
+        $this->assertNoMailSent();
     }
 
     public function testLearnerCanPermanentlyDeleteAccountAndSession(): void
     {
+        $avatarPath = '/uploads/avatars/delete-account-test.png';
+        $avatarFile = WWW_ROOT . 'uploads' . DS . 'avatars' . DS . 'delete-account-test.png';
+        file_put_contents($avatarFile, 'test avatar');
+        $this->fetchTable('Users')->updateAll(
+            ['avatar_path' => $avatarPath],
+            ['id' => self::LEARNER_ID],
+        );
+
         $this->loginAs(self::LEARNER_ID);
         $this->enableCsrfToken();
 
@@ -198,6 +229,46 @@ class SettingsControllerTest extends TestCase
             $this->fetchTable('Users')->find()->where(['id' => self::LEARNER_ID])->first(),
         );
         $this->assertSessionNotHasKey('Auth');
+        $this->assertFileDoesNotExist($avatarFile);
+        $this->assertMailCount(1);
+        $this->assertMailSentTo('margaret@example.com');
+        $this->assertMailSubjectContains('Your account has been deleted');
+        $this->assertMailContains('permanently deleted');
+
+        $message = TestEmailTransport::getMessages()[0];
+        $this->assertStringNotContainsString(self::CURRENT_PASSWORD, $message->getBodyText());
+        $this->assertStringNotContainsString(self::CURRENT_PASSWORD, $message->getBodyHtml());
+    }
+
+    public function testDeletionPreservesAnonymousEnrolmentAndRemovesEnquiry(): void
+    {
+        $this->insertDeletionRelatedRecords();
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->put('/settings/delete-account', [
+            'current_password' => self::CURRENT_PASSWORD,
+            'delete_confirmation' => 'DELETE',
+        ]);
+
+        $this->assertRedirect('/account-deleted');
+
+        $enrolment = $this->connection
+            ->execute(
+                'SELECT user_id FROM enrolments WHERE id = :id',
+                ['id' => self::TEST_ENROLMENT_ID],
+            )
+            ->fetch('assoc');
+        $this->assertIsArray($enrolment);
+        $this->assertNull($enrolment['user_id']);
+
+        $enquiry = $this->connection
+            ->execute(
+                'SELECT id FROM enquiries WHERE id = :id',
+                ['id' => self::TEST_ENQUIRY_ID],
+            )
+            ->fetch('assoc');
+        $this->assertFalse($enquiry);
     }
 
     public function testDeletedConfirmationPageIsPublic(): void
@@ -429,6 +500,43 @@ class SettingsControllerTest extends TestCase
             'avatar_path' => null,
             'created' => '2026-09-01 10:00:00',
             'modified' => '2026-09-01 10:00:00',
+        ]);
+    }
+
+    private function insertDeletionRelatedRecords(): void
+    {
+        $this->connection->insert('course_categories', [
+            'id' => self::TEST_CATEGORY_ID,
+            'name' => 'Deletion test category',
+            'slug' => 'deletion-test-category',
+            'display_order' => 999,
+            'is_active' => 1,
+        ]);
+        $this->connection->insert('courses', [
+            'id' => self::TEST_COURSE_ID,
+            'category_id' => self::TEST_CATEGORY_ID,
+            'title' => 'Deletion test course',
+            'slug' => 'deletion-test-course',
+            'short_description' => 'Used only to test account deletion.',
+            'difficulty' => 'beginner',
+            'is_free' => 1,
+            'status' => 'published',
+            'display_order' => 999,
+        ]);
+        $this->connection->insert('enrolments', [
+            'id' => self::TEST_ENROLMENT_ID,
+            'user_id' => self::LEARNER_ID,
+            'course_id' => self::TEST_COURSE_ID,
+            'status' => 'in_progress',
+        ]);
+        $this->connection->insert('enquiries', [
+            'id' => self::TEST_ENQUIRY_ID,
+            'user_id' => self::LEARNER_ID,
+            'full_name' => 'Margaret Learner',
+            'email' => 'margaret@example.com',
+            'subject' => 'Deletion test enquiry',
+            'message' => 'Personal enquiry content.',
+            'status' => 'new',
         ]);
     }
 
