@@ -51,6 +51,9 @@
     </div>
 
     <div class="course-header-progress">
+        <?php if ((string)$this->Identity->get('role') === 'learner') : ?>
+            <?= $this->element('notification_bell') ?>
+        <?php endif; ?>
 
         <progress
             class="course-progress-bar"

@@ -1229,3 +1229,17 @@ article.course-card-button {
         max-width: 245px;
     }
 }
+
+/* Shared learner notification bell, including the course content header. */
+.notification-bell { position: relative; color: #245847; flex-shrink: 0; }
+.notification-bell > summary { list-style: none; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #d4e1da; border-radius: 50%; background: #fff; }
+.notification-bell > summary::-webkit-details-marker { display: none; }
+.notification-bell > summary:focus-visible { outline: 3px solid #25816a; outline-offset: 3px; }
+.notification-count { position: absolute; top: -5px; right: -7px; min-width: 21px; padding: 2px 5px; border-radius: 14px; background: #a33040; color: #fff; font-size: 11px; line-height: 17px; text-align: center; font-weight: 700; }
+.notification-dropdown { position: absolute; right: 0; top: calc(100% + 12px); z-index: 1100; width: min(350px, calc(100vw - 32px)); padding: 18px; background: #fff; border: 1px solid #d4e1da; border-radius: 14px; box-shadow: 0 12px 35px #173f2d24; white-space: normal; }
+.notification-dropdown > strong { display: block; margin-bottom: 8px; }
+.notification-dropdown .notification-preview { display: block; padding: 12px 8px; border-bottom: 1px solid #e7eee9; color: #245847; text-decoration: none; overflow-wrap: anywhere; }
+.notification-preview small { display: block; color: #60776c; margin-top: 5px; font-size: 12px; font-weight: 400; }
+.notification-preview.is-unread { background: #f0f7f3; font-weight: 700; }
+.notification-all { display: block; padding-top: 14px; color: #17674f; font-size: 14px; }
+@media (max-width: 768px) { .notification-dropdown { position: fixed; top: 80px; right: 16px; max-height: calc(100dvh - 100px); overflow-y: auto; } }

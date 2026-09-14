@@ -12,6 +12,11 @@ $learnerLinks = [
         'url' => '/dashboard',
         'icon' => 'fa-table-columns',
     ],
+    'notifications' => [
+        'label' => 'Notifications',
+        'url' => '/notifications',
+        'icon' => 'fa-bell',
+    ],
 ];
 $activeLearnerNav = $activeLearnerNav ?? '';
 ?>

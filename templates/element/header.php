@@ -91,6 +91,9 @@ $isLoggedIn = $this->Identity->isLoggedIn();
             </ul>
 
             <div class="nav-auth-panel">
+                <?php if ($isLoggedIn && (string)$this->Identity->get('role') === 'learner') : ?>
+                    <?= $this->element('notification_bell') ?>
+                <?php endif; ?>
                 <?php if ($isLoggedIn) : ?>
                     <span class="text-muted">
                         Welcome, <?= h((string)$this->Identity->get('first_name')) ?>

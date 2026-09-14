@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Controller\Controller;
+use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
 /**
@@ -31,6 +32,21 @@ use Cake\Http\Response;
  */
 class AppController extends Controller
 {
+    /** Populate the shared learner bell for each rendered page. */
+    public function beforeRender(EventInterface $event): void
+    {
+        parent::beforeRender($event);
+        if ($this->hasRole('learner')) {
+            $recipients = $this->fetchTable('NotificationRecipients');
+            $userId = $this->request->getAttribute('identity')->getIdentifier();
+            $conditions = ['NotificationRecipients.user_id' => $userId];
+            $unreadCount = $recipients->find()->where($conditions)->where(['read_at IS' => null])->count();
+            $this->set('notificationUnreadCount', $unreadCount);
+            $this->set('recentNotifications', $recipients->find()->where($conditions)->contain(['Notifications'])
+                ->orderBy(['Notifications.created' => 'DESC', 'NotificationRecipients.id' => 'DESC'])->limit(5)->all());
+        }
+    }
+
     /**
      * Initialization hook method.
      *

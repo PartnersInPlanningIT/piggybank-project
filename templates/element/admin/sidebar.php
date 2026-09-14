@@ -24,6 +24,11 @@ $adminLinks = [
         'url' => '/admin/enquiries',
         'icon' => 'fa-envelope',
     ],
+    'notifications' => [
+        'label' => 'Notifications',
+        'url' => '/admin/notifications',
+        'icon' => 'fa-bell',
+    ],
     'courses' => [
         'label' => 'Manage courses',
         'url' => '/admin/manage-courses',

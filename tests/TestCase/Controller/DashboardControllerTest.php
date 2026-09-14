@@ -393,7 +393,7 @@ class DashboardControllerTest extends TestCase
         $this->enableCsrfToken();
 
         $this->post('/courses/money-basics/enrol', ['user_id' => self::OTHER_LEARNER_ID]);
-        $this->assertRedirect('/dashboard');
+        $this->assertRedirect('/courses/money-basics');
 
         $this->get('/dashboard');
         $this->assertResponseOk();
@@ -406,7 +406,7 @@ class DashboardControllerTest extends TestCase
         $this->assertResponseContains('Start course');
 
         $this->post('/courses/money-basics/enrol');
-        $this->assertRedirect('/dashboard');
+        $this->assertRedirect('/courses/money-basics');
         $this->assertSame(1, $this->getTableLocator()->get('Enrolments')->find()->where([
             'user_id' => self::EMPTY_LEARNER_ID,
             'course_id' => 1,
@@ -418,7 +418,7 @@ class DashboardControllerTest extends TestCase
         $this->loginAs(self::LEARNER_ID);
         $this->enableCsrfToken();
         $this->post('/courses/investing-essentials/enrol');
-        $this->assertRedirect('/dashboard');
+        $this->assertRedirect('/courses/investing-essentials');
 
         $this->get('/dashboard');
         $this->assertResponseOk();
