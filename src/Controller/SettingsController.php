@@ -4,11 +4,15 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Entity\User;
+use App\Service\EmailSignatureService;
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Response;
+use Cake\Mailer\Mailer;
 use finfo;
 use Psr\Http\Message\UploadedFileInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Learner account settings controller.
@@ -87,13 +91,11 @@ class SettingsController extends AppController
     }
 
     /**
-     * Display the learner password-change interface.
-     *
-     * Password processing is added in US8.2 Phase 2.
+     * Display and process the learner password-change form.
      */
     public function changePassword(): ?Response
     {
-        $this->request->allowMethod(['get']);
+        $this->request->allowMethod(['get', 'post', 'put', 'patch']);
 
         $identity = $this->request->getAttribute('identity');
 
@@ -105,11 +107,97 @@ class SettingsController extends AppController
 
         $learner = $this->fetchTable('Users')->get((string)$identity->getIdentifier());
 
+        if ($this->request->is(['post', 'put', 'patch'])) {
+            $currentHash = (string)$learner->password;
+            $currentPassword = $this->stringRequestData('current_password');
+            $newPassword = $this->stringRequestData('password');
+            $passwordConfirm = $this->stringRequestData('password_confirm');
+            $hasher = new DefaultPasswordHasher();
+
+            $learner = $this->fetchTable('Users')->patchEntity(
+                $learner,
+                [
+                    'password' => $newPassword,
+                    'password_confirm' => $passwordConfirm,
+                ],
+                [
+                    'validate' => 'resetPassword',
+                    'fields' => ['password', 'password_confirm'],
+                ],
+            );
+
+            if ($currentPassword === '' || !$hasher->check($currentPassword, $currentHash)) {
+                $learner->setError('current_password', __('The current password is incorrect.'));
+            }
+
+            if ($newPassword !== '' && $hasher->check($newPassword, $currentHash)) {
+                $learner->setError('password', __('Your new password must be different from your current password.'));
+            }
+
+            if (!$learner->hasErrors() && $this->fetchTable('Users')->save($learner)) {
+                $this->Authentication->setIdentity($learner);
+
+                try {
+                    $this->sendPasswordChangedEmail($learner);
+                    $this->Flash->success(__('Your password has been updated. A confirmation email has been sent.'));
+                } catch (Throwable $exception) {
+                    $this->log(
+                        'Password changed, but its confirmation email could not be sent: ' .
+                        $exception->getMessage(),
+                        'error',
+                    );
+                    $this->Flash->success(__('Your password has been updated.'));
+                    $this->Flash->warning(__('The confirmation email could not be sent.'));
+                }
+
+                return $this->redirect('/settings/password');
+            }
+
+            $this->Flash->error(__('Please correct the highlighted fields.'));
+        }
+
         $this->viewBuilder()->setLayout('learner');
         $this->set('activeLearnerNav', 'settings');
         $this->set(compact('learner'));
 
         return null;
+    }
+
+    /**
+     * Read a string form value without accepting arrays or objects.
+     */
+    private function stringRequestData(string $field): string
+    {
+        $value = $this->request->getData($field);
+
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * Send the existing account owner a password-change confirmation.
+     */
+    private function sendPasswordChangedEmail(User $learner): void
+    {
+        $signature = (new EmailSignatureService())->getEmailSignature();
+        $mailer = new Mailer('default');
+
+        $mailer
+            ->setEmailFormat('both')
+            ->setTo($learner->email)
+            ->setSubject('Your account password was changed');
+
+        $mailer
+            ->viewBuilder()
+            ->setTemplate('password_changed');
+
+        $mailer->setViewVars([
+            'firstName' => (string)$learner->first_name,
+            'displayName' => (string)($learner->display_name ?? ''),
+            'signatureHtml' => $signature['html'],
+            'signatureText' => $signature['text'],
+        ]);
+
+        $mailer->deliver();
     }
 
     /**

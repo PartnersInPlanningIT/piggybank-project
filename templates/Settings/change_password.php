@@ -30,7 +30,7 @@ $this->Html->css('settings', ['block' => true]);
             </span>
         </div>
 
-        <?= $this->Form->create(null, [
+        <?= $this->Form->create($learner, [
             'url' => '/settings/password',
             'class' => 'settings-form settings-password-form',
         ]) ?>
@@ -44,6 +44,7 @@ $this->Html->css('settings', ['block' => true]);
                     'class' => 'form-control',
                     'required' => true,
                     'autocomplete' => 'current-password',
+                    'value' => '',
                 ]) ?>
                 <button
                     type="button"
@@ -69,6 +70,7 @@ $this->Html->css('settings', ['block' => true]);
                             'class' => 'form-control',
                             'required' => true,
                             'autocomplete' => 'new-password',
+                            'value' => '',
                             'minlength' => 8,
                             'pattern' => '(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}',
                             'title' =>
@@ -100,6 +102,7 @@ $this->Html->css('settings', ['block' => true]);
                             'class' => 'form-control',
                             'required' => true,
                             'autocomplete' => 'new-password',
+                            'value' => '',
                         ]) ?>
                         <button
                             type="button"
@@ -130,9 +133,6 @@ $this->Html->css('settings', ['block' => true]);
             <?= $this->Form->button('Update password', [
                 'type' => 'submit',
                 'class' => 'btn btn-primary',
-                'disabled' => true,
-                'aria-disabled' => 'true',
-                'title' => 'Password updates will be enabled after the secure save process is added.',
             ]) ?>
         </div>
 
