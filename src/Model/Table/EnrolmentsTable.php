@@ -52,7 +52,6 @@ class EnrolmentsTable extends Table
 
         $this->belongsTo('Users', [
             'foreignKey' => 'user_id',
-            'joinType' => 'INNER',
         ]);
         $this->belongsTo('Courses', [
             'foreignKey' => 'course_id',

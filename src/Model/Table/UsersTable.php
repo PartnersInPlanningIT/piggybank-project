@@ -36,7 +36,13 @@ class UsersTable extends Table
         $this->addBehavior('Timestamp');
 
         $this->hasMany('Enrolments', [
+            'dependent' => false,
+            'foreignKey' => 'user_id',
+        ]);
+
+        $this->hasMany('Enquiries', [
             'dependent' => true,
+            'cascadeCallbacks' => false,
             'foreignKey' => 'user_id',
         ]);
     }
