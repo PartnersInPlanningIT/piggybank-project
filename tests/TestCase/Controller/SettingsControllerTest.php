@@ -21,6 +21,9 @@ class SettingsControllerTest extends TestCase
 
     private const CURRENT_PASSWORD = 'CurrentPassword1!';
 
+    private const CURRENT_PASSWORD_HASH =
+        '$2y$12$12e6NKHSaIdJfqCzyaBTUeK72mmr23nx.ScP/Ljlpbfpt2KKV2feC';
+
     private const NEW_PASSWORD = 'NewPassword2@';
 
     private const LEARNER_ID = '80000000-0000-4000-8000-000000000001';
@@ -123,6 +126,86 @@ class SettingsControllerTest extends TestCase
         $this->get('/settings/password');
 
         $this->assertResponseCode(403);
+    }
+
+    public function testLearnerCanViewDeleteAccountInterface(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/settings/delete-account');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Delete your account');
+        $this->assertResponseContains('Type DELETE to confirm');
+        $this->assertResponseContains('Current password');
+    }
+
+    public function testAdminCannotAccessDeleteAccountInterface(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/settings/delete-account');
+
+        $this->assertResponseCode(403);
+    }
+
+    public function testIncorrectPasswordPreventsAccountDeletion(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->put('/settings/delete-account', [
+            'current_password' => 'IncorrectPassword1!',
+            'delete_confirmation' => 'DELETE',
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('The current password is incorrect.');
+        $this->assertNotNull(
+            $this->fetchTable('Users')->find()->where(['id' => self::LEARNER_ID])->first(),
+        );
+    }
+
+    public function testIncorrectConfirmationPreventsAccountDeletion(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->put('/settings/delete-account', [
+            'current_password' => self::CURRENT_PASSWORD,
+            'delete_confirmation' => 'delete',
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Enter DELETE exactly as shown');
+        $this->assertNotNull(
+            $this->fetchTable('Users')->find()->where(['id' => self::LEARNER_ID])->first(),
+        );
+    }
+
+    public function testLearnerCanPermanentlyDeleteAccountAndSession(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->put('/settings/delete-account', [
+            'current_password' => self::CURRENT_PASSWORD,
+            'delete_confirmation' => 'DELETE',
+        ]);
+
+        $this->assertRedirect('/account-deleted');
+        $this->assertNull(
+            $this->fetchTable('Users')->find()->where(['id' => self::LEARNER_ID])->first(),
+        );
+        $this->assertSessionNotHasKey('Auth');
+    }
+
+    public function testDeletedConfirmationPageIsPublic(): void
+    {
+        $this->get('/account-deleted');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Your account has been deleted');
     }
 
     public function testLearnerCanChangePasswordAndReceivesConfirmationEmail(): void
@@ -339,7 +422,7 @@ class SettingsControllerTest extends TestCase
             'last_name' => $lastName,
             'display_name' => null,
             'email' => $email,
-            'password' => (new DefaultPasswordHasher())->hash(self::CURRENT_PASSWORD),
+            'password' => self::CURRENT_PASSWORD_HASH,
             'role' => $role,
             'status' => 'active',
             'phone' => null,

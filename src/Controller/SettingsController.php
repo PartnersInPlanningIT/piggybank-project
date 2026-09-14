@@ -22,6 +22,16 @@ class SettingsController extends AppController
     private const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
     /**
+     * Allow the signed-out deletion confirmation page.
+     */
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        $this->Authentication->allowUnauthenticated(['deleted']);
+    }
+
+    /**
      * View and update the signed-in learner's profile.
      */
     public function index(): ?Response
@@ -161,6 +171,94 @@ class SettingsController extends AppController
         $this->set(compact('learner'));
 
         return null;
+    }
+
+    /**
+     * Permanently delete the signed-in learner account after re-authentication.
+     */
+    public function deleteAccount(): ?Response
+    {
+        $this->request->allowMethod(['get', 'post', 'put', 'patch']);
+
+        $identity = $this->request->getAttribute('identity');
+
+        if ((string)$identity?->get('role') !== User::ROLE_LEARNER) {
+            throw new ForbiddenException(
+                __('Account deletion is only available to learner accounts.'),
+            );
+        }
+
+        $users = $this->fetchTable('Users');
+        $learner = $users->get((string)$identity->getIdentifier());
+
+        if ((string)$learner->role !== User::ROLE_LEARNER) {
+            throw new ForbiddenException(
+                __('Account deletion is only available to learner accounts.'),
+            );
+        }
+
+        if ($this->request->is(['post', 'put', 'patch'])) {
+            $currentPassword = $this->stringRequestData('current_password');
+            $confirmation = trim($this->stringRequestData('delete_confirmation'));
+
+            if (
+                $currentPassword === '' ||
+                !(new DefaultPasswordHasher())->check($currentPassword, (string)$learner->password)
+            ) {
+                $learner->setError('current_password', __('The current password is incorrect.'));
+            }
+
+            if ($confirmation !== 'DELETE') {
+                $learner->setError(
+                    'delete_confirmation',
+                    __('Enter DELETE exactly as shown to confirm account deletion.'),
+                );
+            }
+
+            if (!$learner->hasErrors()) {
+                $avatarPath = (string)$learner->avatar_path;
+
+                try {
+                    $users->getConnection()->transactional(
+                        static function () use ($users, $learner): void {
+                            if (!$users->delete($learner)) {
+                                throw new RuntimeException('The learner account could not be deleted.');
+                            }
+                        },
+                    );
+
+                    $this->removeManagedAvatar($avatarPath);
+                    $this->Authentication->logout();
+                    $this->request->getSession()->destroy();
+
+                    return $this->redirect('/account-deleted');
+                } catch (Throwable $exception) {
+                    $this->log(
+                        'Unable to delete learner account: ' . $exception->getMessage(),
+                        'error',
+                    );
+                    $this->Flash->error(
+                        __('Your account could not be deleted. Please try again.'),
+                    );
+                }
+            } else {
+                $this->Flash->error(__('Please correct the highlighted fields.'));
+            }
+        }
+
+        $this->viewBuilder()->setLayout('learner');
+        $this->set('activeLearnerNav', 'settings');
+        $this->set(compact('learner'));
+
+        return null;
+    }
+
+    /**
+     * Display confirmation after an account and its session have been removed.
+     */
+    public function deleted(): void
+    {
+        $this->request->allowMethod(['get']);
     }
 
     /**

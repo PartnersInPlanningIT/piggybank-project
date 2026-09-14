@@ -159,4 +159,25 @@ $initials = $initials !== '' ? $initials : 'L';
             ) ?>
         </div>
     </section>
+
+    <section class="settings-panel settings-danger-panel" aria-labelledby="delete-account-title">
+        <div class="settings-panel-heading">
+            <div>
+                <p class="settings-section-kicker settings-danger-kicker">Danger zone</p>
+                <h2 id="delete-account-title">Delete account</h2>
+                <p class="settings-panel-description">
+                    Permanently remove your personal account information and course access.
+                </p>
+            </div>
+
+            <?= $this->Html->link(
+                '<i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Delete account</span>',
+                '/settings/delete-account',
+                [
+                    'class' => 'btn btn-outline-danger settings-security-action',
+                    'escape' => false,
+                ],
+            ) ?>
+        </div>
+    </section>
 </section>
