@@ -42,6 +42,7 @@ $initials = $initials !== '' ? $initials : 'L';
         <?= $this->Form->create($learner, [
             'type' => 'file',
             'class' => 'settings-form',
+            'data-profile-form' => true,
         ]) ?>
 
         <div class="settings-profile-grid">
@@ -111,9 +112,15 @@ $initials = $initials !== '' ? $initials : 'L';
                     'type' => 'tel',
                     'label' => 'Phone number (optional)',
                     'class' => 'form-control',
-                    'maxlength' => 32,
+                    'inputmode' => 'numeric',
+                    'pattern' => '[0-9]{10}',
+                    'minlength' => 10,
+                    'maxlength' => 10,
                     'autocomplete' => 'tel',
                 ]) ?>
+                <p class="settings-field-help">
+                    Enter exactly 10 digits without spaces, for example 0412345678.
+                </p>
 
                 <div class="settings-actions">
                     <?= $this->Html->link('Cancel', '/dashboard', [
@@ -122,6 +129,8 @@ $initials = $initials !== '' ? $initials : 'L';
                     <?= $this->Form->button('Save changes', [
                         'type' => 'submit',
                         'class' => 'btn btn-primary',
+                        'disabled' => true,
+                        'data-profile-submit' => true,
                     ]) ?>
                 </div>
             </div>

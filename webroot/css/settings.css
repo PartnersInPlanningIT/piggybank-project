@@ -183,6 +183,14 @@
     min-width: 8rem;
 }
 
+.settings-actions [data-profile-submit]:disabled {
+    border-color: #b8ded5;
+    background: #dff3ee;
+    color: #527c73;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
 @media (max-width: 48rem) {
     .settings-panel-heading,
     .settings-actions {

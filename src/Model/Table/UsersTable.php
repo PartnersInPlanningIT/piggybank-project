@@ -74,13 +74,12 @@ class UsersTable extends Table
 
         $validator
             ->scalar('phone')
-            ->maxLength('phone', 32)
             ->allowEmptyString('phone')
-            ->add('phone', 'validCharacters', [
+            ->add('phone', 'validFormat', [
                 'rule' => static function ($value): bool {
-                    return preg_match('/^[0-9+().\s-]+$/', (string)$value) === 1;
+                    return preg_match('/^[0-9]{10}$/', (string)$value) === 1;
                 },
-                'message' => 'Phone number contains invalid characters',
+                'message' => 'Phone number must contain exactly 10 digits',
             ]);
 
         $validator
