@@ -10,6 +10,8 @@
  * @var int $overallProgressPercentage
  * @var array<string, mixed>|null $featuredCourse
  * @var list<array<string, mixed>> $certificates
+ * @var list<\App\Model\Entity\CourseReview> $feedbackGiven
+ * @var array<int, \App\Model\Entity\CourseReview> $feedbackByCourseId
  * @var \DateTimeInterface|null $learningSince
  */
 
@@ -18,6 +20,8 @@ $this->set('activeNav', 'dashboard');
 
 $courseCards = $courseCards ?? [];
 $certificates = $certificates ?? [];
+$feedbackGiven = $feedbackGiven ?? [];
+$feedbackByCourseId = $feedbackByCourseId ?? [];
 $featuredCourse = $featuredCourse ?? null;
 $completedCourseCount = max(0, (int)($completedCourseCount ?? 0));
 $courseCount = max(0, (int)($courseCount ?? count($courseCards)));
@@ -426,6 +430,25 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                                             ],
                                         ) ?>
                                     <?php endif; ?>
+                                    <?php if ($state === 'completed') : ?>
+                                        <?= $this->Html->link(
+                                            isset($feedbackByCourseId[(int)$course->id])
+                                                ? 'View/edit feedback'
+                                                : 'Give feedback',
+                                            [
+                                                'controller' => 'CourseFeedback',
+                                                'action' => 'edit',
+                                                $course->slug,
+                                            ],
+                                            [
+                                                'class' => 'dashboard-feedback-link',
+                                                'aria-label' =>
+                                                    (isset($feedbackByCourseId[(int)$course->id])
+                                                        ? 'View or edit feedback for '
+                                                        : 'Give feedback for ') . $course->title,
+                                            ],
+                                        ) ?>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>
@@ -436,6 +459,73 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                     <div class="dashboard-empty-icon" aria-hidden="true">📚</div>
                     <h3>No enrolled courses yet</h3>
                     <p>Browse Courses and select “Enrol in course”. Your courses will then appear here.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+
+    <section
+        id="feedback-given"
+        class="dashboard-section dashboard-feedback-section"
+        aria-labelledby="feedback-given-title"
+    >
+        <div class="dashboard-shell">
+            <div class="dashboard-section-heading">
+                <div>
+                    <p class="dashboard-eyebrow">Your experience</p>
+                    <h2 id="feedback-given-title">Feedback given</h2>
+                    <p>Your ratings and comments for completed courses.</p>
+                </div>
+                <?php if ($feedbackGiven !== []) : ?>
+                    <span class="dashboard-section-count">
+                        <?= h((string)count($feedbackGiven)) ?>
+                        <?= count($feedbackGiven) === 1 ? 'course rated' : 'courses rated' ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+
+            <?php if ($feedbackGiven !== []) : ?>
+                <div class="dashboard-feedback-grid">
+                    <?php foreach ($feedbackGiven as $review) : ?>
+                        <article class="dashboard-feedback-card">
+                            <div class="dashboard-feedback-card-heading">
+                                <h3><?= h((string)$review->course->title) ?></h3>
+                                <span class="dashboard-feedback-rating" role="img"
+                                    aria-label="<?= h((string)$review->rating) ?> out of 5 stars">
+                                    <span aria-hidden="true">
+                                        <?= str_repeat('★', (int)$review->rating) ?>
+                                        <?= str_repeat('☆', 5 - (int)$review->rating) ?>
+                                    </span>
+                                    <?= h((string)$review->rating) ?>/5
+                                </span>
+                            </div>
+
+                            <?php if (trim((string)$review->review_text) !== '') : ?>
+                                <p class="dashboard-feedback-comment"><?= h($review->review_text) ?></p>
+                            <?php endif; ?>
+
+                            <div class="dashboard-feedback-card-footer">
+                                <time datetime="<?= h($review->created->format('Y-m-d')) ?>">
+                                    Submitted <?= h($review->created->format('j M Y')) ?>
+                                </time>
+                                <?= $this->Html->link('View/edit feedback', [
+                                    'controller' => 'CourseFeedback',
+                                    'action' => 'edit',
+                                    $review->course->slug,
+                                ]) ?>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php else : ?>
+                <div class="dashboard-content-empty dashboard-feedback-empty" role="status">
+                    <div class="dashboard-empty-icon" aria-hidden="true">★</div>
+                    <h3>No feedback given yet</h3>
+                    <p>
+                        <?= $completedCourseCount > 0
+                            ? 'Use Give feedback on a completed course above to share your experience.'
+                            : 'Once you complete a course, you can share your experience here.' ?>
+                    </p>
                 </div>
             <?php endif; ?>
         </div>

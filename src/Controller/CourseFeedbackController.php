@@ -73,7 +73,7 @@ class CourseFeedbackController extends AppController
         }
 
         $this->viewBuilder()->setLayout('learner');
-        $this->set('activeLearnerNav', 'dashboard');
+        $this->set('activeLearnerNav', 'feedback');
         $this->set(compact('course', 'review'));
 
         return null;

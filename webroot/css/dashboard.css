@@ -1032,8 +1032,103 @@
     padding-top: var(--spacing-2xl);
 }
 
+.dashboard-feedback-link {
+    display: block;
+    margin-top: var(--spacing-base);
+    color: var(--dashboard-success);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.dashboard-feedback-link:hover,
+.dashboard-feedback-link:focus-visible {
+    text-decoration: underline;
+}
+
 .dashboard-course-action-form {
     margin: 0;
+}
+
+/* =========================================================
+   COURSE FEEDBACK
+========================================================= */
+
+.dashboard-feedback-section {
+    scroll-margin-top: 6.5rem;
+    border-top: 1px solid var(--dashboard-border);
+    background: #f6fbf8;
+}
+
+.dashboard-feedback-grid {
+    display: grid;
+    gap: var(--spacing-xl);
+}
+
+.dashboard-feedback-card {
+    min-width: 0;
+    padding: var(--spacing-xl);
+    border: 1px solid var(--dashboard-border);
+    border-radius: var(--radius-4xl);
+    background: var(--dashboard-surface);
+    box-shadow: var(--dashboard-shadow);
+}
+
+.dashboard-feedback-card-heading,
+.dashboard-feedback-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+}
+
+.dashboard-feedback-card h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.dashboard-feedback-rating {
+    color: var(--dashboard-warning);
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dashboard-feedback-rating span {
+    margin-right: var(--spacing-xs);
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+}
+
+.dashboard-feedback-comment {
+    margin: var(--spacing-lg) 0;
+    color: var(--text-dark);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.dashboard-feedback-card-footer {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-base);
+    border-top: 1px solid var(--dashboard-border);
+    font-size: 0.85rem;
+}
+
+.dashboard-feedback-card-footer time {
+    color: var(--dashboard-text-soft);
+}
+
+.dashboard-feedback-card-footer a {
+    color: var(--dashboard-success);
+    font-weight: 700;
+}
+
+.dashboard-feedback-empty {
+    background: var(--dashboard-surface);
 }
 
 /* =========================================================
@@ -1312,7 +1407,8 @@
     }
 
     .dashboard-course-grid,
-    .dashboard-certificate-grid {
+    .dashboard-certificate-grid,
+    .dashboard-feedback-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

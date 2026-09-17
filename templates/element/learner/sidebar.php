@@ -12,6 +12,11 @@ $learnerLinks = [
         'url' => '/dashboard',
         'icon' => 'fa-table-columns',
     ],
+    'feedback' => [
+        'label' => 'Feedback',
+        'url' => '/dashboard#feedback-given',
+        'icon' => 'fa-star',
+    ],
     'notifications' => [
         'label' => 'Notifications',
         'url' => '/notifications',
