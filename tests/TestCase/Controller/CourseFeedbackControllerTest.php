@@ -112,6 +112,23 @@ class CourseFeedbackControllerTest extends TestCase
         $this->assertRedirectContains('/auth/login');
     }
 
+    public function testFeedbackPageListsOnlyCompletedCoursesAndSubmissionStatus(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/feedback');
+        $this->assertResponseOk();
+        $this->assertResponseContains('We appreciate your feedback.');
+        $this->assertResponseContains('Feedback not submitted');
+        $this->assertResponseContains('Submit feedback');
+        $this->assertResponseContains('href="/courses/smart-saving/feedback"');
+
+        $this->loginAs(self::OTHER_ID);
+        $this->get('/feedback');
+        $this->assertResponseOk();
+        $this->assertResponseContains('No completed courses yet');
+        $this->assertResponseNotContains('href="/courses/smart-saving/feedback"');
+    }
+
     public function testIncompleteLearnerCannotSubmit(): void
     {
         $this->loginAs(self::OTHER_ID);

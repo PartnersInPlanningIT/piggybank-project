@@ -191,21 +191,6 @@ class DashboardController extends AppController
             ->orderBy(['CourseReviews.created' => 'DESC'])
             ->toArray();
 
-        $feedbackByCourseId = [];
-        foreach ($feedbackGiven as $review) {
-            $feedbackByCourseId[(int)$review->course_id] = $review;
-        }
-
-        $completedFeedbackCourses = $this->fetchTable('Enrolments')
-            ->find()
-            ->where([
-                'Enrolments.user_id' => $userId,
-                'Enrolments.status' => Enrolment::STATUS_COMPLETED,
-            ])
-            ->contain(['Courses'])
-            ->orderBy(['Enrolments.completed_at' => 'DESC'])
-            ->toArray();
-
         $courseCount = count($courseCards);
         $overallProgressPercentage = $courseCount > 0
             ? (int)round($completedCourseCount / $courseCount * 100)
@@ -220,8 +205,6 @@ class DashboardController extends AppController
             'featuredCourse',
             'certificates',
             'feedbackGiven',
-            'feedbackByCourseId',
-            'completedFeedbackCourses',
             'learningSince',
         ));
     }

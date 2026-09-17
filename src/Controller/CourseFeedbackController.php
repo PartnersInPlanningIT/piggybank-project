@@ -14,6 +14,42 @@ use Cake\Http\Response;
 class CourseFeedbackController extends AppController
 {
     /**
+     * List completed courses and the current learner's feedback status.
+     */
+    public function index(): void
+    {
+        $this->request->allowMethod(['get']);
+
+        $identity = $this->request->getAttribute('identity');
+        if ((string)$identity?->get('role') !== User::ROLE_LEARNER) {
+            throw new ForbiddenException(__('Feedback is available to learners only.'));
+        }
+
+        $userId = (string)$identity->getIdentifier();
+        $completedFeedbackCourses = $this->fetchTable('Enrolments')
+            ->find()
+            ->where([
+                'Enrolments.user_id' => $userId,
+                'Enrolments.status' => Enrolment::STATUS_COMPLETED,
+            ])
+            ->contain(['Courses'])
+            ->orderBy(['Enrolments.completed_at' => 'DESC'])
+            ->toArray();
+
+        $reviews = $this->fetchTable('CourseReviews')->find()
+            ->where(['CourseReviews.user_id' => $userId])
+            ->toArray();
+        $feedbackByCourseId = [];
+        foreach ($reviews as $review) {
+            $feedbackByCourseId[(int)$review->course_id] = $review;
+        }
+
+        $this->viewBuilder()->setLayout('learner');
+        $this->set('activeLearnerNav', 'feedback');
+        $this->set(compact('completedFeedbackCourses', 'feedbackByCourseId'));
+    }
+
+    /**
      * Create or update the current learner's single review for a course.
      */
     public function edit(string $courseSlug): ?Response

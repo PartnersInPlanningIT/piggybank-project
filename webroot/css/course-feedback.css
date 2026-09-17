@@ -190,7 +190,9 @@
 }
 
 .course-feedback-delete {
-    margin-top: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--dashboard-border);
     text-align: right;
 }
 

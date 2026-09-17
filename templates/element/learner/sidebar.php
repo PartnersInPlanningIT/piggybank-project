@@ -14,7 +14,7 @@ $learnerLinks = [
     ],
     'feedback' => [
         'label' => 'Feedback',
-        'url' => '/dashboard#feedback-given',
+        'url' => '/feedback',
         'icon' => 'fa-star',
     ],
     'notifications' => [

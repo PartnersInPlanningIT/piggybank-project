@@ -62,6 +62,7 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/privacy-policy', ['controller' => 'Pages', 'action' => 'display', 'privacy-policy']);
         $builder->connect('/terms-and-conditions', ['controller' => 'Pages', 'action' => 'display', 'terms-and-conditions']);
         $builder->connect('/dashboard', ['controller' => 'Dashboard', 'action' => 'index']);
+        $builder->connect('/feedback', ['controller' => 'CourseFeedback', 'action' => 'index']);
         $builder->connect('/admin/notifications', ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => 'index']);
         foreach (['preview', 'send'] as $action) {
             $builder->connect('/admin/notifications/' . $action, ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => $action]);

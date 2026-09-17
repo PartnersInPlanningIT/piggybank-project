@@ -360,6 +360,7 @@
 
 .dashboard-profile-copy h2,
 .dashboard-overall-card h2,
+.dashboard-section-heading h1,
 .dashboard-section-heading h2,
 .dashboard-resume-card h2,
 .dashboard-resume-empty h2 {
@@ -860,6 +861,7 @@
     max-width: 45rem;
 }
 
+.dashboard-section-heading h1,
 .dashboard-section-heading h2 {
     font-size: clamp(1.85rem, 5vw, 2.75rem);
 }
@@ -1052,8 +1054,11 @@
 }
 
 .dashboard-feedback-card {
+    display: flex;
+    min-height: 13rem;
     min-width: 0;
-    padding: var(--spacing-xl);
+    flex-direction: column;
+    padding: clamp(var(--spacing-xl), 3vw, var(--spacing-2xl));
     border: 1px solid var(--dashboard-border);
     border-radius: var(--radius-4xl);
     background: var(--dashboard-surface);
@@ -1071,7 +1076,7 @@
 
 .dashboard-feedback-card h3 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     font-weight: 700;
 }
 
@@ -1086,6 +1091,12 @@
     margin-right: var(--spacing-xs);
     font-size: 1.1rem;
     letter-spacing: 0.04em;
+}
+
+.dashboard-feedback-rating-empty {
+    color: #b7a67d;
+    font-size: 1.35rem;
+    letter-spacing: 0.05em;
 }
 
 .dashboard-feedback-comment {
@@ -1103,8 +1114,13 @@
     font-weight: 700;
 }
 
+.dashboard-feedback-view-all {
+    margin-top: var(--spacing-xl);
+    text-align: right;
+}
+
 .dashboard-feedback-card-footer {
-    margin-top: var(--spacing-lg);
+    margin-top: auto;
     padding-top: var(--spacing-base);
     border-top: 1px solid var(--dashboard-border);
     font-size: 0.85rem;
