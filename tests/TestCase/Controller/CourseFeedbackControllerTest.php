@@ -99,7 +99,7 @@ class CourseFeedbackControllerTest extends TestCase
 
         $this->loginAs(self::OTHER_ID);
         $this->get('/courses/smart-saving/feedback');
-        $this->assertResponseCode(403);
+        $this->assertRedirect('/dashboard#feedback-given');
 
         $this->loginAs(self::ADMIN_ID, 'admin');
         $this->get('/courses/smart-saving/feedback');
@@ -117,8 +117,15 @@ class CourseFeedbackControllerTest extends TestCase
         $this->loginAs(self::OTHER_ID);
         $this->enableCsrfToken();
         $this->post('/courses/smart-saving/feedback', ['rating' => '5']);
-        $this->assertResponseCode(403);
+        $this->assertRedirect('/dashboard#feedback-given');
         $this->assertSame(0, $this->getTableLocator()->get('CourseReviews')->find()->count());
+    }
+
+    public function testUnknownCourseRedirectsToFeedbackSection(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/courses/not-a-course/feedback');
+        $this->assertRedirect('/dashboard#feedback-given');
     }
 
     public function testLearnerCanSubmitAndEditOnlyTheirOwnFeedback(): void
@@ -132,7 +139,7 @@ class CourseFeedbackControllerTest extends TestCase
             'course_id' => 999,
             'status' => 'published',
         ]);
-        $this->assertRedirect('/courses/smart-saving/feedback');
+        $this->assertRedirect('/dashboard#feedback-given');
 
         $reviews = $this->getTableLocator()->get('CourseReviews');
         $review = $reviews->find()->firstOrFail();
@@ -147,7 +154,7 @@ class CourseFeedbackControllerTest extends TestCase
             'rating' => '5',
             'review_text' => 'Even more useful on a second look.',
         ]);
-        $this->assertRedirect('/courses/smart-saving/feedback');
+        $this->assertRedirect('/dashboard#feedback-given');
         $this->assertSame(1, $reviews->find()->count());
         $updated = $reviews->get($review->id);
         $this->assertSame(5, $updated->rating);
@@ -165,6 +172,51 @@ class CourseFeedbackControllerTest extends TestCase
         $this->assertResponseOk();
         $this->assertResponseContains('Choose a rating from 1 to 5 stars.');
         $this->assertSame(0, $this->getTableLocator()->get('CourseReviews')->find()->count());
+    }
+
+    public function testLearnerCanDeleteOwnFeedback(): void
+    {
+        $reviews = $this->getTableLocator()->get('CourseReviews');
+        $reviews->saveOrFail($reviews->newEntity([
+            'user_id' => self::LEARNER_ID,
+            'course_id' => 1,
+            'rating' => 4,
+            'review_text' => 'Helpful.',
+            'status' => 'pending',
+        ]));
+
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/courses/smart-saving/feedback');
+        $this->assertResponseContains('Delete feedback');
+
+        $this->enableCsrfToken();
+        $this->post('/courses/smart-saving/feedback/delete');
+        $this->assertRedirect('/dashboard#feedback-given');
+        $this->assertSame(0, $reviews->find()->count());
+    }
+
+    public function testLearnerCannotDeleteAnotherLearnersFeedback(): void
+    {
+        $reviews = $this->getTableLocator()->get('CourseReviews');
+        $reviews->saveOrFail($reviews->newEntity([
+            'user_id' => self::OTHER_ID,
+            'course_id' => 1,
+            'rating' => 3,
+            'status' => 'pending',
+        ]));
+
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+        $this->post('/courses/smart-saving/feedback/delete');
+        $this->assertRedirect('/dashboard#feedback-given');
+        $this->assertSame(1, $reviews->find()->count());
+    }
+
+    public function testDeleteFeedbackRejectsGetRequests(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/courses/smart-saving/feedback/delete');
+        $this->assertResponseCode(405);
     }
 
     private function loginAs(string $id, string $role = 'learner'): void

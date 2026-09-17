@@ -13,7 +13,7 @@ $ratingError = $review->getError('rating');
 ?>
 
 <div class="course-feedback-page">
-    <?= $this->Html->link('← Back to dashboard', '/dashboard', [
+    <?= $this->Html->link('← Back to feedback', '/dashboard#feedback-given', [
         'class' => 'course-feedback-back',
     ]) ?>
 
@@ -82,7 +82,7 @@ $ratingError = $review->getError('rating');
         ]) ?>
 
         <div class="course-feedback-actions">
-            <?= $this->Html->link('Cancel', '/dashboard', [
+            <?= $this->Html->link('Cancel', '/dashboard#feedback-given', [
                 'class' => 'btn btn-secondary',
             ]) ?>
             <?= $this->Form->button($isEditing ? 'Save changes' : 'Submit feedback', [
@@ -91,5 +91,17 @@ $ratingError = $review->getError('rating');
             ]) ?>
         </div>
         <?= $this->Form->end() ?>
+        <?php if ($isEditing) : ?>
+            <div class="course-feedback-delete">
+                <?= $this->Form->postLink('Delete feedback', [
+                    'controller' => 'CourseFeedback',
+                    'action' => 'delete',
+                    $course->slug,
+                ], [
+                    'class' => 'btn btn-outline-danger',
+                    'confirm' => 'Delete your feedback for this course? This cannot be undone.',
+                ]) ?>
+            </div>
+        <?php endif; ?>
     </section>
 </div>

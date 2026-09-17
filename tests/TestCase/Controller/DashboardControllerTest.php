@@ -99,7 +99,7 @@ class DashboardControllerTest extends TestCase
         $this->assertResponseNotContains('href="#dashboard-certificates"');
     }
 
-    public function testCompletedCoursesOfferFeedbackAndShowEmptyFeedbackSection(): void
+    public function testCompletedCoursesCanSubmitFeedbackFromFeedbackSection(): void
     {
         $this->loginAs(self::LEARNER_ID);
 
@@ -107,8 +107,10 @@ class DashboardControllerTest extends TestCase
 
         $this->assertResponseOk();
         $this->assertResponseContains('id="feedback-given"');
-        $this->assertResponseContains('No feedback given yet');
+        $this->assertResponseContains('Feedback not submitted');
+        $this->assertResponseContains('Submit feedback');
         $this->assertResponseContains('href="/courses/saving-smarter/feedback"');
+        $this->assertResponseContains('href="/courses/debt-free-foundations/feedback"');
         $this->assertResponseNotContains('href="/courses/money-basics/feedback"');
     }
 
@@ -138,7 +140,10 @@ class DashboardControllerTest extends TestCase
 
         $this->assertResponseOk();
         $this->assertCount(1, $this->viewVariable('feedbackGiven'));
+        $this->assertCount(2, $this->viewVariable('completedFeedbackCourses'));
         $this->assertResponseContains('View/edit feedback');
+        $this->assertResponseContains('Feedback submitted');
+        $this->assertResponseContains('Submit feedback');
         $this->assertResponseContains('4 out of 5 stars');
         $this->assertResponseContains('Clear lessons &lt;script&gt;alert(1)&lt;/script&gt;');
         $this->assertResponseNotContains('Other learner private comment');

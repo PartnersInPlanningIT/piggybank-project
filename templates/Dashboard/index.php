@@ -430,25 +430,6 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                                             ],
                                         ) ?>
                                     <?php endif; ?>
-                                    <?php if ($state === 'completed') : ?>
-                                        <?= $this->Html->link(
-                                            isset($feedbackByCourseId[(int)$course->id])
-                                                ? 'View/edit feedback'
-                                                : 'Give feedback',
-                                            [
-                                                'controller' => 'CourseFeedback',
-                                                'action' => 'edit',
-                                                $course->slug,
-                                            ],
-                                            [
-                                                'class' => 'dashboard-feedback-link',
-                                                'aria-label' =>
-                                                    (isset($feedbackByCourseId[(int)$course->id])
-                                                        ? 'View or edit feedback for '
-                                                        : 'Give feedback for ') . $course->title,
-                                            ],
-                                        ) ?>
-                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>
@@ -473,8 +454,8 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
             <div class="dashboard-section-heading">
                 <div>
                     <p class="dashboard-eyebrow">Your experience</p>
-                    <h2 id="feedback-given-title">Feedback given</h2>
-                    <p>Your ratings and comments for completed courses.</p>
+                    <h2 id="feedback-given-title">Course feedback</h2>
+                    <p>Rate a completed course or revisit feedback you have given.</p>
                 </div>
                 <?php if ($feedbackGiven !== []) : ?>
                     <span class="dashboard-section-count">
@@ -484,34 +465,48 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                 <?php endif; ?>
             </div>
 
-            <?php if ($feedbackGiven !== []) : ?>
+            <?php if ($completedFeedbackCourses !== []) : ?>
                 <div class="dashboard-feedback-grid">
-                    <?php foreach ($feedbackGiven as $review) : ?>
+                    <?php foreach ($completedFeedbackCourses as $completedEnrolment) : ?>
+                        <?php
+                        $feedbackCourse = $completedEnrolment->course;
+                        $review = $feedbackByCourseId[(int)$feedbackCourse->id] ?? null;
+                        ?>
                         <article class="dashboard-feedback-card">
                             <div class="dashboard-feedback-card-heading">
-                                <h3><?= h((string)$review->course->title) ?></h3>
-                                <span class="dashboard-feedback-rating" role="img"
-                                    aria-label="<?= h((string)$review->rating) ?> out of 5 stars">
-                                    <span aria-hidden="true">
-                                        <?= str_repeat('★', (int)$review->rating) ?>
-                                        <?= str_repeat('☆', 5 - (int)$review->rating) ?>
+                                <h3><?= h((string)$feedbackCourse->title) ?></h3>
+                                <?php if ($review) : ?>
+                                    <span class="dashboard-feedback-rating" role="img"
+                                        aria-label="<?= h((string)$review->rating) ?> out of 5 stars">
+                                        <span aria-hidden="true">
+                                            <?= str_repeat('★', (int)$review->rating) ?>
+                                            <?= str_repeat('☆', 5 - (int)$review->rating) ?>
+                                        </span>
+                                        <?= h((string)$review->rating) ?>/5
                                     </span>
-                                    <?= h((string)$review->rating) ?>/5
-                                </span>
+                                <?php endif; ?>
                             </div>
 
-                            <?php if (trim((string)$review->review_text) !== '') : ?>
+                            <p class="dashboard-feedback-status">
+                                <?= $review ? 'Feedback submitted' : 'Feedback not submitted' ?>
+                            </p>
+
+                            <?php if ($review && trim((string)$review->review_text) !== '') : ?>
                                 <p class="dashboard-feedback-comment"><?= h($review->review_text) ?></p>
                             <?php endif; ?>
 
                             <div class="dashboard-feedback-card-footer">
-                                <time datetime="<?= h($review->created->format('Y-m-d')) ?>">
-                                    Submitted <?= h($review->created->format('j M Y')) ?>
-                                </time>
-                                <?= $this->Html->link('View/edit feedback', [
+                                <?php if ($review) : ?>
+                                    <time datetime="<?= h($review->created->format('Y-m-d')) ?>">
+                                        Submitted <?= h($review->created->format('j M Y')) ?>
+                                    </time>
+                                <?php else : ?>
+                                    <span>Share your experience with this course.</span>
+                                <?php endif; ?>
+                                <?= $this->Html->link($review ? 'View/edit feedback' : 'Submit feedback', [
                                     'controller' => 'CourseFeedback',
                                     'action' => 'edit',
-                                    $review->course->slug,
+                                    $feedbackCourse->slug,
                                 ]) ?>
                             </div>
                         </article>
@@ -520,12 +515,8 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
             <?php else : ?>
                 <div class="dashboard-content-empty dashboard-feedback-empty" role="status">
                     <div class="dashboard-empty-icon" aria-hidden="true">★</div>
-                    <h3>No feedback given yet</h3>
-                    <p>
-                        <?= $completedCourseCount > 0
-                            ? 'Use Give feedback on a completed course above to share your experience.'
-                            : 'Once you complete a course, you can share your experience here.' ?>
-                    </p>
+                    <h3>No completed courses yet</h3>
+                    <p>Once you complete a course, you can share your experience here.</p>
                 </div>
             <?php endif; ?>
         </div>

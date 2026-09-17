@@ -94,6 +94,11 @@ return function (RouteBuilder $routes): void {
             ['pass' => ['courseSlug']]
         );
         $builder->connect(
+            '/courses/{courseSlug}/feedback/delete',
+            ['controller' => 'CourseFeedback', 'action' => 'delete'],
+            ['pass' => ['courseSlug']]
+        );
+        $builder->connect(
             '/courses/{courseSlug}/enrol',
             [
                 'controller' => 'Courses',

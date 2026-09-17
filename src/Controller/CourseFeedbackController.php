@@ -6,7 +6,6 @@ namespace App\Controller;
 use App\Model\Entity\Enrolment;
 use App\Model\Entity\User;
 use Cake\Http\Exception\ForbiddenException;
-use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 
 /**
@@ -31,7 +30,8 @@ class CourseFeedbackController extends AppController
             ->where(['Courses.slug' => $courseSlug])
             ->first();
         if ($course === null) {
-            throw new NotFoundException(__('Course not found.'));
+            $this->Flash->error(__('This course could not be found.'));
+            return $this->redirect('/dashboard#feedback-given');
         }
 
         $hasCompleted = $this->fetchTable('Enrolments')->exists([
@@ -40,7 +40,8 @@ class CourseFeedbackController extends AppController
             'status' => Enrolment::STATUS_COMPLETED,
         ]);
         if (!$hasCompleted) {
-            throw new ForbiddenException(__('Complete this course before giving feedback.'));
+            $this->Flash->error(__('Complete this course before giving feedback.'));
+            return $this->redirect('/dashboard#feedback-given');
         }
 
         $reviews = $this->fetchTable('CourseReviews');
@@ -62,14 +63,23 @@ class CourseFeedbackController extends AppController
                 $review->course_id = $course->id;
                 $review->status = 'pending';
 
-                if ($reviews->save($review)) {
+                try {
+                    $saved = $reviews->save($review);
+                } catch (\Throwable $exception) {
+                    $this->log($exception->getMessage(), 'error');
+                    $saved = false;
+                }
+
+                if ($saved) {
                     $this->Flash->success(__('Your feedback has been saved.'));
 
-                    return $this->redirect(['action' => 'edit', $courseSlug]);
+                    return $this->redirect('/dashboard#feedback-given');
                 }
             }
 
-            $this->Flash->error(__('Please correct the highlighted fields.'));
+            $this->Flash->error($review->hasErrors()
+                ? __('Please correct the highlighted fields.')
+                : __('Your feedback could not be saved. Please try again.'));
         }
 
         $this->viewBuilder()->setLayout('learner');
@@ -77,5 +87,50 @@ class CourseFeedbackController extends AppController
         $this->set(compact('course', 'review'));
 
         return null;
+    }
+
+    /**
+     * Delete only the signed-in learner's feedback for a course.
+     */
+    public function delete(string $courseSlug): Response
+    {
+        $this->request->allowMethod(['post', 'delete']);
+
+        $identity = $this->request->getAttribute('identity');
+        if ((string)$identity?->get('role') !== User::ROLE_LEARNER) {
+            throw new ForbiddenException(__('Feedback is available to learners only.'));
+        }
+
+        $course = $this->fetchTable('Courses')->find()
+            ->where(['Courses.slug' => $courseSlug])
+            ->first();
+        if ($course === null) {
+            $this->Flash->error(__('This course could not be found.'));
+            return $this->redirect('/dashboard#feedback-given');
+        }
+
+        $reviews = $this->fetchTable('CourseReviews');
+        $review = $reviews->find()->where([
+            'user_id' => (string)$identity->getIdentifier(),
+            'course_id' => $course->id,
+        ])->first();
+
+        if ($review === null) {
+            $this->Flash->error(__('No feedback was found for this course.'));
+            return $this->redirect('/dashboard#feedback-given');
+        }
+
+        try {
+            $deleted = $reviews->delete($review);
+        } catch (\Throwable $exception) {
+            $this->log($exception->getMessage(), 'error');
+            $deleted = false;
+        }
+
+        $this->Flash->{$deleted ? 'success' : 'error'}($deleted
+            ? __('Your feedback has been deleted.')
+            : __('Your feedback could not be deleted. Please try again.'));
+
+        return $this->redirect('/dashboard#feedback-given');
     }
 }
