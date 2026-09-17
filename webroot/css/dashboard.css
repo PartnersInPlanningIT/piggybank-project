@@ -1055,14 +1055,25 @@
 
 .dashboard-feedback-card {
     display: flex;
-    min-height: 13rem;
+    min-height: 14.5rem;
     min-width: 0;
     flex-direction: column;
     padding: clamp(var(--spacing-xl), 3vw, var(--spacing-2xl));
-    border: 1px solid var(--dashboard-border);
+    border: 1px solid #d6e7e2;
     border-radius: var(--radius-4xl);
-    background: var(--dashboard-surface);
+    background: linear-gradient(150deg, var(--dashboard-surface) 70%, #f3fbf7);
     box-shadow: var(--dashboard-shadow);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dashboard-feedback-card:hover,
+.dashboard-feedback-card:focus-within {
+    border-color: #9ed4c2;
+    box-shadow: 0 12px 28px rgba(24, 79, 63, 0.1);
+}
+
+.dashboard-feedback-card.is-awaiting {
+    background: linear-gradient(150deg, var(--dashboard-surface) 70%, #f9fbf4);
 }
 
 .dashboard-feedback-card-heading,
@@ -1101,6 +1112,10 @@
 
 .dashboard-feedback-comment {
     margin: var(--spacing-lg) 0;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid #9ed4c2;
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: #f5faf7;
     color: var(--text-dark);
     line-height: 1.6;
     overflow-wrap: anywhere;
@@ -1108,10 +1123,29 @@
 }
 
 .dashboard-feedback-status {
+    align-self: flex-start;
     margin: var(--spacing-base) 0 0;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    background: var(--dashboard-success-soft);
     color: var(--dashboard-success);
     font-size: 0.88rem;
     font-weight: 700;
+}
+
+.dashboard-feedback-status span {
+    margin-right: 0.25rem;
+}
+
+.dashboard-feedback-card.is-awaiting .dashboard-feedback-status {
+    background: #f7f4e7;
+    color: #78621f;
+}
+
+.dashboard-feedback-prompt {
+    margin: var(--spacing-lg) 0;
+    color: var(--dashboard-text-soft);
+    line-height: 1.6;
 }
 
 .dashboard-feedback-view-all {
@@ -1131,8 +1165,16 @@
 }
 
 .dashboard-feedback-card-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     color: var(--dashboard-success);
     font-weight: 700;
+}
+
+.dashboard-feedback-card-footer a:hover,
+.dashboard-feedback-card-footer a:focus-visible {
+    text-decoration: underline;
 }
 
 .dashboard-feedback-empty {
