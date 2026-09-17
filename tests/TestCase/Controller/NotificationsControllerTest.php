@@ -88,7 +88,7 @@ class NotificationsControllerTest extends TestCase
         $this->login(self::LEARNER);
         $this->enableCsrfToken();
         $this->post('/admin/notifications/send');
-        $this->assertResponseCode(403);
+        $this->assertRedirect('/dashboard');
     }
 
     public function testGuestMustLogIn(): void

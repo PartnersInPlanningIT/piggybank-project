@@ -70,7 +70,7 @@ class InsightsControllerTest extends TestCase
 
         $this->get('/admin/insights');
 
-        $this->assertResponseCode(403);
+        $this->assertRedirect('/dashboard');
     }
 
     public function testAdminCanViewAllTimeInsightsAndAdminNavigation(): void

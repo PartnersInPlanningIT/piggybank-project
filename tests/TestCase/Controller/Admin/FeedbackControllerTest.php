@@ -85,7 +85,7 @@ class FeedbackControllerTest extends TestCase
 
         $this->loginAs(self::LEARNER_ID, 'learner');
         $this->get('/admin/feedback');
-        $this->assertResponseCode(403);
+        $this->assertRedirect('/dashboard');
 
         $this->loginAs(self::ADMIN_ID, 'admin');
         $this->get('/admin/feedback');

@@ -6,7 +6,6 @@ namespace App\Controller\Admin;
 use App\Controller\AppController as BaseController;
 use App\Model\Entity\User;
 use Cake\Event\EventInterface;
-use Cake\Http\Exception\ForbiddenException;
 
 /**
  * Shared controller guard and presentation defaults for administrator pages.
@@ -31,7 +30,9 @@ class AppController extends BaseController
         parent::beforeFilter($event);
 
         if ($this->Authentication->getIdentity() !== null && !$this->hasRole(User::ROLE_ADMIN)) {
-            throw new ForbiddenException(__('You do not have permission to access that area.'));
+            $this->Flash->error(__('You do not have permission to access that area.'));
+            $event->setResult($this->redirect('/dashboard'));
+            $event->stopPropagation();
         }
     }
 }
