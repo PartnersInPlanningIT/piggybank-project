@@ -1,28 +1,95 @@
 <?php
 /**
- * Minimal working form; the learner-facing design follows in milestone 2.
- *
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Course $course
  * @var \App\Model\Entity\CourseReview $review
  */
 $this->assign('title', 'Feedback for ' . $course->title);
+$this->Html->css('course-feedback', ['block' => true]);
+
+$isEditing = !$review->isNew();
+$selectedRating = (int)($review->rating ?? 0);
+$ratingError = $review->getError('rating');
 ?>
-<main class="dashboard-shell">
-    <h1>Feedback for <?= h($course->title) ?></h1>
-    <?= $this->Form->create($review) ?>
-    <?= $this->Form->control('rating', [
-        'type' => 'select',
-        'label' => 'Rating',
-        'options' => [1 => '1 star', 2 => '2 stars', 3 => '3 stars', 4 => '4 stars', 5 => '5 stars'],
-        'empty' => 'Choose a rating',
-        'required' => true,
+
+<div class="course-feedback-page">
+    <?= $this->Html->link('← Back to dashboard', '/dashboard', [
+        'class' => 'course-feedback-back',
     ]) ?>
-    <?= $this->Form->control('review_text', [
-        'type' => 'textarea',
-        'label' => 'Comment (optional)',
-        'maxlength' => 2000,
-    ]) ?>
-    <?= $this->Form->button('Save feedback', ['type' => 'submit']) ?>
-    <?= $this->Form->end() ?>
-</main>
+
+    <header class="course-feedback-heading">
+        <p class="course-feedback-eyebrow">Course feedback</p>
+        <h1>Feedback for <?= h($course->title) ?></h1>
+        <p>
+            <?= $isEditing
+                ? 'You can update your rating or comment whenever you like.'
+                : 'Tell us how this course worked for you.' ?>
+        </p>
+    </header>
+
+    <section class="course-feedback-card" aria-labelledby="course-feedback-form-title">
+        <div class="course-feedback-card-heading">
+            <span class="course-feedback-icon" aria-hidden="true">★</span>
+            <div>
+                <h2 id="course-feedback-form-title">
+                    <?= $isEditing ? 'Your feedback' : 'Share your experience' ?>
+                </h2>
+                <p>Only the course administrators can see your feedback.</p>
+            </div>
+        </div>
+
+        <?php if ($isEditing && $review->created !== null) : ?>
+            <p class="course-feedback-saved">
+                Feedback given on <?= h($review->created->format('j F Y')) ?>
+            </p>
+        <?php endif; ?>
+
+        <?= $this->Form->create($review, ['class' => 'course-feedback-form']) ?>
+        <fieldset class="course-feedback-rating" <?= $ratingError ? 'aria-describedby="rating-error"' : '' ?>>
+            <legend>How would you rate this course? <span aria-hidden="true">*</span></legend>
+            <div class="course-feedback-rating-options">
+                <?php for ($rating = 1; $rating <= 5; $rating++) : ?>
+                    <div class="course-feedback-rating-choice">
+                        <input
+                            type="radio"
+                            name="rating"
+                            id="rating-<?= $rating ?>"
+                            value="<?= $rating ?>"
+                            <?= $selectedRating === $rating ? 'checked' : '' ?>
+                            required
+                        >
+                        <label for="rating-<?= $rating ?>">
+                            <span aria-hidden="true">★</span>
+                            <?= $rating ?> <?= $rating === 1 ? 'star' : 'stars' ?>
+                        </label>
+                    </div>
+                <?php endfor; ?>
+            </div>
+            <?php if ($ratingError) : ?>
+                <p id="rating-error" class="course-feedback-error">
+                    <?= h((string)reset($ratingError)) ?>
+                </p>
+            <?php endif; ?>
+        </fieldset>
+
+        <?= $this->Form->control('review_text', [
+            'type' => 'textarea',
+            'label' => 'Written feedback (optional)',
+            'class' => 'course-feedback-comment',
+            'maxlength' => 2000,
+            'rows' => 5,
+            'placeholder' => 'What helped you learn? What could we improve?',
+        ]) ?>
+
+        <div class="course-feedback-actions">
+            <?= $this->Html->link('Cancel', '/dashboard', [
+                'class' => 'btn btn-secondary',
+            ]) ?>
+            <?= $this->Form->button($isEditing ? 'Save changes' : 'Submit feedback', [
+                'type' => 'submit',
+                'class' => 'btn btn-primary',
+            ]) ?>
+        </div>
+        <?= $this->Form->end() ?>
+    </section>
+</div>
