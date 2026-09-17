@@ -89,6 +89,11 @@ return function (RouteBuilder $routes): void {
         );
         $builder->connect('/courses', ['controller' => 'Courses', 'action' => 'index']);
         $builder->connect(
+            '/courses/{courseSlug}/feedback',
+            ['controller' => 'CourseFeedback', 'action' => 'edit'],
+            ['pass' => ['courseSlug']]
+        );
+        $builder->connect(
             '/courses/{courseSlug}/enrol',
             [
                 'controller' => 'Courses',
