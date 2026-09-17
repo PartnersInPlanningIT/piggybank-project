@@ -91,6 +91,11 @@ class FeedbackControllerTest extends TestCase
         $this->get('/admin/feedback');
         $this->assertResponseOk();
         $this->assertCount(2, $this->viewVariable('feedback'));
+        $this->assertResponseContains('href="/admin/feedback"');
+        $this->assertResponseContains('Margaret Tester');
+        $this->assertResponseContains('Submitted 10 Sep 2026');
+        $this->assertResponseContains('id="feedback-course-filter"');
+        $this->assertResponseContains('id="feedback-rating-filter"');
     }
 
     public function testCourseAndRatingFiltersCanBeCombined(): void
@@ -105,6 +110,17 @@ class FeedbackControllerTest extends TestCase
         $this->get('/admin/feedback?course=1&rating=2');
         $this->assertResponseOk();
         $this->assertSame([], $this->viewVariable('feedback'));
+        $this->assertResponseContains('No feedback matches these filters');
+
+        $this->get('/admin/feedback?course=2');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Needs work');
+        $this->assertResponseNotContains('Very useful');
+
+        $this->get('/admin/feedback?rating=5');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Very useful');
+        $this->assertResponseNotContains('Needs work');
     }
 
     public function testInvalidFiltersAreIgnored(): void
@@ -113,6 +129,42 @@ class FeedbackControllerTest extends TestCase
         $this->get('/admin/feedback?course=invalid&rating=9');
         $this->assertResponseOk();
         $this->assertCount(2, $this->viewVariable('feedback'));
+    }
+
+    public function testEmptyStatesDescribeNoFeedbackAndNoCourseFeedback(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->get('/admin/feedback?course=999');
+        $this->assertResponseOk();
+        $this->assertResponseContains('No feedback matches these filters');
+
+        ConnectionManager::get('test')->delete('course_reviews', ['course_id' => 2]);
+        $this->get('/admin/feedback?course=2');
+        $this->assertResponseOk();
+        $this->assertResponseContains('No feedback for Money Basics');
+
+        ConnectionManager::get('test')->delete('course_reviews', ['course_id' => 1]);
+        $this->get('/admin/feedback');
+        $this->assertResponseOk();
+        $this->assertResponseContains('No feedback yet');
+    }
+
+    public function testCommentsAreEscapedAndEmptyCommentsAreExplained(): void
+    {
+        $db = ConnectionManager::get('test');
+        $db->update('course_reviews', [
+            'review_text' => '<script>alert(1)</script>',
+        ], ['course_id' => 1]);
+        $db->update('course_reviews', [
+            'review_text' => null,
+        ], ['course_id' => 2]);
+
+        $this->loginAs(self::ADMIN_ID, 'admin');
+        $this->get('/admin/feedback');
+        $this->assertResponseOk();
+        $this->assertResponseContains('&lt;script&gt;alert(1)&lt;/script&gt;');
+        $this->assertResponseNotContains('<script>alert(1)</script>');
+        $this->assertResponseContains('No written comment provided.');
     }
 
     private function loginAs(string $id, string $role): void

@@ -83,7 +83,7 @@ $hasFilters = $selectedCourseId !== null || $selectedRating !== null;
     <?php if ($feedback === []) : ?>
         <div class="admin-empty-state">
             <i class="fa-regular fa-star" aria-hidden="true"></i>
-            <strong><?= $selectedCourseTitle !== null
+            <strong><?= $selectedCourseTitle !== null && $selectedRating === null
                 ? 'No feedback for ' . h($selectedCourseTitle)
                 : ($hasFilters ? 'No feedback matches these filters' : 'No feedback yet') ?></strong>
             <p><?= $hasFilters
