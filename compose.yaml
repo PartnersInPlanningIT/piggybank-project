@@ -2,10 +2,10 @@ services:
   app:
     build: .
     ports:
-      - "127.0.0.1:8080:10000"
+      - "127.0.0.1:8081:10000"
     environment:
-      DEBUG: "true"
-      APP_FULL_BASE_URL: "http://localhost:8080"
+      DEBUG: "false"
+      APP_FULL_BASE_URL: "http://localhost:8081"
       SECURITY_SALT: ${SECURITY_SALT:?Set SECURITY_SALT in .env.compose}
       DATABASE_URL: mysql://piggybank:${DB_PASSWORD:?Set DB_PASSWORD in .env.compose}@db/team151_app?encoding=utf8mb4
     volumes:
