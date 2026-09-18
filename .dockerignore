@@ -7,6 +7,7 @@ logs
 tmp
 config/app_local.php
 config/.env
+.env.compose
 webroot/content-blocks/uploads
 webroot/uploads
 *.log
