@@ -42,6 +42,12 @@ class ContentBlocksTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+
+        $this->belongsTo('ImageFiles', [
+            'className' => 'App\\Model\\Table\\StoredFilesTable',
+            'foreignKey' => 'image_file_id',
+            'joinType' => 'LEFT',
+        ]);
     }
 
     /**

@@ -16,7 +16,9 @@ use Cake\ORM\Entity;
  * @property string $type
  * @property string $value
  * @property string|null $previous_value
+ * @property int|null $image_file_id
  * @property \Cake\I18n\FrozenTime $modified
+ * @property \App\Model\Entity\StoredFile|null $image_file
  */
 class ContentBlock extends Entity
 {
@@ -35,7 +37,9 @@ class ContentBlock extends Entity
         'label' => true,
         'type' => true,
         'value' => true,
-        'previous_value' => true
+        'previous_value' => true,
+        'image_file_id' => false,
+        'image_file' => false,
     ];
 
     /**

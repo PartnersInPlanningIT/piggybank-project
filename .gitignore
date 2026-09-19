@@ -8,6 +8,9 @@ config/Migrations/schema-dump-default.lock
 /vendor/*
 bin/cake
 
+# Deployment #
+.env.compose
+
 # OS generated files #
 ######################
 .DS_Store
