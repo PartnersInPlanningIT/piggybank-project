@@ -110,6 +110,7 @@ class AppController extends Controller
             'phone' => (string)$identity->get('phone'),
             'status' => (string)$identity->get('status'),
             'avatar_path' => (string)$identity->get('avatar_path'),
+            'profile_photo_file_id' => $identity->get('profile_photo_file_id'),
         ];
     }
 

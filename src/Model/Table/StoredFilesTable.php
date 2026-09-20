@@ -11,7 +11,7 @@ use Cake\Validation\Validator;
  */
 class StoredFilesTable extends Table
 {
-    public const MAX_FILE_BYTES = 1048576;
+    public const MAX_FILE_BYTES = 2097152;
 
     /**
      * Configure the stored_files table.

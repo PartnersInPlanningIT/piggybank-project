@@ -11,6 +11,9 @@ $this->Html->css('settings', ['block' => true]);
 $profileName = trim((string)$learner->full_name);
 $profileName = $profileName !== '' ? $profileName : 'Learner';
 $avatarPath = trim((string)($learner->avatar_path ?? ''));
+$profilePhotoUrl = $learner->profile_photo_file_id !== null
+    ? $this->Url->build('/settings/profile-photo')
+    : $avatarPath;
 $nameParts = preg_split('/\s+/u', $profileName) ?: [];
 $initials = '';
 
@@ -49,8 +52,8 @@ $initials = $initials !== '' ? $initials : 'L';
         <div class="settings-profile-grid">
             <div class="settings-avatar-column" aria-label="Profile photo">
                 <div class="settings-avatar">
-                    <?php if ($avatarPath !== '') : ?>
-                        <?= $this->Html->image($avatarPath, [
+                    <?php if ($profilePhotoUrl !== '') : ?>
+                        <?= $this->Html->image($profilePhotoUrl, [
                             'alt' => $profileName . ' profile photo',
                             'class' => 'settings-avatar-image',
                         ]) ?>
