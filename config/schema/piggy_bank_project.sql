@@ -34,8 +34,10 @@ CREATE TABLE `stored_files` (
     `mime_type` VARCHAR(50) NOT NULL,
     `byte_size` INT UNSIGNED NOT NULL,
     `file_data` MEDIUMBLOB NOT NULL,
+    `is_public` TINYINT(1) NOT NULL DEFAULT 0,
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`)
+    PRIMARY KEY (`id`),
+    KEY `idx_stored_files_public` (`is_public`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `users` (

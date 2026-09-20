@@ -78,7 +78,7 @@ echo $this->Html->css('ContentBlocks.content-blocks');
                 'accept' => 'image/png,image/jpeg,.png,.jpg,.jpeg',
                 'label' => 'Upload New Image:',
                 'class' => 'form-input-spacing',
-                'help' => 'PNG and JPEG images only.',
+                'help' => 'PNG and JPEG images only, up to 2 MB.',
             ]);
         }
         ?>

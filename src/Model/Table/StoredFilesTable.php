@@ -54,6 +54,10 @@ class StoredFilesTable extends Table
             ->requirePresence('file_data', 'create')
             ->notEmptyString('file_data');
 
+        $validator
+            ->boolean('is_public')
+            ->requirePresence('is_public', 'create');
+
         return $validator;
     }
 }

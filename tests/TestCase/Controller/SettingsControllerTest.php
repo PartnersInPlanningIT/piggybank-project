@@ -261,6 +261,7 @@ class SettingsControllerTest extends TestCase
             'mime_type' => 'image/png',
             'byte_size' => 3,
             'file_data' => 'png',
+            'is_public' => false,
         ]);
         $this->fetchTable('StoredFiles')->saveOrFail($storedFile);
         $this->fetchTable('Users')->updateAll(
@@ -535,11 +536,12 @@ class SettingsControllerTest extends TestCase
         $this->assertNotNull($learner->profile_photo_file_id);
         $this->assertNull($learner->avatar_path);
         $storedFile = $this->fetchTable('StoredFiles')->find()
-            ->select(['id', 'mime_type', 'byte_size', 'file_data'])
+            ->select(['id', 'mime_type', 'byte_size', 'file_data', 'is_public'])
             ->where(['id' => (int)$learner->profile_photo_file_id])
             ->firstOrFail();
         $this->assertSame('image/png', $storedFile->mime_type);
         $this->assertSame(strlen($png), $storedFile->byte_size);
+        $this->assertFalse($storedFile->is_public);
 
         $this->get('/settings/profile-photo');
         $this->assertResponseOk();

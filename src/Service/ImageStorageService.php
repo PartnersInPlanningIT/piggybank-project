@@ -19,6 +19,10 @@ class ImageStorageService
 
     public const PROFILE_MAX_DIMENSION = 2048;
 
+    public const CMS_MAX_BYTES = 2097152;
+
+    public const CMS_MAX_DIMENSION = 4096;
+
     private StoredFilesTable $storedFiles;
 
     /**
@@ -44,6 +48,21 @@ class ImageStorageService
             self::PROFILE_MAX_BYTES,
             self::PROFILE_MAX_DIMENSION,
             __('Profile photos'),
+            false,
+        );
+    }
+
+    /**
+     * Validate and store one publicly rendered CMS image.
+     */
+    public function storeCmsImage(UploadedFileInterface $upload): StoredFile
+    {
+        return $this->store(
+            $upload,
+            self::CMS_MAX_BYTES,
+            self::CMS_MAX_DIMENSION,
+            __('CMS images'),
+            true,
         );
     }
 
@@ -65,19 +84,23 @@ class ImageStorageService
         int $maximumBytes,
         int $maximumDimension,
         string $label,
+        bool $isPublic,
     ): StoredFile {
         if ($upload->getError() !== UPLOAD_ERR_OK) {
-            throw new RuntimeException(__('The profile photo could not be uploaded.'));
+            throw new RuntimeException(__('{0} could not be uploaded.', $label));
         }
 
         $size = $upload->getSize();
         if ($size === null || $size < 1 || $size > $maximumBytes) {
-            throw new RuntimeException(__('{0} must be no larger than 1 MB.', $label));
+            $maximumMegabytes = intdiv($maximumBytes, 1024 * 1024);
+            throw new RuntimeException(
+                __('{0} must be no larger than {1} MB.', $label, $maximumMegabytes),
+            );
         }
 
         $stream = $upload->getStream();
         if (!$stream->isReadable()) {
-            throw new RuntimeException(__('The uploaded profile photo is invalid.'));
+            throw new RuntimeException(__('The uploaded image is invalid.'));
         }
 
         $stream->rewind();
@@ -86,16 +109,16 @@ class ImageStorageService
         $imageDetails = getimagesizefromstring($contents);
 
         if (!is_string($mimeType) || !in_array($mimeType, ['image/jpeg', 'image/png'], true)) {
-            throw new RuntimeException(__('Profile photos must be PNG or JPEG files.'));
+            throw new RuntimeException(__('{0} must be PNG or JPEG files.', $label));
         }
 
         if ($imageDetails === false || ($imageDetails['mime'] ?? null) !== $mimeType) {
-            throw new RuntimeException(__('The uploaded profile photo is invalid.'));
+            throw new RuntimeException(__('The uploaded image is invalid.'));
         }
 
         if ((int)$imageDetails[0] > $maximumDimension || (int)$imageDetails[1] > $maximumDimension) {
             throw new RuntimeException(
-                __('Profile photos must be no larger than {0} pixels per side.', $maximumDimension),
+                __('{0} must be no larger than {1} pixels per side.', $label, $maximumDimension),
             );
         }
 
@@ -103,10 +126,11 @@ class ImageStorageService
             'mime_type' => $mimeType,
             'byte_size' => strlen($contents),
             'file_data' => $contents,
+            'is_public' => $isPublic,
         ]);
 
         if (!$this->storedFiles->save($storedFile)) {
-            throw new RuntimeException(__('The profile photo could not be saved.'));
+            throw new RuntimeException(__('{0} could not be saved.', $label));
         }
 
         return $storedFile;

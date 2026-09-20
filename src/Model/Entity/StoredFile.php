@@ -12,6 +12,7 @@ use Cake\ORM\Entity;
  * @property string $mime_type
  * @property int $byte_size
  * @property string $file_data
+ * @property bool $is_public
  * @property \Cake\I18n\DateTime $created
  */
 class StoredFile extends Entity
@@ -25,6 +26,7 @@ class StoredFile extends Entity
         'mime_type' => true,
         'byte_size' => true,
         'file_data' => true,
+        'is_public' => true,
         'created' => false,
     ];
 
