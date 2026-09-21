@@ -1,5 +1,4 @@
 .settings-page {
-    width: min(100%, 70rem);
     margin: 0 auto;
     padding: clamp(1.5rem, 4vw, 3rem);
 }

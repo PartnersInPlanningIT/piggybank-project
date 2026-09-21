@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
@@ -214,7 +215,7 @@ class AuthController extends AppController
             } catch (Throwable $exception) {
                 $this->log(
                     'Unable to process a password reset request: ' .
-                    $exception->getMessage(),
+                        $exception->getMessage(),
                     'error'
                 );
             }
@@ -226,7 +227,7 @@ class AuthController extends AppController
          */
         $this->Flash->success(
             'Please check your inbox (or spam folder) for an email regarding ' .
-            'how to reset your account password.'
+                'how to reset your account password.'
         );
 
         return $this->redirect([
@@ -330,7 +331,7 @@ class AuthController extends AppController
                     } catch (Throwable $exception) {
                         $this->log(
                             'Password reset, but its confirmation email could not be sent: ' .
-                            $exception->getMessage(),
+                                $exception->getMessage(),
                             'error',
                         );
                         $this->Flash->warning(
@@ -340,7 +341,7 @@ class AuthController extends AppController
 
                     $this->Flash->success(
                         'Your password has been successfully reset. ' .
-                        'Please log in with your new password.'
+                            'Please log in with your new password.'
                     );
 
                     return $this->redirect([
@@ -373,6 +374,7 @@ class AuthController extends AppController
         $mailer
             ->setEmailFormat('both')
             ->setTo($user->email)
+            ->setFrom(['admin@u26s1151.iedev.org' => 'Piggy Bank Project Support']) // TODO - use config value
             ->setSubject('Your account password was changed');
 
         $mailer

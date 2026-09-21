@@ -15,7 +15,7 @@ $this->Html->css('settings', ['block' => true]);
         ]) ?>
         <p class="settings-eyebrow">Account security</p>
         <h1 id="change-password-title">Change password</h1>
-        <p>Choose a strong password that you do not use for another account.</p>
+        <p>Choose a strong password that you do not use for any other accounts.</p>
     </header>
 
     <section class="settings-panel" aria-labelledby="password-details-title">
