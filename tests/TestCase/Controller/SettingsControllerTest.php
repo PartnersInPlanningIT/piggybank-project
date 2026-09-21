@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
+use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Laminas\Diactoros\UploadedFile;
@@ -14,7 +16,12 @@ use Laminas\Diactoros\UploadedFile;
  */
 class SettingsControllerTest extends TestCase
 {
+    use EmailTrait;
     use IntegrationTestTrait;
+
+    private const CURRENT_PASSWORD = 'CurrentPassword1!';
+
+    private const NEW_PASSWORD = 'NewPassword2@';
 
     private const LEARNER_ID = '80000000-0000-4000-8000-000000000001';
 
@@ -95,6 +102,102 @@ class SettingsControllerTest extends TestCase
         $this->assertResponseContains('aria-current="page"');
     }
 
+    public function testLearnerCanViewChangePasswordInterface(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/settings/password');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Change password');
+        $this->assertResponseContains('Current password');
+        $this->assertResponseContains('New password');
+        $this->assertResponseContains('Confirm new password');
+        $this->assertResponseNotContains('disabled="disabled"');
+    }
+
+    public function testAdminCannotAccessChangePasswordInterface(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/settings/password');
+
+        $this->assertResponseCode(403);
+    }
+
+    public function testLearnerCanChangePasswordAndReceivesConfirmationEmail(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->put('/settings/password', [
+            'current_password' => self::CURRENT_PASSWORD,
+            'password' => self::NEW_PASSWORD,
+            'password_confirm' => self::NEW_PASSWORD,
+        ]);
+
+        $this->assertRedirect('/settings/password');
+        $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
+        $hasher = new DefaultPasswordHasher();
+        $this->assertFalse($hasher->check(self::CURRENT_PASSWORD, $learner->password));
+        $this->assertTrue($hasher->check(self::NEW_PASSWORD, $learner->password));
+        $this->assertMailCount(1);
+        $this->assertMailSentTo('margaret@example.com');
+        $this->assertMailSubjectContains('Your account password was changed');
+        $this->assertMailContains('If you did not make this change');
+    }
+
+    public function testIncorrectCurrentPasswordIsRejected(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->post('/settings/password', [
+            'current_password' => 'IncorrectPassword1!',
+            'password' => self::NEW_PASSWORD,
+            'password_confirm' => self::NEW_PASSWORD,
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('The current password is incorrect.');
+        $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
+        $this->assertTrue((new DefaultPasswordHasher())->check(self::CURRENT_PASSWORD, $learner->password));
+        $this->assertNoMailSent();
+    }
+
+    public function testCurrentPasswordCannotBeReused(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->post('/settings/password', [
+            'current_password' => self::CURRENT_PASSWORD,
+            'password' => self::CURRENT_PASSWORD,
+            'password_confirm' => self::CURRENT_PASSWORD,
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Your new password must be different from your current password.');
+        $this->assertNoMailSent();
+    }
+
+    public function testNewPasswordRulesAndConfirmationAreEnforced(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->post('/settings/password', [
+            'current_password' => self::CURRENT_PASSWORD,
+            'password' => 'weak',
+            'password_confirm' => 'different',
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Password must be at least 8 characters long');
+        $this->assertResponseContains('Both passwords must match');
+        $this->assertNoMailSent();
+    }
+
     public function testLearnerCanUpdateAllowlistedProfileFields(): void
     {
         $this->loginAs(self::LEARNER_ID);
@@ -105,7 +208,7 @@ class SettingsControllerTest extends TestCase
             'last_name' => '  Wilson  ',
             'display_name' => '  Maggie  ',
             'email' => 'maggie@example.com',
-            'phone' => '0412345678',
+            'phone' => '+61 400 123 456',
             'role' => 'admin',
             'status' => 'disabled',
         ]);
@@ -117,7 +220,7 @@ class SettingsControllerTest extends TestCase
         $this->assertSame('Maggie', $learner->display_name);
         $this->assertSame('Maggie', $learner->full_name);
         $this->assertSame('maggie@example.com', $learner->email);
-        $this->assertSame('0412345678', $learner->phone);
+        $this->assertSame('+61 400 123 456', $learner->phone);
         $this->assertSame('learner', $learner->role);
         $this->assertSame('active', $learner->status);
         $this->assertSession('Maggie', 'Auth.display_name');
@@ -154,7 +257,7 @@ class SettingsControllerTest extends TestCase
         ]);
 
         $this->assertResponseOk();
-        $this->assertResponseContains('Phone number must contain exactly 10 digits');
+        $this->assertResponseContains('Phone number contains invalid characters');
         $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
         $this->assertNull($learner->phone);
     }
@@ -236,7 +339,7 @@ class SettingsControllerTest extends TestCase
             'last_name' => $lastName,
             'display_name' => null,
             'email' => $email,
-            'password' => 'not-used-in-this-test',
+            'password' => (new DefaultPasswordHasher())->hash(self::CURRENT_PASSWORD),
             'role' => $role,
             'status' => 'active',
             'phone' => null,

@@ -144,6 +144,8 @@ class AuthControllerTest extends TestCase
         $this->assertSame(128, strlen($updatedUser->nonce));
         $this->assertNotNull($updatedUser->nonce_expiry);
         $this->assertGreaterThan(DateTime::now(), $updatedUser->nonce_expiry);
+        $this->assertGreaterThan(DateTime::now()->addMinutes(59), $updatedUser->nonce_expiry);
+        $this->assertLessThan(DateTime::now()->addMinutes(61), $updatedUser->nonce_expiry);
         $this->assertMailContains($updatedUser->nonce);
         $this->assertMailContainsHtml('Password Signature Team');
         $this->assertMailContainsText("Kind regards,\nPassword Signature Team");
@@ -201,6 +203,16 @@ class AuthControllerTest extends TestCase
         $this->assertFalse($hasher->check($oldPassword, $updatedUser->password));
         $this->assertNull($updatedUser->nonce);
         $this->assertNull($updatedUser->nonce_expiry);
+        $this->assertMailCount(1);
+        $this->assertMailSentTo($user->email);
+        $this->assertMailSubjectContains('Your account password was changed');
+        $this->assertMailContains('If you did not make this change');
+
+        $message = TestEmailTransport::getMessages()[0];
+        $this->assertStringNotContainsString($oldPassword, $message->getBodyText());
+        $this->assertStringNotContainsString($newPassword, $message->getBodyText());
+        $this->assertStringNotContainsString($oldPassword, $message->getBodyHtml());
+        $this->assertStringNotContainsString($newPassword, $message->getBodyHtml());
 
         $this->postLogin($user->email, $oldPassword);
         $this->assertResponseOk();
@@ -209,6 +221,42 @@ class AuthControllerTest extends TestCase
         $this->postLogin($user->email, $newPassword);
         $this->assertRedirect('/');
         $this->assertSessionHasKey('Auth');
+    }
+
+    public function testSuccessfulResetLinkCannotBeReused(): void
+    {
+        $user = $this->createUser();
+        $nonce = $this->setResetNonce($user);
+
+        $this->enableCsrfToken();
+        $this->post('/auth/reset-password/' . $nonce, [
+            'password' => 'NewSecurePassword456!',
+            'password_confirm' => 'NewSecurePassword456!',
+        ]);
+        $this->assertRedirect('/auth/login');
+
+        $this->get('/auth/reset-password/' . $nonce);
+
+        $this->assertRedirect('/auth/forget-password');
+        $this->assertFlashMessage('Your link is invalid or expired. Please try again.');
+    }
+
+    public function testRequestingAnotherResetInvalidatesPreviousToken(): void
+    {
+        $user = $this->createUser();
+
+        $this->enableCsrfToken();
+        $this->post('/auth/forget-password', ['email' => $user->email]);
+        $firstNonce = (string)$this->Users->get($user->id)->nonce;
+
+        $this->post('/auth/forget-password', ['email' => $user->email]);
+        $secondNonce = (string)$this->Users->get($user->id)->nonce;
+
+        $this->assertNotSame($firstNonce, $secondNonce);
+        $this->get('/auth/reset-password/' . $firstNonce);
+        $this->assertRedirect('/auth/forget-password');
+        $this->get('/auth/reset-password/' . $secondNonce);
+        $this->assertResponseOk();
     }
 
     public function testResetPasswordLogsOutExistingSession(): void

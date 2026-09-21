@@ -138,4 +138,25 @@ $initials = $initials !== '' ? $initials : 'L';
 
         <?= $this->Form->end() ?>
     </section>
+
+    <section class="settings-panel settings-security-panel" aria-labelledby="account-security-title">
+        <div class="settings-panel-heading">
+            <div>
+                <p class="settings-section-kicker">Security</p>
+                <h2 id="account-security-title">Password</h2>
+                <p class="settings-panel-description">
+                    Update your password to keep your account secure.
+                </p>
+            </div>
+
+            <?= $this->Html->link(
+                '<i class="fa-solid fa-key" aria-hidden="true"></i><span>Change password</span>',
+                '/settings/password',
+                [
+                    'class' => 'btn btn-outline-primary settings-security-action',
+                    'escape' => false,
+                ],
+            ) ?>
+        </div>
+    </section>
 </section>
