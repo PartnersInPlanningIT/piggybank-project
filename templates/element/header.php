@@ -72,7 +72,7 @@ if ($welcomeName === '') {
                 <?php if ($isLoggedIn && (string)$this->Identity->get('role') === 'learner') : ?>
                     <li>
                         <?= $this->Html->link(
-                            'Learner',
+                            'My learning',
                             '/dashboard',
                             [
                                 'class' => 'nav-item' . ($activeNav === 'dashboard' ? ' active' : ''),
