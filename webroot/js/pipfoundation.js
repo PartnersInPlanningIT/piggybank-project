@@ -1,4 +1,52 @@
 document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-profile-form]").forEach((form) => {
+        const submitButton = form.querySelector("[data-profile-submit]");
+
+        if (!(submitButton instanceof HTMLButtonElement)) {
+            return;
+        }
+
+        const trackedFields = Array.from(form.elements).filter((field) => {
+            return field instanceof HTMLInputElement ||
+                field instanceof HTMLTextAreaElement ||
+                field instanceof HTMLSelectElement;
+        });
+
+        const initialState = trackedFields.map((field) => {
+            if (field instanceof HTMLInputElement && field.type === "file") {
+                return "";
+            }
+
+            if (field instanceof HTMLInputElement &&
+                (field.type === "checkbox" || field.type === "radio")) {
+                return field.checked ? "1" : "0";
+            }
+
+            return field.value;
+        });
+
+        const updateSubmitState = () => {
+            const hasChanges = trackedFields.some((field, index) => {
+                if (field instanceof HTMLInputElement && field.type === "file") {
+                    return field.files !== null && field.files.length > 0;
+                }
+
+                if (field instanceof HTMLInputElement &&
+                    (field.type === "checkbox" || field.type === "radio")) {
+                    return (field.checked ? "1" : "0") !== initialState[index];
+                }
+
+                return field.value !== initialState[index];
+            });
+
+            submitButton.disabled = !hasChanges;
+        };
+
+        form.addEventListener("input", updateSubmitState);
+        form.addEventListener("change", updateSubmitState);
+        updateSubmitState();
+    });
+
     const body = document.body;
     const siteNav = document.querySelector("[data-site-nav]");
     const flashToasts = Array.from(document.querySelectorAll(".flash-toast"));

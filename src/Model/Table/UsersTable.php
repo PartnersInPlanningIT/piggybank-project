@@ -62,17 +62,32 @@ class UsersTable extends Table
             ->notEmptyString('last_name');
 
         $validator
+            ->scalar('display_name')
+            ->maxLength('display_name', 128)
+            ->allowEmptyString('display_name');
+
+        $validator
             ->email('email')
             ->maxLength('email', 254)
             ->requirePresence('email', 'create')
             ->notEmptyString('email');
 
         $validator
+            ->scalar('phone')
+            ->allowEmptyString('phone')
+            ->add('phone', 'validFormat', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/^[0-9]{10}$/', (string)$value) === 1;
+                },
+                'message' => 'Phone number must contain exactly 10 digits',
+            ]);
+
+        $validator
             ->scalar('password')
             ->minLength(
                 'password',
                 8,
-                'Password must be at least 8 characters long'
+                'Password must be at least 8 characters long',
             )
             ->maxLength('password', 255)
             ->requirePresence('password', 'create')
@@ -129,7 +144,7 @@ class UsersTable extends Table
             ->minLength(
                 'password',
                 8,
-                'Password must be at least 8 characters long'
+                'Password must be at least 8 characters long',
             )
             ->maxLength('password', 255)
             ->requirePresence('password', 'create')

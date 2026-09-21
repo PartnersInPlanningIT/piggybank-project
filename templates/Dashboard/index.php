@@ -40,8 +40,11 @@ if ($learnerName === '') {
     $learnerName = 'Learner';
 }
 
-$firstName = trim((string)($learner->first_name ?? ''));
-$firstName = $firstName !== '' ? $firstName : $learnerName;
+$welcomeName = trim((string)($learner->display_name ?? ''));
+$welcomeName = $welcomeName !== ''
+    ? $welcomeName
+    : trim((string)($learner->first_name ?? ''));
+$welcomeName = $welcomeName !== '' ? $welcomeName : $learnerName;
 $learnerEmail = trim((string)($learner->email ?? ''));
 $avatarPath = trim((string)($learner->avatar_path ?? ''));
 
@@ -87,7 +90,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
             <div class="dashboard-heading">
                 <p class="dashboard-eyebrow">My learning</p>
                 <h1 id="dashboard-title">
-                    Welcome back, <?= h($firstName) ?>.
+                    Welcome back, <?= h($welcomeName) ?>.
                 </h1>
                 <p class="dashboard-heading-copy">
                     See how far you have come and choose the next money skill to build.

@@ -247,7 +247,7 @@ CREATE TABLE `lesson_blocks` (
 
 CREATE TABLE `enrolments` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `user_id` CHAR(36) NOT NULL,
+    `user_id` CHAR(36) DEFAULT NULL,
     `course_id` BIGINT UNSIGNED NOT NULL,
     `status` VARCHAR(20) NOT NULL DEFAULT 'not_started',
     `enrolled_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -264,7 +264,7 @@ CREATE TABLE `enrolments` (
     KEY `idx_enrolments_course_status` (`course_id`, `status`),
     CONSTRAINT `fk_enrolments_user`
         FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-        ON UPDATE RESTRICT ON DELETE CASCADE,
+            ON UPDATE RESTRICT ON DELETE SET NULL,
     CONSTRAINT `fk_enrolments_course`
         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
         ON UPDATE RESTRICT ON DELETE RESTRICT,

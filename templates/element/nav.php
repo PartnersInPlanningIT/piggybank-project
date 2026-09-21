@@ -1,5 +1,10 @@
 <?php
 $TEAL = '#00C0B8';
+$welcomeName = trim((string)$this->Identity->get('display_name'));
+
+if ($welcomeName === '') {
+    $welcomeName = trim((string)$this->Identity->get('first_name'));
+}
 ?>
 <nav style="border-bottom: 1px solid #E5E7EB; background: #ffffff; position: sticky; top: 0; z-index: 50">
     <div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; height: 72px; gap: 40px;">
@@ -24,7 +29,7 @@ $TEAL = '#00C0B8';
                 <?php if ($this->Identity->get('role') === 'admin') : ?>
                     <?= $this->Html->link('Manage Content', ['plugin' => 'ContentBlocks', 'controller' => 'ContentBlocks', 'action' => 'index'], ['style' => 'text-decoration: none; font-size: 14px; font-weight: 600; color: #00C0B8;']) ?>
                 <?php endif; ?>
-                <span style="font-size: 14px; color: #6B7280;">Welcome, <?= h($this->Identity->get('first_name')) ?></span>
+                <span style="font-size: 14px; color: #6B7280;">Welcome, <?= h($welcomeName) ?></span>
                 <?= $this->Html->link('Log out', ['controller' => 'Auth', 'action' => 'logout'], ['style' => 'text-decoration: none; font-size: 14px; color: #DC2626; font-weight: 500;']) ?>
             <?php else : ?>
                 <?= $this->Html->link('Log in', ['controller' => 'Auth', 'action' => 'login'], ['style' => 'text-decoration: none; font-size: 14px; font-weight: 500; color: #4B5563;']) ?>

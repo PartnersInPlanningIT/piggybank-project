@@ -67,6 +67,7 @@ return function (RouteBuilder $routes): void {
             $builder->connect('/admin/notifications/' . $action, ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => $action]);
         }
         $builder->connect('/admin/notifications/view/{id}', ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => 'view'], ['pass' => ['id']]);
+        $builder->connect('/settings', ['controller' => 'Settings', 'action' => 'index']);
         $builder->connect(
             '/recommendation-quiz',
             [
