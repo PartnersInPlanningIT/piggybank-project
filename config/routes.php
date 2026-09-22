@@ -73,6 +73,14 @@ return function (RouteBuilder $routes): void {
             ['controller' => 'Settings', 'action' => 'changePassword'],
         );
         $builder->connect(
+            '/settings/delete-account',
+            ['controller' => 'Settings', 'action' => 'deleteAccount'],
+        );
+        $builder->connect(
+            '/account-deleted',
+            ['controller' => 'Settings', 'action' => 'deleted'],
+        );
+        $builder->connect(
             '/recommendation-quiz',
             [
                 'controller' => 'Pages',

@@ -46,6 +46,28 @@
     margin-top: 1.5rem;
 }
 
+.settings-danger-panel {
+    margin-top: 1.5rem;
+    border-color: rgba(220, 53, 69, 0.3);
+}
+
+.settings-danger-panel .settings-panel-heading {
+    background: rgba(255, 245, 246, 0.9);
+}
+
+.settings-danger-kicker {
+    color: var(--bs-danger) !important;
+}
+
+.settings-danger-heading {
+    align-items: flex-start;
+}
+
+.settings-danger-icon {
+    color: var(--bs-danger);
+    font-size: 1.6rem;
+}
+
 .settings-panel-description {
     margin: 0.4rem 0 0;
     color: var(--bs-secondary-color);
@@ -274,6 +296,76 @@
     color: var(--bs-secondary-color);
     font-size: 0.9rem;
     line-height: 1.5;
+}
+
+.settings-deletion-body {
+    padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.settings-deletion-body > p,
+.settings-deletion-body > ul {
+    color: var(--bs-secondary-color);
+}
+
+.settings-deletion-body li + li {
+    margin-top: 0.4rem;
+}
+
+.settings-delete-form {
+    max-width: 44rem;
+    margin-top: 1.75rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+    border-radius: 0.85rem;
+    background: #fff;
+}
+
+.settings-delete-form > .input {
+    margin-bottom: 1.25rem;
+}
+
+.settings-danger-actions {
+    border-top-color: rgba(220, 53, 69, 0.18);
+}
+
+.settings-deleted-page {
+    display: grid;
+    min-height: min(70vh, 42rem);
+    padding: clamp(2rem, 7vw, 5rem) 1.5rem;
+    place-items: center;
+}
+
+.settings-deleted-card {
+    width: min(100%, 38rem);
+    padding: clamp(2rem, 6vw, 3.5rem);
+    border: 1px solid rgba(32, 9, 134, 0.14);
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 0.75rem 2rem rgba(32, 9, 134, 0.08);
+    text-align: center;
+}
+
+.settings-deleted-card h1 {
+    margin: 0 0 0.75rem;
+    color: var(--text-dark);
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.settings-deleted-card > p:not(.settings-eyebrow) {
+    margin-bottom: 1.5rem;
+    color: var(--bs-secondary-color);
+}
+
+.settings-deleted-icon {
+    display: inline-grid;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+    font-size: 1.4rem;
 }
 
 @media (max-width: 48rem) {

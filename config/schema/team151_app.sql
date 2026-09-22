@@ -247,7 +247,7 @@ CREATE TABLE `lesson_blocks` (
 
 CREATE TABLE `enrolments` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `user_id` CHAR(36) NOT NULL,
+    `user_id` CHAR(36) DEFAULT NULL,
     `course_id` BIGINT UNSIGNED NOT NULL,
     `status` VARCHAR(20) NOT NULL DEFAULT 'not_started',
     `enrolled_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -264,7 +264,7 @@ CREATE TABLE `enrolments` (
     KEY `idx_enrolments_course_status` (`course_id`, `status`),
     CONSTRAINT `fk_enrolments_user`
         FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-        ON UPDATE RESTRICT ON DELETE CASCADE,
+        ON UPDATE RESTRICT ON DELETE SET NULL,
     CONSTRAINT `fk_enrolments_course`
         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
         ON UPDATE RESTRICT ON DELETE RESTRICT,
@@ -711,7 +711,7 @@ CREATE TABLE `certificates` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- user_id is nullable: both authenticated users and visitors can submit.
--- Sender details are snapshots and remain available if an account is removed.
+-- Learner enquiries are removed when their account is deleted.
 CREATE TABLE `enquiries` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `user_id` CHAR(36) DEFAULT NULL,
@@ -737,7 +737,7 @@ CREATE TABLE `enquiries` (
         (`assigned_admin_id`, `status`),
     CONSTRAINT `fk_enquiries_user`
         FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-        ON UPDATE RESTRICT ON DELETE SET NULL,
+        ON UPDATE RESTRICT ON DELETE CASCADE,
     CONSTRAINT `fk_enquiries_assignee`
         FOREIGN KEY (`assigned_admin_id`) REFERENCES `users` (`id`)
         ON UPDATE RESTRICT ON DELETE SET NULL,

@@ -122,7 +122,7 @@ class CreateEnquiries extends BaseMigration
                 ])
                 ->addForeignKey('user_id', 'users', 'id', [
                     'constraint' => 'fk_enquiries_user',
-                    'delete' => 'SET_NULL',
+                    'delete' => 'CASCADE',
                     'update' => 'RESTRICT',
                 ])
                 ->addForeignKey('assigned_admin_id', 'users', 'id', [

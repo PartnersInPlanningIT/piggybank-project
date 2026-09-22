@@ -31,7 +31,7 @@ class CreateLearningProgressForAnalytics extends BaseMigration
             ->addPrimaryKey('id')
             ->addColumn('user_id', 'char', [
                 'limit' => 36,
-                'null' => false,
+                'null' => true,
             ])
             ->addColumn('course_id', $keyType, [
                 'null' => false,
@@ -83,7 +83,7 @@ class CreateLearningProgressForAnalytics extends BaseMigration
             ])
             ->addForeignKey('user_id', 'users', 'id', [
                 'constraint' => 'fk_enrolments_user',
-                'delete' => 'CASCADE',
+                'delete' => 'SET_NULL',
                 'update' => 'RESTRICT',
             ])
             ->addForeignKey('course_id', 'courses', 'id', [

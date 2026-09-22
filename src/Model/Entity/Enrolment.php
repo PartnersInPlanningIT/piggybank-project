@@ -9,7 +9,7 @@ use Cake\ORM\Entity;
  * Enrolment Entity
  *
  * @property int $id
- * @property string $user_id
+ * @property string|null $user_id
  * @property int $course_id
  * @property string $status
  * @property \Cake\I18n\DateTime $enrolled_at
