@@ -124,7 +124,6 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
 
                     <dl class="dashboard-profile-facts">
                         <div>
-                            <dt>Enrolled</dt>
                             <dd>
                                 <?php if ($learningSinceLabel !== '') : ?>
                                     <time datetime="<?= h($learningSinceMachine) ?>">

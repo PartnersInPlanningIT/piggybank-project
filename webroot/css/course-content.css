@@ -13,7 +13,6 @@
     min-height: 100vh;
 }
 
-
 /* =========================================================
    COURSE APPLICATION HEADER
 ========================================================= */
@@ -33,10 +32,8 @@
 
     background: #fff;
 
-    box-shadow:
-        0 2px 8px rgba(31, 55, 72, 0.06);
+    box-shadow: 0 2px 8px rgba(31, 55, 72, 0.06);
 }
-
 
 /* =========================================================
    HEADER BRAND
@@ -74,7 +71,7 @@
 }
 
 .course-header-brand-name {
-    font-size: 0.9rem;
+    font-size: var(--font-size-base);
     font-weight: 700;
 
     white-space: nowrap;
@@ -89,7 +86,6 @@
     background: #dfe6e9;
 }
 
-
 /* =========================================================
    HEADER NAVIGATION
 ========================================================= */
@@ -97,7 +93,7 @@
 .course-header-breadcrumb {
     color: #7d8d93;
 
-    font-size: 0.84rem;
+    font-size: var(--font-size-sm);
     font-weight: 500;
 
     white-space: nowrap;
@@ -114,13 +110,12 @@
 
     color: #34464d;
 
-    font-size: 0.84rem;
+    font-size: var(--font-size-sm);
     font-weight: 650;
 
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-
 
 /* =========================================================
    CENTERED HEADER PROGRESS
@@ -141,12 +136,11 @@
 
     color: #667980;
 
-    font-size: 0.76rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 
     white-space: nowrap;
 }
-
 
 /* =========================================================
    NATIVE PROGRESS BARS
@@ -175,7 +169,6 @@
     height: 6px;
 }
 
-
 /* Chrome / Safari */
 
 .course-progress-bar::-webkit-progress-bar,
@@ -192,7 +185,6 @@
     background: var(--teal);
 }
 
-
 /* Firefox */
 
 .course-progress-bar::-moz-progress-bar,
@@ -201,7 +193,6 @@
 
     background: var(--teal);
 }
-
 
 /* =========================================================
    MAIN COURSE LAYOUT
@@ -215,7 +206,6 @@
 
     min-height: calc(100vh - 78px);
 }
-
 
 /* =========================================================
    SIDEBAR
@@ -240,7 +230,7 @@
 
     color: #6d7f86;
 
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     font-weight: 650;
 
     text-decoration: none;
@@ -291,9 +281,8 @@
 
     color: #829299;
 
-    font-size: 0.74rem;
+    font-size: var(--font-size-sm);
 }
-
 
 /* =========================================================
    SIDEBAR LESSON NAVIGATION
@@ -326,7 +315,7 @@
 
     color: #65767c;
 
-    font-size: 0.84rem;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 
     transition:
@@ -427,7 +416,7 @@
     background: #fff;
     color: #829198;
 
-    font-size: 0.7rem;
+    font-size: var(--font-size-sm);
     font-weight: 800;
 }
 
@@ -444,7 +433,6 @@
     background: var(--teal);
     color: #fff;
 }
-
 
 /* =========================================================
    MAIN LESSON AREA
@@ -468,7 +456,6 @@
     margin-right: auto;
 }
 
-
 /* =========================================================
    LESSON HEADER
 ========================================================= */
@@ -488,7 +475,7 @@
     background: #e9f9fa;
     color: #109aa6;
 
-    font-size: 0.66rem;
+    font-size: var(--font-size-sm);
     font-weight: 800;
 
     text-transform: uppercase;
@@ -515,9 +502,8 @@
 
     color: #87969c;
 
-    font-size: 0.78rem;
+    font-size: var(--font-size-sm);
 }
-
 
 /* =========================================================
    LESSON BLOCK CONTAINER
@@ -528,7 +514,6 @@
     flex-direction: column;
     gap: 24px;
 }
-
 
 /* =========================================================
    BASE COURSE BLOCK
@@ -542,10 +527,8 @@
 
     background: #fff;
 
-    box-shadow:
-        0 3px 12px rgba(31, 55, 72, 0.035);
+    box-shadow: 0 3px 12px rgba(31, 55, 72, 0.035);
 }
-
 
 /* =========================================================
    BLOCK TYPOGRAPHY
@@ -568,7 +551,7 @@
 
     color: #50636a;
 
-    font-size: 0.95rem;
+    font-size: var(--font-size-base);
     line-height: 1.75;
 }
 
@@ -577,13 +560,12 @@
 
     color: var(--teal);
 
-    font-size: 0.7rem;
+    font-size: var(--font-size-sm);
     font-weight: 800;
 
     text-transform: uppercase;
     letter-spacing: 0.07em;
 }
-
 
 /* =========================================================
    TEXT BLOCK
@@ -600,7 +582,6 @@
 
     border-bottom: 1px solid #eef2f3;
 }
-
 
 /* =========================================================
    KEY CONCEPT
@@ -619,7 +600,6 @@
 .course-block-key-concept .course-block-body {
     color: #34565c;
 }
-
 
 /* =========================================================
    REAL-LIFE EXAMPLE
@@ -643,7 +623,6 @@
     color: #504d65;
 }
 
-
 /* =========================================================
    LIST BLOCK
 ========================================================= */
@@ -662,7 +641,7 @@
 
     color: #42565e;
 
-    font-size: 0.95rem;
+    font-size: var(--font-size-base);
     line-height: 1.65;
 }
 
@@ -673,7 +652,6 @@
 .course-block-list-items li:last-child {
     margin-bottom: 0;
 }
-
 
 /* =========================================================
    STEPS
@@ -701,7 +679,7 @@
 
     color: #42565e;
 
-    font-size: 0.95rem;
+    font-size: var(--font-size-base);
     line-height: 1.6;
 
     counter-increment: course-step;
@@ -726,17 +704,15 @@
     background: var(--teal);
     color: #fff;
 
-    font-size: 0.76rem;
+    font-size: var(--font-size-sm);
     font-weight: 800;
 
-    box-shadow:
-        0 4px 10px rgba(25, 190, 207, 0.2);
+    box-shadow: 0 4px 10px rgba(25, 190, 207, 0.2);
 }
 
 .course-block-step-list li:last-child {
     margin-bottom: 0;
 }
-
 
 /* =========================================================
    COMPARISON
@@ -791,10 +767,9 @@
 
     color: #53666e;
 
-    font-size: 0.9rem;
+    font-size: var(--font-size-base);
     line-height: 1.65;
 }
-
 
 /* =========================================================
    TABLE BLOCK
@@ -844,14 +819,14 @@
     background: #eef5f6;
     color: #33484f;
 
-    font-size: 0.8rem;
+    font-size: var(--font-size-base);
     font-weight: 800;
 }
 
 .course-content-table td {
     color: #4e626a;
 
-    font-size: 0.89rem;
+    font-size: var(--font-size-base);
     line-height: 1.6;
 }
 
@@ -866,7 +841,6 @@
 .course-content-table tbody tr:last-child td {
     border-bottom: 0;
 }
-
 
 /* =========================================================
    EMPTY LESSON CONTENT
@@ -897,7 +871,6 @@
     color: var(--text-muted);
 }
 
-
 /* =========================================================
    FOOTER NAVIGATION
 ========================================================= */
@@ -926,7 +899,7 @@
 
     border-radius: 11px;
 
-    font-size: 0.84rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 
     text-decoration: none;
@@ -962,8 +935,7 @@
     background: var(--teal);
     color: #fff;
 
-    box-shadow:
-        0 5px 14px rgba(25, 190, 207, 0.18);
+    box-shadow: 0 5px 14px rgba(25, 190, 207, 0.18);
 }
 
 .course-content-next:hover {
@@ -971,10 +943,8 @@
 
     transform: translateY(-1px);
 
-    box-shadow:
-        0 8px 18px rgba(25, 190, 207, 0.23);
+    box-shadow: 0 8px 18px rgba(25, 190, 207, 0.23);
 }
-
 
 /* =========================================================
    TABLET
@@ -985,7 +955,6 @@
    Prevent header crowding before tablet breakpoint
 ========================================================= */
 @media (max-width: 1300px) {
-
     .course-content-header {
         grid-template-columns:
             minmax(210px, 1fr)
@@ -1011,17 +980,16 @@
 
     .course-header-breadcrumb,
     .course-header-course-name {
-        font-size: 0.78rem;
+        font-size: var(--font-size-sm);
     }
 }
 
 @media (max-width: 1050px) {
-
     .course-content-header {
         grid-template-columns:
-        minmax(180px, 1fr)
-        minmax(280px, 380px)
-        minmax(90px, 1fr);
+            minmax(180px, 1fr)
+            minmax(280px, 380px)
+            minmax(90px, 1fr);
 
         gap: var(--spacing-base);
         padding-inline: var(--spacing-lg);
@@ -1050,7 +1018,6 @@
 }
 
 @media (max-width: 900px) {
-
     .course-content-header {
         grid-template-columns:
             minmax(150px, 1fr)
@@ -1072,7 +1039,6 @@
 ========================================================= */
 
 @media (max-width: 700px) {
-
     /* -----------------------------------------------------
        HEADER
     ----------------------------------------------------- */
@@ -1116,7 +1082,7 @@
     .course-header-course-name {
         margin-left: auto;
 
-        font-size: 0.82rem;
+        font-size: var(--font-size-sm);
 
         text-align: right;
     }
@@ -1129,7 +1095,6 @@
         height: 7px;
     }
 
-
     /* -----------------------------------------------------
        LAYOUT
     ----------------------------------------------------- */
@@ -1139,7 +1104,6 @@
 
         min-height: auto;
     }
-
 
     /* -----------------------------------------------------
        SIDEBAR BECOMES LESSON NAVIGATION STRIP
@@ -1194,7 +1158,7 @@
 
         background: #fff;
 
-        font-size: 0.78rem;
+        font-size: var(--font-size-sm);
     }
 
     .course-content-lesson.active {
@@ -1230,7 +1194,6 @@
         height: 24px;
     }
 
-
     /* -----------------------------------------------------
        MAIN LESSON
     ----------------------------------------------------- */
@@ -1248,13 +1211,12 @@
     }
 
     .course-lesson-meta {
-        font-size: 0.75rem;
+        font-size: var(--font-size-sm);
     }
 
     .course-lesson-blocks {
         gap: 18px;
     }
-
 
     /* -----------------------------------------------------
        COURSE BLOCKS
@@ -1271,7 +1233,7 @@
     .course-block-body,
     .course-block-list-items li,
     .course-block-step-list li {
-        font-size: 0.92rem;
+        font-size: var(--font-size-base);
     }
 
     .course-comparison-grid {
@@ -1281,7 +1243,6 @@
     .course-block-step-list li {
         padding-left: 46px;
     }
-
 
     /* -----------------------------------------------------
        FOOTER
@@ -1298,16 +1259,13 @@
 
         padding-inline: 12px;
     }
-
 }
-
 
 /* =========================================================
    SMALL MOBILE
 ========================================================= */
 
 @media (max-width: 420px) {
-
     .course-content-header {
         padding-inline: 13px;
     }
@@ -1341,5 +1299,4 @@
     .course-content-next {
         width: 100%;
     }
-
 }

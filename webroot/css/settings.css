@@ -11,7 +11,7 @@
 .settings-section-kicker {
     margin: 0 0 0.4rem;
     color: var(--dark-ultramarine);
-    font-size: 0.78rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -99,7 +99,7 @@
     align-items: center;
     gap: 0.5rem;
     color: var(--bs-secondary-color);
-    font-size: 0.84rem;
+    font-size: var(--font-size-sm);
 }
 
 .settings-form {
@@ -156,7 +156,7 @@
     margin-top: 0.2rem;
     overflow-wrap: anywhere;
     color: var(--bs-secondary-color);
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
 }
 
 .settings-avatar-column .input {
@@ -189,7 +189,7 @@
 .settings-field-help {
     margin: -0.85rem 0 1.25rem;
     color: var(--bs-secondary-color);
-    font-size: 0.82rem;
+    font-size: var(--font-size-sm);
 }
 
 .settings-avatar-column .settings-field-help {
@@ -200,7 +200,7 @@
 .settings-form .error-message {
     margin-top: 0.4rem;
     color: var(--bs-danger-text-emphasis);
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
 }
 
 .settings-form .error .form-control {
@@ -294,7 +294,7 @@
     border-radius: 0.4rem;
     background: var(--bs-info-bg-subtle);
     color: var(--bs-secondary-color);
-    font-size: 0.9rem;
+    font-size: var(--font-size-sm);
     line-height: 1.5;
 }
 

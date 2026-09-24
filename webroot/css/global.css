@@ -15,6 +15,8 @@ By the end of this project, this file should not be longer than 2000 lines to en
 
 Where possible, development should be "mobile first".
 
+All font sizes should be in rems, with the absolute minimum of 1rem (16px) for body text, and 0.875rem (14px) for small text (e.g. badges).
+
 ==============================
 */
 /*
@@ -80,6 +82,13 @@ GLOBAL.CSS
     /* ~~~~~ FONTS ~~~~~~ */
     --font-base: "DM Sans", sans-serif;
     --font-serif: "Fraunces", serif;
+
+    /* ~~~~~ FONT SIZES ~~~~~~ */
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: 1.5rem;
+    --font-size-2xl: 2rem;
 }
 
 /* =========================================
@@ -92,8 +101,11 @@ body {
     /* overflow-y: scroll; */
 }
 
+p {
+    font-size: 1rem;
+}
+
 .text-muted {
-    font-size: 13px;
     color: var(--text-light);
 }
 
@@ -136,7 +148,7 @@ body {
     justify-content: center;
     padding: var(--spacing-md) var(--spacing-lg);
     border-radius: var(--radius-full);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -200,7 +212,7 @@ body {
 .btn-sm {
     padding: var(--spacing-md) var(--spacing-lg);
     border-radius: var(--radius-md);
-    font-size: 14px;
+    font-size: var(--font-size-sm);
 }
 
 .btn-white {
@@ -236,7 +248,7 @@ body {
    ========================================= */
 
 .container {
-    max-width: 1140px;
+    /* max-width: 1140px; */
     margin: 0 auto;
     padding: 0 var(--spacing-2xl);
 }
@@ -351,7 +363,7 @@ body {
 }
 
 .nav-item {
-    font-size: 15px;
+    font-size: var(--font-size-base);
     font-weight: 500;
     color: var(--text-color);
     text-decoration: none;
@@ -474,17 +486,17 @@ body {
 .feature-card {
     background: var(--bg-light);
     border-radius: var(--radius-2xl);
-    padding: var(--spacing-lg);
+    padding: var(--spacing-lg) var(--spacing-base);
     border: 1px solid var(--border-light);
+    text-align: center;
 }
 
 .feature-icon {
-    font-size: 22px;
+    font-size: 2rem;
     margin-bottom: var(--spacing-sm);
 }
 .feature-title {
     font-weight: 600;
-    font-size: 14px;
     margin-bottom: var(--spacing-xs);
     color: var(--text-dark);
 }
@@ -517,7 +529,6 @@ body {
 }
 .stat-label {
     margin-top: var(--spacing-xs);
-    font-size: 13px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-muted);
@@ -553,7 +564,7 @@ body {
     width: 32px;
     height: 32px;
     border-radius: var(--radius-circle);
-    font-size: 14px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     color: var(--white);
     background: var(--teal-dark);
@@ -571,7 +582,6 @@ body {
 }
 .card-text {
     margin: 0;
-    font-size: 14px;
     line-height: 1.6;
     color: var(--text-muted);
 }
@@ -595,7 +605,6 @@ body {
     gap: var(--spacing-sm);
     color: var(--teal-text);
     font-weight: 600;
-    font-size: 15px;
     text-decoration: none;
     transition: opacity 0.2s ease;
 }
@@ -638,6 +647,7 @@ body {
 .course-card-button:active {
     color: inherit;
     text-decoration: none;
+    height: 100%;
 }
 
 .course-card-button * {
@@ -688,7 +698,7 @@ article.course-card-button {
     background: rgba(255, 255, 255, 0.25);
     border-radius: var(--radius-md);
     padding: var(--spacing-sm) var(--spacing-md);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--white);
     letter-spacing: 0.05em;
@@ -716,7 +726,6 @@ article.course-card-button {
 }
 
 .course-desc {
-    font-size: 13px;
     color: var(--text-muted);
     margin: 0 0 var(--spacing-base);
     line-height: 1.5;
@@ -734,7 +743,7 @@ article.course-card-button {
     color: var(--text-color);
     border-radius: var(--radius-md);
     padding: var(--spacing-sm) var(--spacing-md);
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     font-weight: 500;
 }
 
@@ -746,14 +755,14 @@ article.course-card-button {
 }
 
 .rating-score {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     margin-left: var(--spacing-sm);
     color: var(--text-dark);
 }
 
 .rating-count {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-light);
 }
 
@@ -761,7 +770,7 @@ article.course-card-button {
     display: flex;
     align-items: center;
     gap: var(--spacing-lg);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-muted);
 }
 
@@ -828,11 +837,13 @@ article.course-card-button {
     min-width: 285px;
     max-width: 285px;
     margin: 0;
+    height: 100%;
 
     scroll-snap-align: start;
 }
 .scrollable-row.courses-grid .course-card-button {
     width: 100%;
+    height: 100%;
     margin: 0;
     padding: 0;
 
@@ -841,7 +852,7 @@ article.course-card-button {
     border-radius: var(--radius-4xl);
 }
 .scrollable-row.courses-grid .course-card {
-    min-height: 360px;
+    min-height: 550px;
 }
 
 /* =========================================
@@ -911,7 +922,7 @@ article.course-card-button {
 }
 .footer-heading {
     margin-bottom: var(--spacing-xl);
-    font-size: 13px;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -990,7 +1001,7 @@ article.course-card-button {
 
 .admin-table th {
     padding: var(--spacing-lg);
-    font-size: 14px;
+    font-size: var(--font-size-sm);
     text-align: left;
     color: var(--title-color);
     background: var(--bg-light);
@@ -1146,7 +1157,7 @@ article.course-card-button {
         text-align: center;
         justify-content: center;
         padding: var(--spacing-md) var(--spacing-4xl);
-        font-size: 14px;
+        font-size: var(--font-size-sm);
     }
     .site-nav .nav-layout {
         flex-wrap: wrap;
@@ -1231,15 +1242,93 @@ article.course-card-button {
 }
 
 /* Shared learner notification bell, including the course content header. */
-.notification-bell { position: relative; color: #245847; flex-shrink: 0; }
-.notification-bell > summary { list-style: none; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #d4e1da; border-radius: 50%; background: #fff; }
-.notification-bell > summary::-webkit-details-marker { display: none; }
-.notification-bell > summary:focus-visible { outline: 3px solid #25816a; outline-offset: 3px; }
-.notification-count { position: absolute; top: -5px; right: -7px; min-width: 21px; padding: 2px 5px; border-radius: 14px; background: #a33040; color: #fff; font-size: 11px; line-height: 17px; text-align: center; font-weight: 700; }
-.notification-dropdown { position: absolute; right: 0; top: calc(100% + 12px); z-index: 1100; width: min(350px, calc(100vw - 32px)); padding: 18px; background: #fff; border: 1px solid #d4e1da; border-radius: 14px; box-shadow: 0 12px 35px #173f2d24; white-space: normal; }
-.notification-dropdown > strong { display: block; margin-bottom: 8px; }
-.notification-dropdown .notification-preview { display: block; padding: 12px 8px; border-bottom: 1px solid #e7eee9; color: #245847; text-decoration: none; overflow-wrap: anywhere; }
-.notification-preview small { display: block; color: #60776c; margin-top: 5px; font-size: 12px; font-weight: 400; }
-.notification-preview.is-unread { background: #f0f7f3; font-weight: 700; }
-.notification-all { display: block; padding-top: 14px; color: #17674f; font-size: 14px; }
-@media (max-width: 768px) { .notification-dropdown { position: fixed; top: 80px; right: 16px; max-height: calc(100dvh - 100px); overflow-y: auto; } }
+.notification-bell {
+    position: relative;
+    color: #245847;
+    flex-shrink: 0;
+}
+.notification-bell > summary {
+    list-style: none;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #d4e1da;
+    border-radius: 50%;
+    background: #fff;
+}
+.notification-bell > summary::-webkit-details-marker {
+    display: none;
+}
+.notification-bell > summary:focus-visible {
+    outline: 3px solid #25816a;
+    outline-offset: 3px;
+}
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -7px;
+    min-width: 21px;
+    padding: 2px 5px;
+    border-radius: 14px;
+    background: #a33040;
+    color: #fff;
+    font-size: 12px;
+    line-height: 17px;
+    text-align: center;
+    font-weight: 700;
+}
+.notification-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 12px);
+    z-index: 1100;
+    width: min(350px, calc(100vw - 32px));
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #d4e1da;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px #173f2d24;
+    white-space: normal;
+}
+.notification-dropdown > strong {
+    display: block;
+    margin-bottom: 8px;
+}
+.notification-dropdown .notification-preview {
+    display: block;
+    padding: 12px 8px;
+    border-bottom: 1px solid #e7eee9;
+    color: #245847;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.notification-preview small {
+    display: block;
+    color: #60776c;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 400;
+}
+.notification-preview.is-unread {
+    background: #f0f7f3;
+    font-weight: 700;
+}
+.notification-all {
+    display: block;
+    padding-top: 14px;
+    color: #17674f;
+    font-size: var(--font-size-sm);
+}
+@media (max-width: 768px) {
+    .notification-dropdown {
+        position: fixed;
+        top: 80px;
+        right: 16px;
+        max-height: calc(100dvh - 100px);
+        overflow-y: auto;
+    }
+}

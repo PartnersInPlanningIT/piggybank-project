@@ -40,18 +40,15 @@ $this->Html->css('courses', ['block' => true]);
         <div class="grid-3">
             <div class="feature-card">
                 <div class="feature-icon">🖥️</div>
-                <div class="feature-title">Interactive lessons</div>
-                <div class="text-muted">Engaging and easy-to-follow content</div>
+                <div class="feature-title">Engaging and easy-to-follow content</div>
             </div>
             <div class="feature-card">
                 <div class="feature-icon">🛠️</div>
-                <div class="feature-title">Real-world skills</div>
-                <div class="text-muted">Practical tools for everyday life</div>
+                <div class="feature-title">Practical tools for everyday life</div>
             </div>
             <div class="feature-card">
                 <div class="feature-icon">🏅</div>
-                <div class="feature-title">Certificates</div>
-                <div class="text-muted">Earn achievements as you learn</div>
+                <div class="feature-title">Earn achievements as you learn</div>
             </div>
         </div>
     </div>

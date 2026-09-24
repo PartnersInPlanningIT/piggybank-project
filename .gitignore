@@ -54,3 +54,4 @@ yarn-debug.log
 yarn-error.log
 /webroot/uploads/avatars/*
 !/webroot/uploads/avatars/.gitkeep
+/webroot/content-blocks/uploads/*
