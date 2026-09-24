@@ -77,6 +77,6 @@ $fontUrl = 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@'
         crossorigin="anonymous"
     ></script>
     <script src="https://kit.fontawesome.com/9af2e5b07e.js" crossorigin="anonymous"></script>
-    <?= $this->Html->script(['pipfoundation', 'learner']) ?>
+    <?= $this->Html->script(['pipfoundation', 'learner', 'accessiyes']) ?>
 </body>
 </html>

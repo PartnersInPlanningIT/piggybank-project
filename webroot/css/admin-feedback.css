@@ -4,7 +4,7 @@
     border-radius: 999px;
     background: #e9f8f6;
     color: var(--teal-text);
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
@@ -42,7 +42,7 @@
 .admin-feedback-date {
     margin: 0.3rem 0 0;
     color: var(--text-muted);
-    font-size: 0.88rem;
+    font-size: var(--font-size-sm);
 }
 
 .admin-feedback-rating {
@@ -51,7 +51,7 @@
     border-radius: 999px;
     background: #fff9e6;
     color: #805e18;
-    font-size: 0.9rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     white-space: nowrap;
 }

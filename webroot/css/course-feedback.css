@@ -24,7 +24,7 @@
 .course-feedback-eyebrow {
     margin: 0 0 0.5rem;
     color: var(--dashboard-success);
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -77,7 +77,6 @@
 .course-feedback-card-heading p {
     margin: 0;
     color: var(--dashboard-text-soft);
-    font-size: 0.9rem;
 }
 
 .course-feedback-saved {
@@ -86,7 +85,6 @@
     border-radius: 0.7rem;
     background: var(--dashboard-success-soft);
     color: var(--dashboard-success);
-    font-size: 0.9rem;
     font-weight: 600;
 }
 
@@ -178,7 +176,6 @@
 .course-feedback-form .error-message {
     margin: 0.5rem 0 0;
     color: var(--bs-danger-text-emphasis);
-    font-size: 0.9rem;
 }
 
 .course-feedback-actions {

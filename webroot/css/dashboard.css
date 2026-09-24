@@ -14,7 +14,8 @@
 .learner-dashboard {
     --learner-sidebar-width: 17rem;
     --learner-public-header-height: 5.5625rem;
-    --learner-shadow-md: 0 var(--spacing-base) var(--spacing-3xl) rgba(28, 28, 46, 0.1);
+    --learner-shadow-md: 0 var(--spacing-base) var(--spacing-3xl)
+        rgba(28, 28, 46, 0.1);
     --dashboard-accent: var(--teal-text);
     --dashboard-indigo: #5a54a0;
     --dashboard-indigo-dark: #3d376f;
@@ -26,8 +27,10 @@
     --dashboard-warning: #7b5d0b;
     --dashboard-warning-soft: #fff5cf;
     --dashboard-border: #dce7e8;
-    --dashboard-shadow: 0 var(--spacing-md) var(--spacing-3xl) rgba(27, 55, 69, 0.08);
-    --dashboard-shadow-raised: 0 var(--spacing-lg) var(--spacing-5xl) rgba(27, 55, 69, 0.14);
+    --dashboard-shadow: 0 var(--spacing-md) var(--spacing-3xl)
+        rgba(27, 55, 69, 0.08);
+    --dashboard-shadow-raised: 0 var(--spacing-lg) var(--spacing-5xl)
+        rgba(27, 55, 69, 0.14);
 
     display: grid;
     grid-template-columns: var(--learner-sidebar-width) minmax(0, 1fr);
@@ -76,7 +79,7 @@
     margin-bottom: var(--spacing-xs);
 
     color: var(--teal-text);
-    font-size: 0.6875rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -132,7 +135,6 @@
     border-radius: var(--radius-xl);
 
     color: var(--text-color);
-    font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
 
@@ -188,7 +190,6 @@
 .learner-nav-link-secondary {
     min-height: calc(var(--spacing-4xl) + var(--spacing-sm));
 
-    font-size: 0.875rem;
     font-weight: 500;
 }
 
@@ -224,8 +225,16 @@
     overflow: hidden;
 
     background:
-        radial-gradient(circle at 92% 8%, rgba(241, 157, 216, 0.24), transparent 30%),
-        radial-gradient(circle at 5% 95%, rgba(0, 192, 184, 0.18), transparent 34%),
+        radial-gradient(
+            circle at 92% 8%,
+            rgba(241, 157, 216, 0.24),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 5% 95%,
+            rgba(0, 192, 184, 0.18),
+            transparent 34%
+        ),
         linear-gradient(145deg, #f9ffff 0%, #f4f1fc 100%);
 }
 
@@ -272,7 +281,7 @@
     margin: 0 0 var(--spacing-md);
 
     color: var(--dashboard-accent);
-    font-size: 0.78rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     letter-spacing: 0.11em;
     text-transform: uppercase;
@@ -381,7 +390,6 @@
     overflow-wrap: anywhere;
 
     color: var(--dashboard-text-soft);
-    font-size: 0.9rem;
 }
 
 .dashboard-profile-facts {
@@ -401,7 +409,7 @@
 
 .dashboard-profile-facts dt {
     color: var(--dashboard-text-soft);
-    font-size: 0.82rem;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 
@@ -409,7 +417,7 @@
     margin: 0;
 
     color: var(--text-dark);
-    font-size: 0.88rem;
+    /* font-size: 0.88rem; */
     font-weight: 600;
 }
 
@@ -446,7 +454,6 @@
     margin: var(--spacing-base) 0 0;
 
     color: var(--dashboard-text-soft);
-    font-size: 0.9rem;
     line-height: 1.55;
 }
 
@@ -454,7 +461,11 @@
     --dashboard-progress: 0;
 
     display: grid;
-    width: clamp(var(--spacing-7xl), 18vw, calc(var(--spacing-8xl) + var(--spacing-xl)));
+    width: clamp(
+        var(--spacing-7xl),
+        18vw,
+        calc(var(--spacing-8xl) + var(--spacing-xl))
+    );
     aspect-ratio: 1;
     place-items: center;
 
@@ -533,7 +544,7 @@
     flex: 0 0 auto;
 
     color: var(--dashboard-text-soft);
-    font-size: 0.78rem;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 
@@ -555,7 +566,11 @@
 
     border-radius: calc(var(--radius-4xl) + var(--spacing-sm));
 
-    background: linear-gradient(135deg, #126f6b 0%, var(--dashboard-indigo-dark) 100%);
+    background: linear-gradient(
+        135deg,
+        #126f6b 0%,
+        var(--dashboard-indigo-dark) 100%
+    );
     box-shadow: var(--dashboard-shadow-raised);
     color: var(--white);
 }
@@ -566,8 +581,16 @@
     place-items: center;
 
     background:
-        radial-gradient(circle at center, rgba(255, 255, 255, 0.18), transparent 46%),
-        linear-gradient(145deg, rgba(0, 192, 184, 0.3), rgba(241, 157, 216, 0.16));
+        radial-gradient(
+            circle at center,
+            rgba(255, 255, 255, 0.18),
+            transparent 46%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(0, 192, 184, 0.3),
+            rgba(241, 157, 216, 0.16)
+        );
 }
 
 .dashboard-resume-icon {
@@ -605,7 +628,7 @@
     margin-bottom: var(--spacing-xl);
 
     color: rgba(255, 255, 255, 0.82);
-    font-size: 0.78rem;
+    font-size: var(--font-size-sm);
 }
 
 .dashboard-resume-card .dashboard-state {
@@ -646,7 +669,7 @@
     gap: var(--spacing-base);
     margin-bottom: var(--spacing-md);
 
-    font-size: 0.78rem;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 
@@ -713,7 +736,6 @@
     border-radius: var(--radius-xl);
 
     font: inherit;
-    font-size: 0.9rem;
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
@@ -812,7 +834,7 @@
     border: 1px solid transparent;
     border-radius: var(--radius-full);
 
-    font-size: 0.7rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     letter-spacing: 0.025em;
     line-height: 1;
@@ -885,7 +907,7 @@
     background: var(--white);
     color: var(--dashboard-text-soft);
 
-    font-size: 0.78rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
@@ -933,8 +955,16 @@
     overflow: hidden;
 
     background:
-        radial-gradient(circle at 85% 30%, rgba(255, 255, 255, 0.22), transparent 28%),
-        linear-gradient(135deg, var(--course-accent), var(--dashboard-indigo-dark));
+        radial-gradient(
+            circle at 85% 30%,
+            rgba(255, 255, 255, 0.22),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            var(--course-accent),
+            var(--dashboard-indigo-dark)
+        );
 }
 
 .dashboard-course-visual::after {
@@ -1009,7 +1039,7 @@
     overflow: hidden;
 
     color: var(--dashboard-text-soft);
-    font-size: 0.86rem;
+    font-size: var(--font-size-sm);
     line-height: 1.6;
 
     -webkit-box-orient: vertical;
@@ -1063,7 +1093,9 @@
     border-radius: var(--radius-4xl);
     background: linear-gradient(150deg, var(--dashboard-surface) 70%, #f3fbf7);
     box-shadow: var(--dashboard-shadow);
-    transition: border-color 160ms ease, box-shadow 160ms ease;
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease;
 }
 
 .dashboard-feedback-card:hover,
@@ -1093,7 +1125,7 @@
 
 .dashboard-feedback-rating {
     color: var(--dashboard-warning);
-    font-size: 0.9rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     white-space: nowrap;
 }
@@ -1129,7 +1161,7 @@
     border-radius: 999px;
     background: var(--dashboard-success-soft);
     color: var(--dashboard-success);
-    font-size: 0.88rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 
@@ -1157,7 +1189,7 @@
     margin-top: auto;
     padding-top: var(--spacing-base);
     border-top: 1px solid var(--dashboard-border);
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
 }
 
 .dashboard-feedback-card-footer time {
@@ -1205,7 +1237,11 @@
     border-radius: var(--radius-4xl);
 
     background:
-        radial-gradient(circle at 100% 0, rgba(241, 157, 216, 0.15), transparent 34%),
+        radial-gradient(
+            circle at 100% 0,
+            rgba(241, 157, 216, 0.15),
+            transparent 34%
+        ),
         #fcfbff;
     box-shadow: 0 var(--spacing-sm) var(--spacing-xl) rgba(61, 55, 111, 0.06);
 }
@@ -1278,7 +1314,7 @@
     margin-bottom: var(--spacing-xs);
 
     color: var(--dashboard-text-soft);
-    font-size: 0.7rem;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 
@@ -1286,7 +1322,7 @@
     margin: 0;
 
     color: var(--text-dark);
-    font-size: 0.82rem;
+    /* font-size: 0.82rem; */
     overflow-wrap: anywhere;
 }
 
@@ -1297,7 +1333,7 @@
     background: #eeeafd;
     color: var(--dashboard-indigo-dark);
 
-    font-size: 0.76rem;
+    /* font-size: 0.76rem; */
 }
 
 .dashboard-content-empty {
@@ -1364,7 +1400,10 @@
         left: 0;
         z-index: 110;
 
-        width: min(var(--learner-sidebar-width), calc(100vw - var(--spacing-5xl)));
+        width: min(
+            var(--learner-sidebar-width),
+            calc(100vw - var(--spacing-5xl))
+        );
         height: 100vh;
 
         box-shadow: var(--learner-shadow-md);
@@ -1444,7 +1483,7 @@
 
         background: var(--white);
         color: var(--text-dark);
-        font-size: 0.875rem;
+        font-size: var(--font-size-sm);
         font-weight: 600;
 
         cursor: pointer;
