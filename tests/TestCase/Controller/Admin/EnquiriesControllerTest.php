@@ -99,7 +99,7 @@ class EnquiriesControllerTest extends TestCase
 
         $this->get('/admin/enquiries');
 
-        $this->assertResponseCode(403);
+        $this->assertRedirect('/dashboard');
     }
 
     public function testAdminCanViewAllEnquiriesNewestFirst(): void

@@ -19,6 +19,11 @@ $adminLinks = [
         'url' => '/admin/learners',
         'icon' => 'fa-user-graduate',
     ],
+    'feedback' => [
+        'label' => 'Feedback',
+        'url' => '/admin/feedback',
+        'icon' => 'fa-star',
+    ],
     'enquiries' => [
         'label' => 'Enquiries',
         'url' => '/admin/enquiries',
