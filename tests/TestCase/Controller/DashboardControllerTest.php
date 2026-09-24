@@ -35,6 +35,7 @@ class DashboardControllerTest extends TestCase
         'app.Enrolments',
         'app.LessonProgress',
         'app.Certificates',
+        'app.CourseReviews',
     ];
 
     private Connection $connection;
@@ -90,10 +91,98 @@ class DashboardControllerTest extends TestCase
         $this->assertResponseContains('aria-current="page"');
         $this->assertResponseContains('href="/dashboard"');
         $this->assertResponseContains('<span>Dashboard</span>');
+        $this->assertResponseContains('<span>Feedback</span>');
+        $this->assertResponseContains('href="/feedback"');
         $this->assertResponseNotContains('href="#dashboard-overview"');
         $this->assertResponseNotContains('href="#dashboard-resume"');
         $this->assertResponseNotContains('href="#dashboard-courses"');
         $this->assertResponseNotContains('href="#dashboard-certificates"');
+    }
+
+    public function testDashboardLinksToFullFeedbackPage(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/dashboard');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="feedback-given"');
+        $this->assertResponseContains('View all feedback');
+        $this->assertResponseContains('href="/feedback"');
+        $this->assertResponseNotContains('Submit feedback');
+        $this->assertResponseNotContains('href="/courses/money-basics/feedback"');
+    }
+
+    public function testDashboardShowsOnlyCurrentLearnersFeedbackAndEditLink(): void
+    {
+        $this->connection->insert('course_reviews', [
+            'user_id' => self::LEARNER_ID,
+            'course_id' => 2,
+            'rating' => 4,
+            'review_text' => 'Clear lessons <script>alert(1)</script>',
+            'status' => 'pending',
+            'created' => '2026-09-10 10:00:00',
+            'modified' => '2026-09-10 10:00:00',
+        ]);
+        $this->connection->insert('course_reviews', [
+            'user_id' => self::OTHER_LEARNER_ID,
+            'course_id' => 2,
+            'rating' => 2,
+            'review_text' => 'Other learner private comment',
+            'status' => 'pending',
+            'created' => '2026-09-10 11:00:00',
+            'modified' => '2026-09-10 11:00:00',
+        ]);
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/dashboard');
+
+        $this->assertResponseOk();
+        $this->assertCount(1, $this->viewVariable('feedbackGiven'));
+        $this->assertResponseContains('View/edit feedback');
+        $this->assertResponseContains('Feedback submitted');
+        $this->assertResponseNotContains('Submit feedback');
+        $this->assertResponseContains('4 out of 5 stars');
+        $this->assertResponseContains('Clear lessons &lt;script&gt;alert(1)&lt;/script&gt;');
+        $this->assertResponseNotContains('Other learner private comment');
+    }
+
+    public function testDashboardPreviewsAtMostTwoMostRecentReviews(): void
+    {
+        $this->connection->insert('enrolments', [
+            'id' => 6,
+            'user_id' => self::LEARNER_ID,
+            'course_id' => 6,
+            'status' => 'completed',
+            'enrolled_at' => '2026-06-01 10:00:00',
+            'completed_at' => '2026-06-10 10:00:00',
+            'created' => '2026-06-01 10:00:00',
+            'modified' => '2026-06-10 10:00:00',
+        ]);
+        foreach ([
+            [2, 'Newest review', '2026-09-12 10:00:00'],
+            [4, 'Middle review', '2026-09-11 10:00:00'],
+            [6, 'Oldest review', '2026-09-10 10:00:00'],
+        ] as [$courseId, $comment, $created]) {
+            $this->connection->insert('course_reviews', [
+                'user_id' => self::LEARNER_ID,
+                'course_id' => $courseId,
+                'rating' => 4,
+                'review_text' => $comment,
+                'status' => 'pending',
+                'created' => $created,
+                'modified' => $created,
+            ]);
+        }
+
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/dashboard');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Newest review');
+        $this->assertResponseContains('Middle review');
+        $this->assertResponseNotContains('Oldest review');
+        $this->assertResponseContains('View all feedback');
     }
 
     public function testDashboardShowsOnlyEnrolledPublishedCoursesAndScopedProgress(): void

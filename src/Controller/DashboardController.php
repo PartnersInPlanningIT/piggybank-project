@@ -178,6 +178,19 @@ class DashboardController extends AppController
             }
         }
 
+        $feedbackGiven = $this->fetchTable('CourseReviews')
+            ->find()
+            ->where(['CourseReviews.user_id' => $userId])
+            ->innerJoinWith('Courses.Enrolments', function ($query) use ($userId) {
+                return $query->where([
+                    'Enrolments.user_id' => $userId,
+                    'Enrolments.status' => Enrolment::STATUS_COMPLETED,
+                ]);
+            })
+            ->contain(['Courses'])
+            ->orderBy(['CourseReviews.created' => 'DESC'])
+            ->toArray();
+
         $courseCount = count($courseCards);
         $overallProgressPercentage = $courseCount > 0
             ? (int)round($completedCourseCount / $courseCount * 100)
@@ -191,6 +204,7 @@ class DashboardController extends AppController
             'overallProgressPercentage',
             'featuredCourse',
             'certificates',
+            'feedbackGiven',
             'learningSince',
         ));
     }

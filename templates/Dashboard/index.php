@@ -10,6 +10,7 @@
  * @var int $overallProgressPercentage
  * @var array<string, mixed>|null $featuredCourse
  * @var list<array<string, mixed>> $certificates
+ * @var list<\App\Model\Entity\CourseReview> $feedbackGiven
  * @var \DateTimeInterface|null $learningSince
  */
 
@@ -18,6 +19,7 @@ $this->set('activeNav', 'dashboard');
 
 $courseCards = $courseCards ?? [];
 $certificates = $certificates ?? [];
+$feedbackGiven = $feedbackGiven ?? [];
 $featuredCourse = $featuredCourse ?? null;
 $completedCourseCount = max(0, (int)($completedCourseCount ?? 0));
 $courseCount = max(0, (int)($courseCount ?? count($courseCards)));
@@ -438,6 +440,53 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                     <p>Browse Courses and select “Enrol in course”. Your courses will then appear here.</p>
                 </div>
             <?php endif; ?>
+        </div>
+    </section>
+
+    <section
+        id="feedback-given"
+        class="dashboard-section dashboard-feedback-section"
+        aria-labelledby="feedback-given-title"
+    >
+        <div class="dashboard-shell">
+            <div class="dashboard-section-heading">
+                <div>
+                    <p class="dashboard-eyebrow">Your experience</p>
+                    <h2 id="feedback-given-title">Recent feedback</h2>
+                    <p>Your latest ratings and comments for completed courses.</p>
+                </div>
+                <?php if ($feedbackGiven !== []) : ?>
+                    <span class="dashboard-section-count">
+                        <?= h((string)count($feedbackGiven)) ?>
+                        <?= count($feedbackGiven) === 1 ? 'course rated' : 'courses rated' ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+
+            <?php if ($feedbackGiven !== []) : ?>
+                <div class="dashboard-feedback-grid">
+                    <?php foreach (array_slice($feedbackGiven, 0, 2) as $review) : ?>
+                        <?php
+                        $feedbackCourse = $review->course;
+                        ?>
+                        <?= $this->element('learner/feedback_card', compact('feedbackCourse', 'review')) ?>
+                    <?php endforeach; ?>
+                </div>
+            <?php else : ?>
+                <div class="dashboard-content-empty dashboard-feedback-empty" role="status">
+                    <div class="dashboard-empty-icon" aria-hidden="true">★</div>
+                    <h3><?= $completedCourseCount > 0 ? 'No feedback given yet' : 'No completed courses yet' ?></h3>
+                    <p><?= $completedCourseCount > 0
+                        ? 'You have not shared feedback yet. Your completed courses are ready on the Feedback page.'
+                        : 'Once you complete a course, you can share your experience here.' ?></p>
+                </div>
+            <?php endif; ?>
+
+            <div class="dashboard-feedback-view-all">
+                <?= $this->Html->link('View all feedback', '/feedback', [
+                    'class' => 'btn btn-outline-primary',
+                ]) ?>
+            </div>
         </div>
     </section>
 

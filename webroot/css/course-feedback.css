@@ -1,0 +1,212 @@
+.course-feedback-page {
+    width: min(100%, 48rem);
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.course-feedback-back {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    color: var(--dashboard-success);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.course-feedback-back:hover,
+.course-feedback-back:focus-visible {
+    text-decoration: underline;
+}
+
+.course-feedback-heading {
+    margin-bottom: 1.75rem;
+}
+
+.course-feedback-eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--dashboard-success);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.course-feedback-heading h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 700;
+}
+
+.course-feedback-heading > p:last-child {
+    margin: 0.65rem 0 0;
+    color: var(--dashboard-text-soft);
+}
+
+.course-feedback-card {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 1.25rem;
+    background: var(--dashboard-surface);
+    box-shadow: var(--dashboard-shadow);
+}
+
+.course-feedback-card-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+}
+
+.course-feedback-icon {
+    display: grid;
+    width: 2.7rem;
+    height: 2.7rem;
+    flex: none;
+    place-items: center;
+    border-radius: 0.75rem;
+    background: var(--dashboard-warning-soft);
+    color: var(--dashboard-warning);
+    font-size: 1.5rem;
+}
+
+.course-feedback-card-heading h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.course-feedback-card-heading p {
+    margin: 0;
+    color: var(--dashboard-text-soft);
+    font-size: 0.9rem;
+}
+
+.course-feedback-saved {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.7rem;
+    background: var(--dashboard-success-soft);
+    color: var(--dashboard-success);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.course-feedback-rating {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.course-feedback-rating legend,
+.course-feedback-form .input label {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+}
+
+.course-feedback-rating legend span {
+    color: var(--bs-danger);
+}
+
+.course-feedback-rating-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.course-feedback-rating-choice {
+    position: relative;
+}
+
+.course-feedback-rating-choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.course-feedback-rating-choice label {
+    display: inline-flex;
+    min-height: 2.8rem;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--dashboard-border);
+    border-radius: 0.7rem;
+    background: var(--dashboard-surface);
+    cursor: pointer;
+}
+
+.course-feedback-rating-choice label span {
+    color: #9c7d30;
+}
+
+.course-feedback-rating-choice input:checked + label {
+    border-color: var(--dashboard-success);
+    background: var(--dashboard-success-soft);
+    color: var(--dashboard-success);
+    font-weight: 700;
+}
+
+.course-feedback-rating-choice input:focus-visible + label {
+    outline: 3px solid var(--dashboard-success);
+    outline-offset: 2px;
+}
+
+.course-feedback-form .input {
+    margin-bottom: 1.5rem;
+}
+
+.course-feedback-form textarea {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--dashboard-border);
+    border-radius: 0.7rem;
+    background: var(--dashboard-surface);
+    color: var(--text-dark);
+    resize: vertical;
+}
+
+.course-feedback-form textarea:focus-visible {
+    border-color: var(--dashboard-success);
+    outline: 2px solid var(--dashboard-success);
+    outline-offset: 2px;
+}
+
+.course-feedback-error,
+.course-feedback-form .error-message {
+    margin: 0.5rem 0 0;
+    color: var(--bs-danger-text-emphasis);
+    font-size: 0.9rem;
+}
+
+.course-feedback-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--dashboard-border);
+}
+
+.course-feedback-delete {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--dashboard-border);
+    text-align: right;
+}
+
+@media (max-width: 36rem) {
+    .course-feedback-rating-choice {
+        flex: 1 1 calc(50% - 0.6rem);
+    }
+
+    .course-feedback-rating-choice label {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .course-feedback-actions {
+        flex-direction: column-reverse;
+    }
+}

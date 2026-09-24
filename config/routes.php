@@ -62,6 +62,7 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/privacy-policy', ['controller' => 'Pages', 'action' => 'display', 'privacy-policy']);
         $builder->connect('/terms-and-conditions', ['controller' => 'Pages', 'action' => 'display', 'terms-and-conditions']);
         $builder->connect('/dashboard', ['controller' => 'Dashboard', 'action' => 'index']);
+        $builder->connect('/feedback', ['controller' => 'CourseFeedback', 'action' => 'index']);
         $builder->connect('/admin/notifications', ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => 'index']);
         foreach (['preview', 'send'] as $action) {
             $builder->connect('/admin/notifications/' . $action, ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => $action]);
@@ -88,6 +89,16 @@ return function (RouteBuilder $routes): void {
             ]
         );
         $builder->connect('/courses', ['controller' => 'Courses', 'action' => 'index']);
+        $builder->connect(
+            '/courses/{courseSlug}/feedback',
+            ['controller' => 'CourseFeedback', 'action' => 'edit'],
+            ['pass' => ['courseSlug']]
+        );
+        $builder->connect(
+            '/courses/{courseSlug}/feedback/delete',
+            ['controller' => 'CourseFeedback', 'action' => 'delete'],
+            ['pass' => ['courseSlug']]
+        );
         $builder->connect(
             '/courses/{courseSlug}/enrol',
             [
