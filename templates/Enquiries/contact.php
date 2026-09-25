@@ -30,11 +30,11 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
             </div>
 
             <div class="col-lg-7">
-                <div class="feature-card">
+                <div class="feature-card" style="text-align: left;">
                     <?= $this->Form->create($enquiry, ['class' => 'auth-form']) ?>
                     <div class="form-grid">
                             <?= $this->Form->control('full_name', [
-                                'label' => ['text' => 'Full name', 'class' => 'form-label'],
+                                'label' => ['text' => 'Full name', 'class' => 'form-label text-start'],
                                 'class' => 'form-control',
                                 'placeholder' => 'Enter your full name',
                                 'value' => $enquiry['full_name'],
