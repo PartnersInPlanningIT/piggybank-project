@@ -7,7 +7,7 @@
 ?>
 <article class="dashboard-feedback-card <?= $review ? 'is-submitted' : 'is-awaiting' ?>">
     <div class="dashboard-feedback-card-heading">
-        <h3><?= h((string)$feedbackCourse->title) ?></h3>
+        <h2><?= h((string)$feedbackCourse->title) ?></h2>
         <?php if ($review) : ?>
             <span class="dashboard-feedback-rating" role="img"
                 aria-label="<?= h((string)$review->rating) ?> out of 5 stars">

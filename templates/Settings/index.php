@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\User $learner
@@ -46,7 +47,7 @@ $initials = $initials !== '' ? $initials : 'L';
         ]) ?>
 
         <div class="settings-profile-grid">
-            <aside class="settings-avatar-column" aria-label="Profile photo">
+            <div class="settings-avatar-column" aria-label="Profile photo">
                 <div class="settings-avatar">
                     <?php if ($avatarPath !== '') : ?>
                         <?= $this->Html->image($avatarPath, [
@@ -68,7 +69,7 @@ $initials = $initials !== '' ? $initials : 'L';
                     'class' => 'form-control',
                 ]) ?>
                 <p class="settings-field-help">PNG or JPEG, up to 2 MB.</p>
-            </aside>
+            </div>
 
             <div class="settings-fields">
                 <div class="settings-form-row">

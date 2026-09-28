@@ -363,19 +363,20 @@
     letter-spacing: 0.08em;
 }
 
-.course-hero-card-content h3 {
-    margin: 8px 0 10px;
-
-    font-size: 1.4rem;
-    line-height: 1.2;
-}
-
-.course-hero-card-content p {
+.course-hero-card-content {
     margin: 0;
 
     color: var(--text-muted);
     font-size: var(--font-size-sm);
     line-height: 1.55;
+}
+
+.course-hero-card-title {
+    margin: 8px 0 10px;
+
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1.2;
 }
 
 .mini-progress-label {
