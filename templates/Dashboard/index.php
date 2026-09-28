@@ -534,6 +534,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                     <p class="dashboard-eyebrow">Your achievements</p>
                     <h2 id="certificates-title">Certificates</h2>
                     <p>Keep a record of the courses you have successfully completed.</p>
+                    <?= $this->Html->link('View all certificates', ['controller' => 'Certificates', 'action' => 'index']) ?>
                 </div>
                 <?php if ($certificates !== []) : ?>
                     <span class="dashboard-section-count">
@@ -563,7 +564,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                             </div>
                             <div class="dashboard-certificate-copy">
                                 <p class="dashboard-card-kicker">Course certificate</p>
-                                <h3><?= h((string)$certificateCourse->title) ?></h3>
+                                <h3><?= $this->Html->link((string)$certificateCourse->title, ['controller' => 'Certificates', 'action' => 'view', $certificate->id]) ?></h3>
                                 <dl>
                                     <?php if ($certificateCode !== '') : ?>
                                         <div>

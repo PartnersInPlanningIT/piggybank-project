@@ -94,6 +94,11 @@ return function (RouteBuilder $routes): void {
             ]
         );
         $builder->connect('/courses', ['controller' => 'Courses', 'action' => 'index']);
+        $builder->connect('/certificates', ['controller' => 'Certificates', 'action' => 'index']);
+        $builder->connect('/certificates/{id}/download', ['controller' => 'Certificates', 'action' => 'download'], ['pass' => ['id'], 'id' => '\d+']);
+        $builder->connect('/certificates/{id}', ['controller' => 'Certificates', 'action' => 'view'], ['pass' => ['id'], 'id' => '\d+']);
+        $builder->connect('/courses/{courseSlug}/completion', ['controller' => 'Certificates', 'action' => 'completion'], ['pass' => ['courseSlug']]);
+        $builder->connect('/courses/{courseSlug}/certificate', ['controller' => 'Certificates', 'action' => 'generate'], ['pass' => ['courseSlug']]);
         $builder->connect(
             '/courses/{courseSlug}/feedback',
             ['controller' => 'CourseFeedback', 'action' => 'edit'],
@@ -472,6 +477,9 @@ return function (RouteBuilder $routes): void {
         ], [
             'pass' => ['id'],
             'id' => '\d+',
+        ]);
+        $builder->connect('/admin/manage-content/certificate-template', [
+            'prefix' => 'Admin', 'controller' => 'CertificateTemplates', 'action' => 'edit',
         ]);
         $builder->connect('/admin/manage-content', [
             'plugin' => 'ContentBlocks',

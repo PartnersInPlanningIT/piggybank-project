@@ -22,6 +22,7 @@ class NotificationsControllerTest extends TestCase
         'app.Users', 'app.CourseCategories', 'app.Courses', 'app.Enrolments',
         'app.Notifications', 'app.NotificationRecipients', 'app.NotificationRateLimits',
         'app.CourseReviews', 'app.Certificates', 'app.Enquiries',
+        'app.Lessons', 'app.LessonProgress', 'app.Quizzes', 'app.QuizAttempts',
     ];
 
     protected function setUp(): void
@@ -300,10 +301,15 @@ class NotificationsControllerTest extends TestCase
 
     public function testCertificateCreatesExactlyOneNotification(): void
     {
-        $this->getTableLocator()->get('Enrolments')->updateAll(['status' => 'completed'], ['id' => 1]);
+        $db = ConnectionManager::get('test');
+        $this->getTableLocator()->get('Enrolments')->updateAll(['status' => 'completed', 'completed_at' => '2026-09-28 10:00:00'], ['id' => 1]);
+        $db->insert('lessons', ['id' => 1, 'course_id' => 1, 'title' => 'Required lesson', 'slug' => 'required', 'status' => 'published', 'display_order' => 1]);
+        $db->insert('lesson_progress', ['enrolment_id' => 1, 'course_id' => 1, 'lesson_id' => 1, 'status' => 'completed']);
+        $db->insert('quizzes', ['id' => 1, 'course_id' => 1, 'title' => 'Final quiz', 'slug' => 'final', 'quiz_type' => 'course_final', 'status' => 'published', 'pass_percentage' => 80]);
+        $db->insert('quiz_attempts', ['id' => 1, 'quiz_id' => 1, 'course_id' => 1, 'enrolment_id' => 1, 'attempt_number' => 1, 'quiz_title_snapshot' => 'Final quiz', 'pass_percentage_snapshot' => 80, 'status' => 'submitted', 'question_count' => 1, 'correct_count' => 1, 'possible_points' => 1, 'earned_points' => 1, 'score_percentage' => 100, 'passed' => 1, 'submitted_at' => '2026-09-28 10:00:00', 'started_at' => '2026-09-28 09:00:00', 'modified' => '2026-09-28 10:00:00']);
         $table = $this->getTableLocator()->get('Certificates');
-        $table->issueForEnrolment(1);
-        $table->issueForEnrolment(1);
+        $table->issueForEnrolment(1, self::LEARNER);
+        $table->issueForEnrolment(1, self::LEARNER);
         $notifications = $this->getTableLocator()->get('Notifications')->find()->where(['kind' => 'certificate']);
         $this->assertSame(1, $notifications->count());
     }

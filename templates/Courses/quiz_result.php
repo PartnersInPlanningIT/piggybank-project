@@ -15,6 +15,7 @@
 
 $this->Html->css('course-content', ['block' => true]);
 $this->Html->css('course-quiz', ['block' => true]);
+$this->Html->css('certificates', ['block' => true]);
 
 $this->assign('title', 'Quiz result');
 $this->set('courseContentLayout', true);
@@ -99,6 +100,15 @@ $passed = (bool)$attempt->passed;
 
         </header>
 
+
+        <?php if ($passed && $enrolment->status === 'completed' && $completedLessonCount === $lessonCount): ?>
+            <section class="quiz-completion-notice" aria-labelledby="course-completed-title">
+                <h2 id="course-completed-title">Course completed!</h2>
+                <p>You completed all lessons and passed the final quiz for <strong><?= h($course->title) ?></strong>.</p>
+                <p>Completed on <?= h($enrolment->completed_at?->format('j F Y')) ?>. Your certificate is ready.</p>
+                <?= $this->Html->link(__('View achievement'), ['controller' => 'Certificates', 'action' => 'completion', $course->slug], ['class' => 'achievement-button']) ?>
+            </section>
+        <?php endif; ?>
 
         <section class="quiz-result-answers">
 
@@ -256,10 +266,11 @@ $passed = (bool)$attempt->passed;
                 <span></span>
 
                 <?= $this->Html->link(
-                    __('Finish course 🎉'),
+                    __('View course completion'),
                     [
-                        'controller' => 'Courses',
-                        'action' => 'index',
+                        'controller' => 'Certificates',
+                        'action' => 'completion',
+                        $course->slug,
                     ],
                     [
                         'class' => 'button button-primary',

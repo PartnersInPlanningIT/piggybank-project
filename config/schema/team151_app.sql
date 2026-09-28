@@ -1,6 +1,6 @@
 -- The Piggy Bank Project - canonical MySQL/MariaDB schema.
 -- This is the single application schema; the duplicate legacy files were retired.
--- Includes all application migrations through 20260928020000 (AddLastLessonToEnrolments).
+-- Includes all application migrations through 20260928030000 (AddCertificateTemplateContentBlock).
 -- The migration ledger below marks these changes as applied on a fresh import.
 -- Keep using `php bin/cake.php migrations migrate` for future upgrades.
 --
@@ -969,6 +969,7 @@ VALUES
     (20260921010000, 'CreateNotifications', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
     (20260928010000, 'ExpandNotifications', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
     (20260928020000, 'AddLastLessonToEnrolments', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260928030000, 'AddCertificateTemplateContentBlock', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
     (20230402063959, 'ContentBlocksMigration', 'ContentBlocks', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
 
 -- ---------------------------------------------------------------------------
@@ -1008,6 +1009,16 @@ VALUES (
     'Email Content', 'email-signature', 'Email Signature',
     'Signature appended below enquiry replies and password reset emails.',
     'html', '<p>Kind regards,</p><p><strong>Piggy Bank Project Support</strong></p>',
+    NULL, CURRENT_TIMESTAMP
+);
+
+-- Certificate template defaults, shared by the HTML and PDF renderers.
+INSERT INTO `content_blocks`
+    (`parent`, `slug`, `label`, `description`, `type`, `value`, `previous_value`, `modified`)
+VALUES (
+    'Certificate Template', 'certificate-template', 'Course completion certificate',
+    'Approved branding and wording used on certificate pages and downloaded PDFs.',
+    'text', '{"brand":"The Piggy Bank Project","eyebrow":"CELEBRATING YOUR ACHIEVEMENT","title":"Certificate of completion","award_text":"This certificate is awarded to","completion_text":"for completing all course content and successfully passing the final quiz for","date_label":"Completion date","code_label":"Certificate code","footer":"Knowledge today. Confidence for tomorrow."}',
     NULL, CURRENT_TIMESTAMP
 );
 

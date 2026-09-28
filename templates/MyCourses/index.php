@@ -28,6 +28,9 @@ $this->set('activeNav', 'dashboard');
                 <?= $this->element('learner/course_cards', compact('courseCards')) ?>
             <?php endif; ?>
             <div class="dashboard-course-list-link">
+                <?= $this->Html->link('My certificates', ['controller' => 'Certificates', 'action' => 'index'], [
+                    'class' => 'dashboard-button dashboard-button--secondary',
+                ]) ?>
                 <?= $this->Html->link('Browse courses', ['controller' => 'Courses', 'action' => 'index'], [
                     'class' => 'dashboard-button dashboard-button--secondary',
                 ]) ?>

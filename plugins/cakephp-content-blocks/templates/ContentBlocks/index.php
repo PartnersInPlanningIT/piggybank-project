@@ -4,10 +4,17 @@
  * @var iterable<\ContentBlocks\Model\Entity\ContentBlock> $educationalResources
  * @var iterable<\ContentBlocks\Model\Entity\ContentBlock> $emailContent
  * @var iterable<\ContentBlocks\Model\Entity\ContentBlock> $globalWebsiteContent
+ * @var \ContentBlocks\Model\Entity\ContentBlock|null $certificateTemplate
  */
 $this->assign('title', 'Manage Content');
 
 $contentSections = [
+    [
+        'title' => 'Certificate Template',
+        'description' => 'Shared wording used on course completion certificates and PDF downloads.',
+        'items' => [$certificateTemplate],
+        'editUrl' => '/admin/manage-content/certificate-template',
+    ],
     [
         'title' => 'Email Content',
         'description' => 'Reusable content that is added to emails sent by the application.',
@@ -24,7 +31,7 @@ $contentSections = [
 <div class="container-lg section-padding">
     <h1 class="admin-header">Manage Content</h1>
     <p class="text-muted admin-subtitle">
-        Adjust reusable email content and global website content from one place.
+        Adjust certificate wording, reusable email content and global website content from one place.
     </p>
 
     <?php foreach ($contentSections as $section) : ?>
@@ -46,22 +53,24 @@ $contentSections = [
                     <?php foreach ($section['items'] as $contentBlock) : ?>
                         <?php $hasContent = true; ?>
                         <tr>
-                            <td class="text-strong"><?= h($contentBlock->label) ?></td>
-                            <td><?= h($contentBlock->description) ?></td>
+                            <td class="text-strong"><?= h($contentBlock?->label ?? 'Course completion certificate') ?></td>
+                            <td><?= h(isset($section['editUrl'])
+                                ? 'Organisation name and approved wording displayed on certificates and PDF downloads.'
+                                : $contentBlock->description) ?></td>
                             <td>
-                                <?= h($contentBlock->modified->i18nFormat(
+                                <?= h($contentBlock?->modified?->i18nFormat(
                                     'dd/MM/yyyy HH:mm',
                                     'Australia/Melbourne',
-                                )) ?>
+                                ) ?? 'Not edited yet') ?>
                             </td>
                             <td>
                                 <div class="action-buttons">
                                     <?= $this->Html->link(
                                         __('Edit'),
-                                        ['action' => 'edit', $contentBlock->id],
+                                        $section['editUrl'] ?? ['action' => 'edit', $contentBlock->id],
                                         ['class' => 'btn btn-primary btn-sm'],
                                     ) ?>
-                                    <?php if (!empty($contentBlock->previous_value)) : ?>
+                                    <?php if (!isset($section['editUrl']) && !empty($contentBlock->previous_value)) : ?>
                                         <?= $this->Form->postLink(
                                             __('Restore'),
                                             ['action' => 'restore', $contentBlock->id],

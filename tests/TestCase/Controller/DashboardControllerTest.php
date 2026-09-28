@@ -360,6 +360,17 @@ class DashboardControllerTest extends TestCase
         $this->assertNull($this->getTableLocator()->get('Enrolments')->get(1)->last_lesson_id);
     }
 
+    public function testOpeningLaterLessonDoesNotCompleteSkippedLessons(): void
+    {
+        $this->connection->update('lesson_progress', ['status' => 'not_started', 'completed_at' => null], ['enrolment_id' => 1, 'lesson_id' => 1]);
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/courses/money-basics/build-a-budget');
+        $this->assertResponseOk();
+        $progress = $this->fetchTable('LessonProgress')->find()->where(['enrolment_id' => 1, 'lesson_id' => 1])->firstOrFail();
+        $this->assertSame('not_started', $progress->status);
+        $this->assertNull($progress->completed_at);
+    }
+
     public function testNewLearnerStartsAtFirstPublishedLesson(): void
     {
         $this->loginAs(self::EMPTY_LEARNER_ID);

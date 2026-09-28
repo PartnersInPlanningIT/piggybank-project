@@ -5,6 +5,7 @@ namespace App\Model\Table;
 
 use App\Model\Entity\Certificate;
 use App\Model\Entity\Enrolment;
+use Cake\Database\Expression\IdentifierExpression;
 use Cake\I18n\DateTime;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
@@ -51,12 +52,13 @@ class CertificatesTable extends Table
      */
     public function issueForEnrolment(
         int $enrolmentId,
+        string $learnerId,
         ?DateTime $issuedAt = null,
     ): Certificate {
         $enrolment = $this->Enrolments
             ->find()
-            ->select(['id', 'status'])
-            ->where(['Enrolments.id' => $enrolmentId])
+            ->where(['Enrolments.id' => $enrolmentId, 'Enrolments.user_id' => $learnerId])
+            ->innerJoinWith('Users', fn($query) => $query->where(['Users.role' => 'learner']))
             ->firstOrFail();
 
         if ($enrolment->status !== Enrolment::STATUS_COMPLETED) {
@@ -73,6 +75,8 @@ class CertificatesTable extends Table
         if ($existing) {
             return $existing;
         }
+
+        $this->assertEligible($enrolment);
 
         do {
             $certificateCode = 'PBP-' . strtoupper(bin2hex(random_bytes(12)));
@@ -103,6 +107,66 @@ class CertificatesTable extends Table
             }
 
             throw $exception;
+        }
+    }
+
+    /** All currently published lessons need explicit completion for this enrolment. */
+    public function hasCompletedContent(Enrolment $enrolment): bool
+    {
+        $lessonIds = $this->Enrolments->Courses->Lessons->find()
+            ->select(['id'])
+            ->where(['Lessons.course_id' => $enrolment->course_id, 'Lessons.status' => 'published'])
+            ->all()->extract('id')->toList();
+        if ($lessonIds === []) {
+            return false;
+        }
+
+        $completed = $this->Enrolments->LessonProgress->find()
+            ->where([
+                'enrolment_id' => $enrolment->id,
+                'course_id' => $enrolment->course_id,
+                'lesson_id IN' => $lessonIds,
+                'status' => 'completed',
+            ])->count();
+
+        return $completed === count($lessonIds);
+    }
+
+    /** Validate stored progress and the required final quiz, never request-supplied results. */
+    public function assertEligible(Enrolment $enrolment): void
+    {
+        if (
+            $enrolment->status !== Enrolment::STATUS_COMPLETED ||
+            !$enrolment->completed_at || !$this->hasCompletedContent($enrolment)
+        ) {
+            throw new InvalidArgumentException('Complete all course lessons before receiving a certificate.');
+        }
+
+        $attempt = $this->Enrolments->QuizAttempts->find()
+            ->innerJoinWith('Quizzes', function ($query) use ($enrolment) {
+                return $query->where([
+                    'Quizzes.course_id' => $enrolment->course_id,
+                    'Quizzes.quiz_type' => 'course_final',
+                    'Quizzes.status' => 'published',
+                ]);
+            })
+            ->where([
+                'QuizAttempts.enrolment_id' => $enrolment->id,
+                'QuizAttempts.course_id' => $enrolment->course_id,
+                'QuizAttempts.status' => 'submitted',
+                'QuizAttempts.passed' => true,
+                'QuizAttempts.submitted_at IS NOT' => null,
+                'QuizAttempts.question_count >' => 0,
+                'QuizAttempts.possible_points >' => 0,
+                'QuizAttempts.pass_percentage_snapshot >=' => 0,
+                'QuizAttempts.pass_percentage_snapshot <=' => 100,
+            ])
+            ->where(fn($exp) => $exp->gte('QuizAttempts.score_percentage', new IdentifierExpression(
+                'QuizAttempts.pass_percentage_snapshot',
+            )))
+            ->first();
+        if (!$attempt) {
+            throw new InvalidArgumentException('Pass the required final quiz before receiving a certificate.');
         }
     }
 

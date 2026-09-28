@@ -84,6 +84,13 @@ class ContentBlocksController extends AppController
 
         $this->set(compact('emailContent'));
 
+        $certificateTemplate = $this->ContentBlocks->find()
+            ->select(['id', 'label', 'description', 'modified'])
+            ->where(['slug' => \App\Service\CertificateTemplateService::SLUG])
+            ->first();
+
+        $this->set(compact('certificateTemplate'));
+
         $globalWebsiteContent = $this->ContentBlocks->find()
             ->where(['parent' => 'Global Website Content'])
             ->orderByAsc('id')
@@ -109,6 +116,10 @@ class ContentBlocksController extends AppController
         }
 
         $contentBlock = $this->ContentBlocks->get($id, contain: []);
+
+        if ($contentBlock->slug === \App\Service\CertificateTemplateService::SLUG) {
+            return $this->redirect('/admin/manage-content/certificate-template');
+        }
 
         if ($this->request->is(['patch', 'post', 'put'])) {
             if ($contentBlock->type === 'image') {
@@ -355,6 +366,10 @@ class ContentBlocksController extends AppController
 
         $this->request->allowMethod(['post', 'delete']);
         $contentBlock = $this->ContentBlocks->get($id);
+
+        if ($contentBlock->slug === \App\Service\CertificateTemplateService::SLUG) {
+            return $this->redirect('/admin/manage-content/certificate-template');
+        }
 
         // Restore previous_value to value, then clear the previous_value field
         $contentBlock->value = $contentBlock->previous_value;

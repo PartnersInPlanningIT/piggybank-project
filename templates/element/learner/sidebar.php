@@ -17,6 +17,11 @@ $learnerLinks = [
         'url' => '/my-courses',
         'icon' => 'fa-book-open',
     ],
+    'certificates' => [
+        'label' => 'My certificates',
+        'url' => '/certificates',
+        'icon' => 'fa-award',
+    ],
     'feedback' => [
         'label' => 'Feedback',
         'url' => '/feedback',
