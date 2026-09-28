@@ -133,10 +133,6 @@ $this->Html->css('settings', ['block' => true]);
             <?= $this->Form->button('Update password', [
                 'type' => 'submit',
                 'class' => 'btn btn-primary',
-                'disabled' => true,
-                'aria-disabled' => 'true',
-                'title' => 'Password updates will be enabled after the secure save process is added.',
-                // TODO: Follow up with Liam what the secure save process is and when it will be added. Remove the disabled attribute when that is implemented.
             ]) ?>
         </div>
 
