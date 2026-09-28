@@ -113,6 +113,9 @@ $normaliseState = static function (mixed $state): string {
                     </div>
 
                     <div class="dashboard-course-footer">
+                        <?php if ($state === 'completed') : ?>
+                            <?= $this->Html->link('View achievement', ['controller' => 'Certificates', 'action' => 'completion', $course->slug], ['class' => 'dashboard-button dashboard-button--secondary dashboard-button--full']) ?>
+                        <?php endif; ?>
                         <?php if (!$card['is_available'] || $lessonCount === 0) : ?>
                             <span
                                 class="dashboard-button dashboard-button--disabled"

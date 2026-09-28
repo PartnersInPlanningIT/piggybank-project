@@ -373,75 +373,6 @@ class CoursesController extends AppController
         }
 
         /*
- * ---------------------------------------------------------
- * COMPLETE EARLIER LESSONS
- * ---------------------------------------------------------
- *
- * Navigating forward through the course implies that the
- * learner has progressed past all earlier lessons.
-
- * Navigating backwards does not change already-completed
- * lessons.
- */
-
-        $currentLessonIndex = null;
-
-        foreach ($lessons as $index => $lesson) {
-            if ($lesson->id === $currentLesson->id) {
-                $currentLessonIndex = $index;
-                break;
-            }
-        }
-
-        if ($currentLessonIndex !== null) {
-            $lessonProgressTable = $this->Courses
-                ->Enrolments
-                ->LessonProgress;
-
-            $now = new \Cake\I18n\DateTime();
-
-            for ($index = 0; $index < $currentLessonIndex; $index++) {
-                $previousLesson = $lessons[$index];
-
-                $previousProgress =
-                    $progressByLesson[$previousLesson->id] ?? null;
-
-                /*
-                 * Create missing progress rows for lessons that
-                 * were skipped via the sidebar.
-                 */
-                if (!$previousProgress) {
-                    $previousProgress = $lessonProgressTable->newEntity([
-                        'enrolment_id' => $enrolment->id,
-                        'lesson_id' => $previousLesson->id,
-                        'course_id' => $course->id,
-                        'status' => 'completed',
-                        'resume_offset_seconds' => 0,
-                        'started_at' => $now,
-                        'last_accessed_at' => $now,
-                        'completed_at' => $now,
-                    ]);
-                } elseif ($previousProgress->status !== 'completed') {
-                    /*
-                     * Existing earlier lessons are promoted to
-                     * completed.
-                     */
-                    $previousProgress->status = 'completed';
-                    $previousProgress->started_at ??= $now;
-                    $previousProgress->last_accessed_at = $now;
-                    $previousProgress->completed_at ??= $now;
-                }
-
-                $lessonProgressTable->saveOrFail(
-                    $previousProgress
-                );
-
-                $progressByLesson[$previousLesson->id] =
-                    $previousProgress;
-            }
-        }
-
-        /*
          * Track access to the current lesson.
          */
         $currentProgress = $progressByLesson[$currentLesson->id] ?? null;
@@ -734,7 +665,8 @@ class CoursesController extends AppController
             );
 
             return $this->redirect([
-                'action' => 'content',
+                'controller' => 'Certificates',
+                'action' => 'completion',
                 $course->slug,
             ]);
         }
@@ -924,6 +856,10 @@ class CoursesController extends AppController
          * Load the published course and the current learner's
          * active enrolment.
          */
+        if (!$this->hasRole(User::ROLE_LEARNER)) {
+            throw new ForbiddenException(__('Only learners can submit a course quiz.'));
+        }
+
         $course = $this->Courses
             ->find()
             ->where([
@@ -1011,6 +947,17 @@ class CoursesController extends AppController
         }
 
         $quiz = $attempt->quiz;
+        if (
+            !$quiz || $quiz->quiz_type !== 'course_final' || $quiz->status !== 'published' ||
+            (int)$quiz->course_id !== (int)$course->id || empty($quiz->quiz_questions) ||
+            $attempt->pass_percentage_snapshot === null ||
+            !$this->fetchTable('Certificates')->hasCompletedContent($enrolment)
+        ) {
+            $this->Flash->warning(__('Complete all lessons and the available final quiz to finish this course.'));
+
+            return $this->redirect(['action' => 'content', $course->slug]);
+        }
+
         $answers = $this->request->getData('answers');
 
         if (!is_array($answers)) {
@@ -1106,7 +1053,8 @@ class CoursesController extends AppController
                     $quizAttemptsTable,
                     $attempt,
                     $quiz,
-                    $enrolment
+                    $enrolment,
+                    $userId
                 ) {
                     $correctCount = 0;
                     $earnedPoints = 0.0;
@@ -1186,8 +1134,8 @@ class CoursesController extends AppController
                     $passPercentage =
                         (float)$attempt->pass_percentage_snapshot;
 
-                    $passed =
-                        $scorePercentage >= $passPercentage;
+                    $passed = $possiblePoints > 0 && $passPercentage >= 0 && $passPercentage <= 100
+                        && $scorePercentage >= $passPercentage;
 
                     $attempt->status = 'submitted';
                     $attempt->question_count =
@@ -1210,7 +1158,7 @@ class CoursesController extends AppController
                      */
                     if ($passed) {
                         $enrolment->status = 'completed';
-                        $enrolment->completed_at = $now;
+                        $enrolment->completed_at ??= $now;
                         $enrolment->last_accessed_at = $now;
 
                         $quizAttemptsTable
@@ -1227,6 +1175,7 @@ class CoursesController extends AppController
                             ->Certificates
                             ->issueForEnrolment(
                                 (int)$enrolment->id,
+                                (string)$userId,
                                 $now,
                             );
                     }

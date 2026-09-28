@@ -23,6 +23,14 @@ class ContentBlocksSeed extends BaseSeed
     public function run(): void
     {
         $data = [
+            [
+                'parent' => 'Certificate Template',
+                'slug' => 'certificate-template',
+                'label' => 'Course completion certificate',
+                'description' => 'Approved branding and wording used on certificate pages and downloaded PDFs.',
+                'type' => 'text',
+                'value' => json_encode((new \App\Service\CertificateTemplateService())->defaults(), JSON_UNESCAPED_UNICODE),
+            ],
             // Global Website Content
             [
                 'parent' => 'Global Website Content',

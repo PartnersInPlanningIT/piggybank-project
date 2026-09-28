@@ -5,8 +5,8 @@
 Use `config/schema/team151_app.sql` as the single application schema and `team151_app` as the database name
 in `config/app_local.php` (or `DATABASE_URL`). The duplicate legacy schema files have been retired.
 
-The SQL file includes all 19 application migrations through `20260928020000_AddLastLessonToEnrolments`, including
-notification tables, email preferences, lesson resume bookmarks, private feedback replies, and the default email signature. Its migration
+The SQL file includes all 20 application migrations through `20260928030000_AddCertificateTemplateContentBlock`, including
+notification tables, email preferences, lesson resume bookmarks, private feedback replies, the email signature and certificate template. Its migration
 ledger records those versions as applied, so importing it gives a current schema immediately.
 
 For a fresh local database, run `composer run-schema`. This imports the complete schema, checks for any newer
@@ -27,6 +27,16 @@ Each visit saves `enrolments.last_lesson_id` for the signed-in learner, includin
 Legacy records without a bookmark fall back to lesson access timestamps, then the first incomplete lesson.
 Equal legacy timestamps use lesson order as a deterministic fallback; subsequent visits record the exact lesson.
 Unpublished or removed bookmarks are ignored, and all resume lookups remain scoped to the current learner's enrolment.
+
+## Certificate template (US10.3)
+
+Administrators can open **Manage content > Edit certificate template** to edit eight plain-text branding and wording
+fields with an example preview. Save applies the whole template together. Learner names, course titles, completion dates
+and certificate codes remain system-controlled. Blank, invalid and overlong fields are rejected; HTML and scripts are removed.
+
+The template is stored in the `certificate-template` content block and used by both certificate pages and PDF downloads.
+Saved wording applies when any existing or new certificate is viewed or downloaded; previously downloaded PDFs do not change.
+The migration and seed preserve existing customised wording. Run `php bin/cake.php migrations migrate` when upgrading.
 
 ## Getting started
 
