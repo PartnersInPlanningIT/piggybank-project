@@ -38,6 +38,7 @@ class CertificatesTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->addBehavior('LearningNotifications');
 
         $this->belongsTo('Enrolments', [
             'foreignKey' => 'enrolment_id',

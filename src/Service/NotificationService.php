@@ -16,9 +16,9 @@ class NotificationService
     /** Resolve and freeze recipients before the administrator confirms delivery. */
     public function preview(array $data, string $senderId): array
     {
-        $title = trim((string)($data['title'] ?? ''));
-        $body = trim((string)($data['body'] ?? ''));
-        $audience = (string)($data['audience'] ?? '');
+        $title = is_string($data['title'] ?? null) ? trim($data['title']) : '';
+        $body = is_string($data['body'] ?? null) ? trim($data['body']) : '';
+        $audience = is_string($data['audience'] ?? null) ? $data['audience'] : '';
         if ($title === '' || mb_strlen($title) > 180 || $body === '' || mb_strlen($body) > 10000) {
             throw new InvalidArgumentException(
                 'Enter a title (up to 180 characters) and message (up to 10,000 characters).',
@@ -89,17 +89,82 @@ class NotificationService
             if ($notifications->exists(['id' => $draft['id']])) {
                 return;
             }
+            $ids = array_column($draft['recipients'], 'id');
+            $users = $this->fetchTable('Users')->find()->where(['id IN' => $ids, 'role' => 'learner'])
+                ->all()->indexBy('id')->toArray();
+            if (count($users) !== count($ids)) {
+                throw new InvalidArgumentException(
+                    'The recipient list has changed. Please return to compose and preview again.',
+                );
+            }
+            if (
+                empty($draft['event_key']) &&
+                !(new NotificationRateLimiter())->take('sender:' . $draft['sender_id'], 5, 60)
+            ) {
+                throw new InvalidArgumentException('Sending limit reached. Please wait a minute before sending again.');
+            }
             $data = array_intersect_key($draft, array_flip([
                 'id', 'sender_id', 'title', 'body', 'audience', 'audience_label', 'course_id', 'recipient_count',
+                'kind', 'event_key',
             ]));
             $data['created'] = new DateTime();
             $notifications->saveOrFail($notifications->newEntity($data));
             $recipients = $this->fetchTable('NotificationRecipients');
             foreach ($draft['recipients'] as $recipient) {
+                $user = $users[$recipient['id']];
                 $recipients->saveOrFail($recipients->newEntity([
                     'notification_id' => $draft['id'], 'user_id' => $recipient['id'],
+                    'email_status' => $user->notification_emails ? 'pending' : 'skipped',
                 ]));
             }
         });
+    }
+
+    /** Store automatic events in the same transaction as the originating change. */
+    public function event(
+        string $key,
+        string $kind,
+        array $userIds,
+        string $title,
+        string $body,
+        ?int $courseId = null,
+    ): void {
+        if (!$userIds || $this->fetchTable('Notifications')->exists(['event_key' => $key])) {
+            return;
+        }
+        $users = $this->fetchTable('Users')->find()->select(['id'])
+            ->where(['id IN' => array_unique($userIds), 'role' => 'learner'])->all();
+        if ($users->isEmpty()) {
+            return;
+        }
+        $this->send([
+            'id' => Text::uuid(), 'sender_id' => null, 'title' => $title, 'body' => $body,
+            'audience' => 'selected', 'audience_label' => 'Automatic learning update',
+            'course_id' => $courseId, 'recipient_count' => count($users), 'kind' => $kind, 'event_key' => $key,
+            'recipients' => array_map(static fn($user) => ['id' => $user->id], $users->toList()),
+        ]);
+    }
+
+    /** Coalesce repeated course edits to one alert per course per hour. */
+    public function courseUpdated(int $courseId): void
+    {
+        $course = $this->fetchTable('Courses')->get($courseId);
+        if ($course->status !== 'published') {
+            return;
+        }
+        $ids = $this->fetchTable('Enrolments')->find()->select(['user_id'])
+            ->where(['course_id' => $courseId, 'status !=' => 'withdrawn', 'user_id IS NOT' => null])
+            ->all()->extract('user_id')->toList();
+        if (!$ids || !(new NotificationRateLimiter())->take('course:' . $courseId, 1, 3600)) {
+            return;
+        }
+        $this->event(
+            'course:' . $courseId . ':' . intdiv(time(), 3600),
+            'course_update',
+            $ids,
+            'Your course has been updated',
+            'New or updated content is available in ' . $course->title . '.',
+            $courseId,
+        );
     }
 }

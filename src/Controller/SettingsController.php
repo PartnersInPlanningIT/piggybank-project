@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Model\Entity\User;
 use App\Service\EmailSignatureService;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
+use Cake\Http\Exception\BadRequestException;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Response;
 use Cake\Mailer\Mailer;
@@ -19,6 +20,28 @@ use Throwable;
  */
 class SettingsController extends AppController
 {
+    /** Update only the authenticated learner's notification preference. */
+    public function notifications(): Response
+    {
+        $this->request->allowMethod(['post']);
+        $identity = $this->request->getAttribute('identity');
+        if ((string)$identity?->get('role') !== User::ROLE_LEARNER) {
+            throw new ForbiddenException('Only learners can change notification preferences.');
+        }
+        $value = $this->request->getData('notification_emails');
+        if (!in_array($value, ['0', '1'], true)) {
+            throw new BadRequestException('Choose a valid email preference.');
+        }
+        $users = $this->fetchTable('Users');
+        $learner = $users->get($identity->getIdentifier());
+        $learner->set('notification_emails', $value === '1');
+        $users->saveOrFail($learner);
+        $this->Authentication->setIdentity($learner);
+        $this->Flash->success('Notification preferences saved.');
+
+        return $this->redirect(['action' => 'index', '#' => 'notification-preferences']);
+    }
+
     private const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
     /**

@@ -21,6 +21,7 @@ $courseCards = $courseCards ?? [];
 $certificates = $certificates ?? [];
 $feedbackGiven = $feedbackGiven ?? [];
 $featuredCourse = $featuredCourse ?? null;
+$recentCourses = $recentCourses ?? [];
 $completedCourseCount = max(0, (int)($completedCourseCount ?? 0));
 $courseCount = max(0, (int)($courseCount ?? count($courseCards)));
 $overallProgressPercentage = min(
@@ -236,6 +237,12 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                         <p class="dashboard-card-kicker dashboard-card-kicker--light">Continue learning</p>
                         <h2 id="continue-learning-title"><?= h((string)$featured->title) ?></h2>
 
+                        <p class="dashboard-resume-lesson">
+                            <?= $featuredCourse['has_learning_activity']
+                                ? 'Pick up where you left off:' : 'Your first lesson:' ?>
+                            <strong><?= h($featuredCourse['resume_lesson']->title) ?></strong>
+                        </p>
+
                         <?php if (!empty($featured->short_description)) : ?>
                             <p class="dashboard-resume-description">
                                 <?= h((string)$featured->short_description) ?>
@@ -259,21 +266,47 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                             </progress>
                         </div>
 
-                        <?= $this->Html->link(
-                            'Resume course <span aria-hidden="true">→</span>',
-                            [
-                                'controller' => 'Courses',
-                                'action' => 'content',
-                                $featured->slug,
-                            ],
-                            [
-                                'class' => 'dashboard-button dashboard-button--resume',
-                                'escape' => false,
-                                'aria-label' => 'Resume ' . (string)$featured->title,
-                            ],
-                        ) ?>
+                        <div class="dashboard-resume-actions">
+                            <?= $this->Html->link(
+                                ($featuredCourse['has_learning_activity'] ? 'Resume' : 'Start learning')
+                                    . ' <span aria-hidden="true">→</span>',
+                                [
+                                    'controller' => 'Courses',
+                                    'action' => 'content',
+                                    $featured->slug,
+                                    $featuredCourse['resume_lesson']->slug,
+                                ],
+                                [
+                                    'class' => 'dashboard-button dashboard-button--resume',
+                                    'escape' => false,
+                                    'aria-label' => ($featuredCourse['has_learning_activity'] ? 'Resume ' : 'Start ')
+                                        . (string)$featured->title,
+                                ],
+                            ) ?>
+                            <?= $this->Html->link('View all my courses', '#my-courses', [
+                                'class' => 'dashboard-resume-other-link',
+                            ]) ?>
+                        </div>
                     </div>
                 </article>
+                <?php if ($recentCourses !== []) : ?>
+                    <nav class="dashboard-recent-courses" aria-label="Other courses to continue">
+                        <h3>Other courses to continue</h3>
+                        <div class="dashboard-recent-course-grid">
+                            <?php foreach ($recentCourses as $recent) : ?>
+                                <?= $this->Html->link(
+                                    '<strong>' . h($recent['course']->title) . '</strong><span>'
+                                        . h($recent['resume_lesson']->title) . '</span>',
+                                    [
+                                        'controller' => 'Courses', 'action' => 'content',
+                                        $recent['course']->slug, $recent['resume_lesson']->slug,
+                                    ],
+                                    ['class' => 'dashboard-recent-course', 'escape' => false],
+                                ) ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </nav>
+                <?php endif; ?>
             <?php else : ?>
                 <div class="dashboard-resume-empty" role="status">
                     <div class="dashboard-empty-icon" aria-hidden="true">↗</div>
@@ -296,6 +329,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
 
     <section
         class="dashboard-section dashboard-courses-section"
+        id="my-courses"
         aria-labelledby="my-courses-title"
     >
         <div class="dashboard-shell">
@@ -417,6 +451,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                                                 'controller' => 'Courses',
                                                 'action' => 'content',
                                                 $course->slug,
+                                                $card['resume_lesson']->slug ?? null,
                                             ],
                                             [
                                                 'class' =>

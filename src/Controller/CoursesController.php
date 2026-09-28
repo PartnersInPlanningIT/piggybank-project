@@ -5,6 +5,7 @@ namespace App\Controller;
 
 use App\Model\Entity\Enrolment;
 use App\Model\Entity\User;
+use App\Service\LearningResumeService;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Exception\NotFoundException;
 
@@ -359,53 +360,7 @@ class CoursesController extends AppController
                 );
             }
         } else {
-            /*
-             * Index the learner's existing lesson progress.
-             */
-            $resumeProgressByLesson = [];
-
-            foreach ($enrolment->lesson_progress as $progress) {
-                $resumeProgressByLesson[$progress->lesson_id] =
-                    $progress;
-            }
-
-            /*
-             * Resume an in-progress lesson first.
-             */
-            foreach ($lessons as $lesson) {
-                $progress =
-                    $resumeProgressByLesson[$lesson->id] ?? null;
-
-                if ($progress?->status === 'in_progress') {
-                    $currentLesson = $lesson;
-                    break;
-                }
-            }
-
-            /*
-             * Otherwise open the first lesson that has not yet
-             * been completed.
-             */
-            if (!$currentLesson) {
-                foreach ($lessons as $lesson) {
-                    $progress =
-                        $resumeProgressByLesson[$lesson->id] ?? null;
-
-                    if ($progress?->status !== 'completed') {
-                        $currentLesson = $lesson;
-                        break;
-                    }
-                }
-            }
-
-            /*
-             * If every lesson is complete, show the final lesson,
-             * where the learner can continue to the final quiz.
-             */
-            if (!$currentLesson) {
-                $currentLesson =
-                    $lessons[count($lessons) - 1];
-            }
+            $currentLesson = (new LearningResumeService())->lesson($lessons, $enrolment);
         }
 
         /*
@@ -523,6 +478,7 @@ class CoursesController extends AppController
          * Update enrolment activity.
          */
         $enrolment->last_accessed_at = new \Cake\I18n\DateTime();
+        $enrolment->last_lesson_id = $currentLesson->id;
 
         if ($enrolment->status === 'not_started') {
             $enrolment->status = 'in_progress';

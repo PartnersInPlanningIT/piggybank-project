@@ -656,6 +656,20 @@
     line-height: 1.65;
 }
 
+.dashboard-resume-lesson { margin: 12px 0; color: #fff; line-height: 1.6; }
+.dashboard-resume-lesson strong { display: block; }
+.dashboard-resume-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.dashboard-resume-other-link { color: #fff; text-underline-offset: 4px; }
+.dashboard-resume-other-link:hover { color: #fff; text-decoration-thickness: 2px; }
+.dashboard-recent-courses { margin-top: 24px; }
+.dashboard-recent-courses h3 { font-size: 1rem; margin-bottom: 12px; }
+.dashboard-recent-course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.dashboard-recent-course { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid #dbe5df; border-radius: 12px; background: #fff; color: #245348; text-decoration: none; overflow-wrap: anywhere; }
+.dashboard-recent-course span { font-size: .875rem; color: #52665e; }
+.dashboard-recent-course:hover { border-color: #245348; background: #f4f8f5; }
+.dashboard-recent-course:focus-visible, .dashboard-resume-other-link:focus-visible { outline: 3px solid #39a895; outline-offset: 4px; }
+#my-courses { scroll-margin-top: 100px; }
+
 .dashboard-resume-progress {
     max-width: 42.5rem;
     margin-block: var(--spacing-2xl);
@@ -915,6 +929,35 @@
 .dashboard-certificate-grid {
     display: grid;
     gap: var(--spacing-xl);
+}
+
+.my-courses-list {
+    max-height: var(--my-courses-list-height, 850px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    scrollbar-gutter: stable;
+}
+
+.my-courses-list:focus-visible {
+    outline: 2px solid #25816a;
+    outline-offset: 2px;
+}
+
+.my-courses-list + .dashboard-course-list-link {
+    margin-top: 24px;
+}
+
+.my-courses-list .dashboard-course-grid {
+    position: relative;
+    padding: 8px;
+}
+
+@container learner-content (min-width: 52rem) {
+    .my-courses-list .dashboard-course-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 .dashboard-course-card {

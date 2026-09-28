@@ -44,6 +44,7 @@ class CourseReviewsTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->addBehavior('LearningNotifications');
 
         $this->belongsTo('Users', [
             'foreignKey' => 'user_id',

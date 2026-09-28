@@ -139,6 +139,19 @@ $initials = $initials !== '' ? $initials : 'L';
         <?= $this->Form->end() ?>
     </section>
 
+    <section class="settings-panel" id="notification-preferences" aria-labelledby="notification-preferences-title">
+        <div class="settings-panel-heading"><div>
+            <p class="settings-section-kicker">Stay informed</p>
+            <h2 id="notification-preferences-title">Notification preferences</h2>
+            <p class="settings-panel-description">Course updates, certificates and replies always appear in your notification bell.</p>
+        </div></div>
+        <?= $this->Form->create($learner, ['url' => ['action' => 'notifications']]) ?>
+        <?= $this->Form->control('notification_emails', ['type' => 'checkbox', 'label' => 'Also email me when I have a new notification']) ?>
+        <p class="settings-field-help">Emails contain a sign-in link only. You can turn them off at any time. Account security emails are unaffected.</p>
+        <?= $this->Form->button('Save preferences', ['class' => 'btn btn-primary']) ?>
+        <?= $this->Form->end() ?>
+    </section>
+
     <section class="settings-panel settings-security-panel" aria-labelledby="account-security-title">
         <div class="settings-panel-heading">
             <div>

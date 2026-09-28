@@ -8,7 +8,8 @@ class CreateNotifications extends BaseMigration
     /** Create shared messages and per-learner read state. */
     public function change(): void
     {
-        $this->table('notifications', ['id' => false, 'primary_key' => ['id']])
+        if (!$this->hasTable('notifications')) {
+            $this->table('notifications', ['id' => false, 'primary_key' => ['id']])
             ->addColumn('id', 'uuid')
             ->addColumn('sender_id', 'uuid')
             ->addColumn('title', 'string', ['limit' => 180])
@@ -20,8 +21,10 @@ class CreateNotifications extends BaseMigration
             ->addColumn('created', 'datetime')
             ->addIndex(['created'])
             ->create();
+        }
 
-        $this->table('notification_recipients')
+        if (!$this->hasTable('notification_recipients')) {
+            $this->table('notification_recipients')
             ->addColumn('notification_id', 'uuid')
             ->addColumn('user_id', 'uuid')
             ->addColumn('read_at', 'datetime', ['null' => true, 'default' => null])
@@ -29,5 +32,6 @@ class CreateNotifications extends BaseMigration
             ->addIndex(['user_id', 'read_at'])
             ->addForeignKey('notification_id', 'notifications', 'id', ['delete' => 'CASCADE'])
             ->create();
+        }
     }
 }

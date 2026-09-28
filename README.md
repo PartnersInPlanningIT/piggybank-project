@@ -1,5 +1,33 @@
 # team151-app_fit3048
 
+## Database setup
+
+Use `config/schema/team151_app.sql` as the single application schema and `team151_app` as the database name
+in `config/app_local.php` (or `DATABASE_URL`). The duplicate legacy schema files have been retired.
+
+The SQL file includes all 19 application migrations through `20260928020000_AddLastLessonToEnrolments`, including
+notification tables, email preferences, lesson resume bookmarks, private feedback replies, and the default email signature. Its migration
+ledger records those versions as applied, so importing it gives a current schema immediately.
+
+For a fresh local database, run `composer run-schema`. This imports the complete schema, checks for any newer
+migrations, imports `config/schema/sample-data.sql` into the same database, and runs the application seeds.
+The sample-data file contains optional demo records; it is not a separate database schema.
+
+For an existing database, run `php bin/cake.php migrations migrate` only. Do not re-import the fresh-install
+schema or demo data over an existing database. Notification email setup is documented in `docs/notifications.md`.
+
+## Continue learning (US7.3)
+
+The learner dashboard highlights the most recently accessed unfinished course and links directly to its last opened
+published lesson. Up to three other courses have quick resume links, with all enrolments available under My courses.
+New enrolments start at the first published lesson and do not displace a course the learner has already started.
+Completed courses remain available for review under My courses.
+
+Each visit saves `enrolments.last_lesson_id` for the signed-in learner, including visits to earlier lessons.
+Legacy records without a bookmark fall back to lesson access timestamps, then the first incomplete lesson.
+Equal legacy timestamps use lesson order as a deterministic fallback; subsequent visits record the exact lesson.
+Unpublished or removed bookmarks are ignored, and all resume lookups remain scoped to the current learner's enrolment.
+
 ## Getting started
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.

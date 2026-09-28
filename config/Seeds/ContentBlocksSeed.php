@@ -27,8 +27,8 @@ class ContentBlocksSeed extends BaseSeed
             [
                 'parent' => 'Global Website Content',
                 'slug' => 'footer-email-address',
-                'label' => 'Footer Email Address',
-                'description' => 'Email address shown in the footer of the public-facing website.',
+                'label' => 'Administrator Email Address',
+                'description' => 'Email shown in the footer and used to send enquiry confirmations and replies.',
                 'type' => 'text',
                 'value' => 'admin@partnersinplanning.com.au',
             ],
@@ -369,7 +369,15 @@ class ContentBlocksSeed extends BaseSeed
         }
         unset($contentBlock);
 
-        $table = $this->table('content_blocks');
-        $table->insert($data)->save();
+        // The canonical schema and migrations already create the email signature.
+        // Preserve it and any content an administrator has already customised.
+        $existingSlugs = array_column($this->fetchAll('SELECT slug FROM content_blocks'), 'slug');
+        $data = array_values(array_filter(
+            $data,
+            static fn(array $block): bool => !in_array($block['slug'], $existingSlugs, true),
+        ));
+        if ($data !== []) {
+            $this->table('content_blocks')->insert($data)->save();
+        }
     }
 }

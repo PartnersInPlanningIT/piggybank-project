@@ -115,6 +115,15 @@ $hasFilters = $selectedCourseId !== null || $selectedRating !== null;
                     <time class="admin-feedback-date" datetime="<?= h($review->created->format('Y-m-d')) ?>">
                         Submitted <?= h($review->created->format('j M Y')) ?>
                     </time>
+                    <details class="mt-3">
+                        <summary><?= $review->admin_reply ? 'View or update reply' : 'Reply privately to learner' ?></summary>
+                        <?php if ($review->admin_reply) : ?><p class="admin-feedback-comment"><?= h($review->admin_reply) ?></p><?php endif; ?>
+                        <?= $this->Form->create(null, ['url' => ['action' => 'reply', $review->id]]) ?>
+                        <?= $this->Form->control('admin_reply', ['type' => 'textarea', 'id' => 'feedback-reply-' . $review->id, 'label' => 'Your reply', 'value' => $review->admin_reply, 'required' => true, 'maxlength' => 10000, 'rows' => 3, 'class' => 'form-control']) ?>
+                        <p class="small text-muted">Only this learner will receive the reply in their notifications.</p>
+                        <?= $this->Form->button('Send reply', ['class' => 'btn btn-primary btn-sm']) ?>
+                        <?= $this->Form->end() ?>
+                    </details>
                 </article>
             <?php endforeach; ?>
         </div>

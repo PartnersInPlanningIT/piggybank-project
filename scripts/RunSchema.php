@@ -10,14 +10,16 @@ if (!file_exists($configFile)) {
     exit(1);
 }
 
-// Read the file as raw text (DO NOT use 'include' so we avoid the env() error)
-$content = file_get_contents($configFile);
-
-preg_match('/(?:username|username\')\s*(?:=>|=)\s*\'([^\']+)\'/', $content, $matchesUser);
-$username = $matchesUser[1] ?? '';
-
-preg_match('/(?:password|password\')\s*(?:=>|=)\s*\'([^\']+)\'/', $content, $matchesPass);
-$password = $matchesPass[1] ?? '';
+// Use the same resolved configuration as migrations, including DATABASE_URL overrides.
+require dirname(__DIR__) . '/vendor/autoload.php';
+require dirname(__DIR__) . '/config/bootstrap.php';
+$databaseConfig = \Cake\Datasource\ConnectionManager::get('default')->config();
+$username = (string)($databaseConfig['username'] ?? '');
+$password = (string)($databaseConfig['password'] ?? '');
+if (($databaseConfig['database'] ?? '') !== 'team151_app') {
+    echo "Error: Configure the default database as team151_app before importing the canonical schema.\n";
+    exit(1);
+}
 
 if ($username === '') {
     echo "⚠️ Error: Could not find the database username in config.\n";
@@ -33,18 +35,20 @@ $xamppMysql = dirname(__DIR__, 3) . '/mysql/bin/mysql.exe';
 if (PHP_OS_FAMILY === 'Windows' && is_file($xamppMysql)) {
     $mysqlBinary = escapeshellarg($xamppMysql);
 }
-$mysqlCommand = $mysqlBinary . ' -u ' . escapeshellarg($username) . $passwordOption;
+$mysqlCommand = $mysqlBinary . ' -u ' . escapeshellarg($username) . $passwordOption
+    . ' --host=' . escapeshellarg((string)($databaseConfig['host'] ?? 'localhost'))
+    . ' --port=' . escapeshellarg((string)($databaseConfig['port'] ?? 3306));
 
-$cakeBinary = dirname(__DIR__) . '/bin/cake';
-if (PHP_OS_FAMILY === 'Windows') {
-    $cakeBinary .= '.bat';
-}
-$cakeCommand = escapeshellarg($cakeBinary);
+$cakeCommand = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(dirname(__DIR__) . '/bin/cake.php');
+
+// Resolve relative schema paths consistently, including when invoked outside the project root.
+chdir(dirname(__DIR__));
 
 // Define your list of commands
 $commands = [
     'Importing the team151_app schema' => $mysqlCommand . ' < config/schema/team151_app.sql',
-    'Importing sample data' => $mysqlCommand . ' < config/schema/sample-data.sql',
+    'Applying current application migrations' => $cakeCommand . ' migrations migrate',
+    'Importing sample data into team151_app' => $mysqlCommand . ' --database=team151_app < config/schema/sample-data.sql',
     'Running the default users seed' => $cakeCommand . ' seeds run DefaultUsersSeed',
     'Running the content blocks seed' => $cakeCommand . ' seeds run ContentBlocksSeed',
 ];

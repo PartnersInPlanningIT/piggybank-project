@@ -16,7 +16,9 @@ class NotificationsController extends AppController
         $this->request->allowMethod(['get', 'post']);
         $this->set('activeAdminNav', 'notifications');
         $draft = $this->request->getSession()->read('NotificationDraft');
-        $formData = $this->fetchTable('Notifications')->newEntity($draft['form'] ?? [], ['validate' => false]);
+        // Audience selections are form fields, not columns in the notifications table.
+        $formData = $this->fetchTable('Notifications')->newEmptyEntity();
+        $formData->patch($draft['form'] ?? []);
         $this->set(compact('formData'));
         if ($this->request->is('post')) {
             try {
@@ -34,14 +36,52 @@ class NotificationsController extends AppController
         $courses = $this->fetchTable('Courses')->find('list')->orderBy(['title' => 'ASC'])->all();
         $linkedCourses = $this->fetchTable('Courses')->find('list')
             ->where(['status' => 'published'])->orderBy(['title' => 'ASC'])->all();
-        $learners = $this->fetchTable('Users')->find()
-            ->select(['id', 'first_name', 'last_name', 'email'])->where(['role' => 'learner'])
-            ->orderBy(['first_name' => 'ASC', 'last_name' => 'ASC'])->all();
+        $selectedIds = array_values(array_unique(array_filter(
+            (array)$this->request->getData('learner_ids', $formData->learner_ids ?? []),
+            'is_string',
+        )));
+        $learners = $selectedIds ? $this->fetchTable('Users')->find()
+            ->select(['id', 'first_name', 'last_name', 'email'])
+            ->where(['role' => 'learner', 'id IN' => $selectedIds])
+            ->orderBy(['first_name' => 'ASC', 'last_name' => 'ASC'])->all() : [];
+        $sentCount = $this->fetchTable('Notifications')->find()->count();
         $history = $this->paginate($this->fetchTable('Notifications')->find()
             ->orderBy(['created' => 'DESC', 'id' => 'DESC']), ['limit' => 20]);
-        $this->set(compact('courses', 'linkedCourses', 'learners', 'history'));
+        $this->set(compact('courses', 'linkedCourses', 'learners', 'history', 'sentCount'));
 
         return null;
+    }
+
+    /** Search a bounded set of recipients without loading the learner directory. */
+    public function learners(): Response
+    {
+        $this->request->allowMethod(['get']);
+        $term = $this->request->getQuery('q');
+        $term = is_string($term) ? trim($term) : '';
+        $learners = [];
+        if (mb_strlen($term) >= 2 && mb_strlen($term) <= 100) {
+            $query = $this->fetchTable('Users')->find()
+                ->select(['id', 'first_name', 'last_name', 'email'])
+                ->where(['role' => 'learner']);
+            foreach (preg_split('/\s+/u', mb_strtolower($term)) as $index => $word) {
+                $pattern = '%' . strtr($word, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+                $conditions = [];
+                foreach (['first_name', 'last_name', 'email'] as $field) {
+                    $parameter = 'search' . $index . '_' . $field;
+                    $conditions[] = "LOWER($field) LIKE :$parameter ESCAPE '!'";
+                    $query->bind(':' . $parameter, $pattern, 'string');
+                }
+                $query->where('(' . implode(' OR ', $conditions) . ')');
+            }
+            $learners = $query->orderBy(['first_name' => 'ASC', 'last_name' => 'ASC', 'id' => 'ASC'])
+                ->limit(21)->enableHydration(false)->toArray();
+        }
+
+        return $this->response->withType('application/json')->withHeader('Cache-Control', 'no-store')
+            ->withStringBody(json_encode([
+                'learners' => array_slice($learners, 0, 20),
+                'has_more' => count($learners) > 20,
+            ], JSON_THROW_ON_ERROR));
     }
 
     /** Review the exact message and recipient snapshot. */
@@ -70,7 +110,13 @@ class NotificationsController extends AppController
         ) {
             throw new BadRequestException('This preview has expired. Please prepare the notification again.');
         }
-        (new NotificationService())->send($draft);
+        try {
+            (new NotificationService())->send($draft);
+        } catch (InvalidArgumentException $exception) {
+            $this->Flash->error($exception->getMessage());
+
+            return $this->redirect(['action' => 'preview']);
+        }
         $session->delete('NotificationDraft');
         $this->Flash->success(__('Notification sent to {0} learners.', $draft['recipient_count']));
 
@@ -82,9 +128,11 @@ class NotificationsController extends AppController
     {
         $this->request->allowMethod(['get']);
         $notification = $this->fetchTable('Notifications')->get($id, contain: ['Courses', 'Senders']);
+        $readCount = $this->fetchTable('NotificationRecipients')->find()
+            ->where(['notification_id' => $id, 'read_at IS NOT' => null])->count();
         $recipients = $this->paginate($this->fetchTable('NotificationRecipients')->find()
             ->where(['notification_id' => $id])->contain(['Users'])->orderBy(['NotificationRecipients.id' => 'ASC']));
-        $this->set(compact('notification', 'recipients'));
+        $this->set(compact('notification', 'recipients', 'readCount'));
         $this->set('activeAdminNav', 'notifications');
     }
 }

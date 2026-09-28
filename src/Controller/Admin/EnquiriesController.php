@@ -6,6 +6,7 @@ namespace App\Controller\Admin;
 use App\Model\Table\EnquiriesTable;
 use App\Service\EmailSignatureService;
 use App\Service\EnquiryMailService;
+use App\Service\NotificationRateLimiter;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
 use Cake\Mailer\Mailer;
@@ -143,6 +144,12 @@ class EnquiriesController extends AppController
         }
 
         $mailService = new EnquiryMailService();
+
+        if (!(new NotificationRateLimiter())->take('enquiry:' . $this->request->getAttribute('identity')->getIdentifier(), 5, 60)) {
+            $this->Flash->error('Reply limit reached. Please wait a minute before replying again.');
+
+            return $this->redirectToEnquiry($id, 'reply');
+        }
 
         try {
             $senderEmail = $mailService->getFromEmail();

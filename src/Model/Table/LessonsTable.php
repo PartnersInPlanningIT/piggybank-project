@@ -46,6 +46,7 @@ class LessonsTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->addBehavior('LearningNotifications');
 
         $this->belongsTo('Courses', [
             'foreignKey' => 'course_id',

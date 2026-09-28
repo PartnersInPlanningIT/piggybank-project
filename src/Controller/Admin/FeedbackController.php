@@ -3,11 +3,37 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Service\NotificationRateLimiter;
+use Cake\Http\Response;
+use Cake\I18n\DateTime;
+
 /**
- * Read-only learner course feedback for administrators.
+ * Learner course feedback and private administrator replies.
  */
 class FeedbackController extends AppController
 {
+    /** Reply privately to the learner who submitted this feedback. */
+    public function reply(int $id): Response
+    {
+        $this->request->allowMethod(['post']);
+        $table = $this->fetchTable('CourseReviews');
+        $review = $table->get($id);
+        $message = $this->request->getData('admin_reply');
+        if (!is_string($message) || trim($message) === '' || mb_strlen($message) > 10000) {
+            $this->Flash->error('Enter a reply of up to 10,000 characters.');
+        } elseif (!(new NotificationRateLimiter())->take('feedback:' . $this->request->getAttribute('identity')->getIdentifier(), 5, 60)) {
+            $this->Flash->error('Reply limit reached. Please wait a minute before replying again.');
+        } else {
+            $review->set('admin_reply', trim($message));
+            $review->set('replied_at', new DateTime());
+            $table->saveOrFail($review);
+            $this->Flash->success('Reply sent to the learner’s notifications.');
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+
+    /** List feedback with course and rating filters. */
     public function index(): void
     {
         $this->request->allowMethod(['get']);

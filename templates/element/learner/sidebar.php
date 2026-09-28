@@ -12,6 +12,11 @@ $learnerLinks = [
         'url' => '/dashboard',
         'icon' => 'fa-table-columns',
     ],
+    'my-courses' => [
+        'label' => 'My courses',
+        'url' => '/my-courses',
+        'icon' => 'fa-book-open',
+    ],
     'feedback' => [
         'label' => 'Feedback',
         'url' => '/feedback',
