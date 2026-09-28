@@ -15,6 +15,7 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime $enrolled_at
  * @property \Cake\I18n\DateTime|null $started_at
  * @property \Cake\I18n\DateTime|null $last_accessed_at
+ * @property int|null $last_lesson_id
  * @property \Cake\I18n\DateTime|null $completed_at
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
@@ -52,6 +53,7 @@ class Enrolment extends Entity
         'enrolled_at' => true,
         'started_at' => true,
         'last_accessed_at' => true,
+        'last_lesson_id' => false,
         'completed_at' => true,
         'created' => true,
         'modified' => true,

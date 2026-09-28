@@ -6,6 +6,7 @@
     </summary>
     <div class="notification-dropdown">
         <strong>Notifications</strong>
+        <div class="notification-dropdown-list" role="region" aria-label="Recent notifications" tabindex="0">
         <?php foreach ($recentNotifications ?? [] as $item) : ?>
             <a class="notification-preview <?= $item->read_at === null ? 'is-unread' : '' ?>" href="<?= h($this->Url->build(['prefix' => false, 'controller' => 'Notifications', 'action' => 'view', $item->id])) ?>">
                 <span><?= h($item->notification->title) ?></span>
@@ -13,6 +14,7 @@
             </a>
         <?php endforeach; ?>
         <?php if (empty($recentNotifications) || count($recentNotifications) === 0) : ?><p>No notifications yet.</p><?php endif; ?>
+        </div>
         <?= $this->Html->link('View all notifications', ['prefix' => false, 'controller' => 'Notifications', 'action' => 'index'], ['class' => 'notification-all']) ?>
     </div>
 </details>

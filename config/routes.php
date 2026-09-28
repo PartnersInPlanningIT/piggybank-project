@@ -62,9 +62,13 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/privacy-policy', ['controller' => 'Pages', 'action' => 'display', 'privacy-policy']);
         $builder->connect('/terms-and-conditions', ['controller' => 'Pages', 'action' => 'display', 'terms-and-conditions']);
         $builder->connect('/dashboard', ['controller' => 'Dashboard', 'action' => 'index']);
+        $builder->connect('/my-courses', ['controller' => 'MyCourses', 'action' => 'index']);
         $builder->connect('/feedback', ['controller' => 'CourseFeedback', 'action' => 'index']);
         $builder->connect('/admin/feedback', ['prefix' => 'Admin', 'controller' => 'Feedback', 'action' => 'index']);
+        $builder->connect('/admin/feedback/reply/{id}', ['prefix' => 'Admin', 'controller' => 'Feedback', 'action' => 'reply'], ['pass' => ['id'], 'id' => '\d+']);
+        $builder->connect('/settings/notifications', ['controller' => 'Settings', 'action' => 'notifications']);
         $builder->connect('/admin/notifications', ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => 'index']);
+        $builder->connect('/admin/notifications/learners', ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => 'learners']);
         foreach (['preview', 'send'] as $action) {
             $builder->connect('/admin/notifications/' . $action, ['prefix' => 'Admin', 'controller' => 'Notifications', 'action' => $action]);
         }

@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Model\Entity\Enrolment;
 use App\Model\Entity\LessonProgress;
 use App\Model\Entity\User;
+use App\Service\LearningResumeService;
 use Cake\Http\Exception\ForbiddenException;
 use DateTimeInterface;
 
@@ -71,7 +72,8 @@ class DashboardController extends AppController
         $courseCards = [];
         $completedCourseCount = 0;
         $featuredCourse = null;
-        $featuredActivityAt = null;
+        $recentCourses = [];
+        $resumeService = new LearningResumeService();
 
         foreach ($courses as $course) {
             $enrolment = $course->enrolments[0] ?? null;
@@ -124,28 +126,29 @@ class DashboardController extends AppController
                 'progress_percentage' => $progressPercentage,
                 'state' => $state,
                 'state_label' => $stateLabel,
+                'resume_lesson' => $enrolment ? $resumeService->lesson($course->lessons ?? [], $enrolment) : null,
+                'has_learning_activity' => $enrolment && $enrolment->status !== Enrolment::STATUS_NOT_STARTED,
             ];
 
             $courseCards[] = $card;
 
-            if ($enrolment) {
+            if ($enrolment && !$isCompleted && $card['resume_lesson'] !== null) {
                 $activityAt = $enrolment->last_accessed_at
                     ?? $enrolment->started_at
                     ?? $enrolment->enrolled_at;
 
-                if (
-                    !$isCompleted &&
-                    $activityAt instanceof DateTimeInterface &&
-                    (
-                        !$featuredActivityAt instanceof DateTimeInterface ||
-                        $activityAt->getTimestamp() > $featuredActivityAt->getTimestamp()
-                    )
-                ) {
-                    $featuredCourse = $card;
-                    $featuredActivityAt = $activityAt;
-                }
+                $card['activity_timestamp'] = $activityAt instanceof DateTimeInterface
+                    ? $activityAt->getTimestamp() : 0;
+                $recentCourses[] = $card;
             }
         }
+
+        usort($recentCourses, static function (array $left, array $right): int {
+            return [$right['has_learning_activity'], $right['activity_timestamp'], $right['course']->id]
+                <=> [$left['has_learning_activity'], $left['activity_timestamp'], $left['course']->id];
+        });
+        $featuredCourse = $recentCourses[0] ?? null;
+        $recentCourses = array_slice($recentCourses, 1, 3);
 
         $firstEnrolment = $this->fetchTable('Enrolments')
             ->find()
@@ -203,6 +206,7 @@ class DashboardController extends AppController
             'courseCount',
             'overallProgressPercentage',
             'featuredCourse',
+            'recentCourses',
             'certificates',
             'feedbackGiven',
             'learningSince',

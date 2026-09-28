@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Controller;
 
 use Cake\Database\Connection;
+use Cake\Database\Schema\TableSchema;
 use Cake\Datasource\ConnectionManager;
 use Cake\I18n\DateTime;
 use Cake\TestSuite\IntegrationTestTrait;
@@ -36,9 +37,12 @@ class DashboardControllerTest extends TestCase
         'app.LessonProgress',
         'app.Certificates',
         'app.CourseReviews',
+        'app.Quizzes',
     ];
 
     private Connection $connection;
+
+    private bool $createdLessonBlocks = false;
 
     protected function setUp(): void
     {
@@ -48,6 +52,21 @@ class DashboardControllerTest extends TestCase
         $connection = ConnectionManager::get('test');
         $this->connection = $connection;
 
+        // This legacy table is supplied by team151_app.sql, not the migration-only test bootstrap.
+        if (!in_array('lesson_blocks', $connection->getSchemaCollection()->listTables(), true)) {
+            $schema = new TableSchema('lesson_blocks');
+            $schema->addColumn('id', ['type' => 'integer']);
+            $schema->addColumn('lesson_id', ['type' => 'integer']);
+            $schema->addColumn('display_order', ['type' => 'integer']);
+            foreach (['block_type', 'title', 'body', 'media_url', 'media_alt_text'] as $column) {
+                $schema->addColumn($column, ['type' => 'text', 'null' => true]);
+            }
+            foreach ($schema->createSql($connection) as $sql) {
+                $connection->execute($sql);
+            }
+            $this->createdLessonBlocks = true;
+        }
+
         $this->seedUsers();
         $this->seedCourses();
         $this->seedLearningActivity();
@@ -56,6 +75,9 @@ class DashboardControllerTest extends TestCase
 
     protected function tearDown(): void
     {
+        if ($this->createdLessonBlocks) {
+            $this->connection->execute('DROP TABLE lesson_blocks');
+        }
         unset($this->connection);
 
         parent::tearDown();
@@ -159,11 +181,13 @@ class DashboardControllerTest extends TestCase
             'created' => '2026-06-01 10:00:00',
             'modified' => '2026-06-10 10:00:00',
         ]);
-        foreach ([
+        foreach (
+            [
             [2, 'Newest review', '2026-09-12 10:00:00'],
             [4, 'Middle review', '2026-09-11 10:00:00'],
             [6, 'Oldest review', '2026-09-10 10:00:00'],
-        ] as [$courseId, $comment, $created]) {
+            ] as [$courseId, $comment, $created]
+        ) {
             $this->connection->insert('course_reviews', [
                 'user_id' => self::LEARNER_ID,
                 'course_id' => $courseId,
@@ -244,8 +268,112 @@ class DashboardControllerTest extends TestCase
         $this->assertSame('Money basics', $featuredCourse['course']->title);
         $this->assertSame(1, $featuredCourse['enrolment']->id);
         $this->assertResponseRegExp(
-            '/<a[^>]+href="\/courses\/money-basics"[^>]*>.*?Resume.*?<\/a>/is',
+            '/<a[^>]+href="\/courses\/money-basics\/build-a-budget"[^>]*>.*?Resume.*?<\/a>/is',
         );
+    }
+
+    public function testResumeRemembersBackwardNavigationAndKeepsOtherProgressPrivate(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $otherBefore = $this->connection->execute('SELECT * FROM lesson_progress WHERE enrolment_id = 5')->fetchAll('assoc');
+        $this->get('/courses/money-basics/build-a-budget');
+        $this->assertResponseOk();
+        $this->get('/courses/money-basics/money-habits?enrolment_id=5');
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->getTableLocator()->get('Enrolments')->get(1)->last_lesson_id);
+
+        // Timestamps can tie when navigating quickly; the explicit bookmark must win.
+        $this->connection->update('lesson_progress', ['last_accessed_at' => '2099-01-01 00:00:00'], ['id' => 2]);
+        $this->get('/courses/money-basics');
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->viewVariable('currentLesson')->id);
+        $this->get('/dashboard?user_id=' . self::OTHER_LEARNER_ID);
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->viewVariable('featuredCourse')['resume_lesson']->id);
+        $this->assertResponseContains('href="/courses/money-basics/money-habits"');
+        $this->assertResponseNotContains('Investing essentials');
+        $this->assertSame($otherBefore, $this->connection->execute('SELECT * FROM lesson_progress WHERE enrolment_id = 5')->fetchAll('assoc'));
+        $this->assertNull($this->getTableLocator()->get('Enrolments')->get(5)->last_lesson_id);
+    }
+
+    public function testMostRecentCourseIsFeaturedWithOtherCourseResumeLinks(): void
+    {
+        $this->connection->update('enrolments', [
+            'status' => 'in_progress', 'last_accessed_at' => '2026-09-20 10:00:00', 'last_lesson_id' => 4,
+        ], ['id' => 2]);
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/dashboard');
+
+        $this->assertResponseOk();
+        $this->assertSame(2, $this->viewVariable('featuredCourse')['course']->id);
+        $this->assertSame(1, $this->viewVariable('recentCourses')[0]['course']->id);
+        $this->assertResponseContains('Other courses to continue');
+        $this->assertResponseContains('href="/courses/saving-smarter/choose-a-savings-goal"');
+        $this->assertResponseContains('href="/courses/money-basics/build-a-budget"');
+        $this->assertResponseContains('href="#my-courses"');
+    }
+
+    public function testNewEnrolmentDoesNotReplaceRecentlyStudiedCourse(): void
+    {
+        $this->connection->update('enrolments', [
+            'status' => 'not_started', 'started_at' => null, 'last_accessed_at' => '2099-01-01 00:00:00',
+        ], ['id' => 2]);
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/dashboard');
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->viewVariable('featuredCourse')['course']->id);
+    }
+
+    public function testOldProgressUsesLatestAccessRatherThanFirstInProgressLesson(): void
+    {
+        $this->connection->update('lesson_progress', ['last_accessed_at' => '2026-09-20 00:00:00'], ['id' => 1]);
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/dashboard');
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->viewVariable('featuredCourse')['resume_lesson']->id);
+        $this->get('/courses/money-basics');
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->viewVariable('currentLesson')->id);
+    }
+
+    public function testResumeIgnoresDraftAndForeignCourseBookmarks(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        foreach ([3, 5] as $invalidLessonId) {
+            $this->connection->update('enrolments', ['last_lesson_id' => $invalidLessonId], ['id' => 1]);
+            $this->get('/dashboard');
+            $this->assertResponseOk();
+            $this->assertSame(2, $this->viewVariable('featuredCourse')['resume_lesson']->id);
+            $this->get('/courses/money-basics');
+            $this->assertResponseOk();
+            $this->assertSame(2, $this->viewVariable('currentLesson')->id);
+        }
+    }
+
+    public function testLearnerCannotResumeAnotherLearnersEnrolment(): void
+    {
+        $this->loginAs(self::EMPTY_LEARNER_ID);
+        $before = $this->connection->execute('SELECT * FROM lesson_progress ORDER BY id')->fetchAll('assoc');
+        $this->get('/courses/money-basics/build-a-budget?enrolment_id=1&user_id=' . self::LEARNER_ID);
+        $this->assertRedirect('/courses');
+        $this->assertSame($before, $this->connection->execute('SELECT * FROM lesson_progress ORDER BY id')->fetchAll('assoc'));
+        $this->assertNull($this->getTableLocator()->get('Enrolments')->get(1)->last_lesson_id);
+    }
+
+    public function testNewLearnerStartsAtFirstPublishedLesson(): void
+    {
+        $this->loginAs(self::EMPTY_LEARNER_ID);
+        $this->enableCsrfToken();
+        $this->post('/courses/money-basics/enrol', ['last_lesson_id' => 2]);
+        $this->assertRedirect('/courses/money-basics');
+        $this->get('/dashboard');
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->viewVariable('featuredCourse')['resume_lesson']->id);
+        $this->assertResponseContains('Start learning');
+        $this->get('/courses/money-basics');
+        $this->assertResponseOk();
+        $this->assertSame(1, $this->viewVariable('currentLesson')->id);
+        $this->assertSame(self::EMPTY_LEARNER_ID, $this->viewVariable('enrolment')->user_id);
     }
 
     public function testDashboardHasNoFeaturedCourseWhenLearningIsComplete(): void
@@ -464,6 +592,8 @@ class DashboardControllerTest extends TestCase
         $this->assertSame(0, $course['lesson_count']);
         $this->assertSame(0, $course['completed_lesson_count']);
         $this->assertSame(0, $course['progress_percentage']);
+        $this->assertNull($course['resume_lesson']);
+        $this->assertSame(1, $this->viewVariable('featuredCourse')['course']->id);
     }
 
     public function testDashboardOnlyAcceptsGetRequests(): void

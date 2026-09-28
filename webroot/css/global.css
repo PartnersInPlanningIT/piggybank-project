@@ -1282,6 +1282,8 @@ article.course-card-button {
     font-weight: 700;
 }
 .notification-dropdown {
+    display: flex;
+    flex-direction: column;
     position: absolute;
     right: 0;
     top: calc(100% + 12px);
@@ -1293,10 +1295,26 @@ article.course-card-button {
     border-radius: 14px;
     box-shadow: 0 12px 35px #173f2d24;
     white-space: normal;
+    max-height: calc(100dvh - 100px);
 }
 .notification-dropdown > strong {
     display: block;
+    flex-shrink: 0;
     margin-bottom: 8px;
+}
+.notification-dropdown-list {
+    min-height: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    /* Use the same native scrollbar as the learner results table. */
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    scrollbar-gutter: stable;
+}
+.notification-dropdown-list:focus-visible {
+    outline: 2px solid #25816a;
+    outline-offset: 2px;
 }
 .notification-dropdown .notification-preview {
     display: block;
@@ -1319,6 +1337,7 @@ article.course-card-button {
 }
 .notification-all {
     display: block;
+    flex-shrink: 0;
     padding-top: 14px;
     color: #17674f;
     font-size: var(--font-size-sm);
@@ -1329,6 +1348,5 @@ article.course-card-button {
         top: 80px;
         right: 16px;
         max-height: calc(100dvh - 100px);
-        overflow-y: auto;
     }
 }

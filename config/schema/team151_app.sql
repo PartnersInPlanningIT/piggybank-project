@@ -1,4 +1,8 @@
--- The Piggy Bank Project - complete MySQL/MariaDB schema.
+-- The Piggy Bank Project - canonical MySQL/MariaDB schema.
+-- This is the single application schema; the duplicate legacy files were retired.
+-- Includes all application migrations through 20260928020000 (AddLastLessonToEnrolments).
+-- The migration ledger below marks these changes as applied on a fresh import.
+-- Keep using `php bin/cake.php migrations migrate` for future upgrades.
 --
 -- This is a fresh-install schema for the database configured by
 -- config/app_local.php. It deliberately does not DROP an existing database.
@@ -42,6 +46,7 @@ CREATE TABLE `users` (
         ON UPDATE CURRENT_TIMESTAMP,
     `nonce` CHAR(128) DEFAULT NULL,
     `nonce_expiry` TIMESTAMP NULL DEFAULT NULL,
+    `notification_emails` BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_users_email` (`email`),
     KEY `idx_users_role_status` (`role`, `status`),
@@ -257,11 +262,16 @@ CREATE TABLE `enrolments` (
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
+    `last_lesson_id` BIGINT UNSIGNED DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_enrolments_user_course` (`user_id`, `course_id`),
     UNIQUE KEY `uq_enrolments_id_course` (`id`, `course_id`),
     KEY `idx_enrolments_user_status` (`user_id`, `status`),
     KEY `idx_enrolments_course_status` (`course_id`, `status`),
+    KEY `idx_enrolments_last_lesson` (`last_lesson_id`),
+    CONSTRAINT `fk_enrolments_last_lesson`
+        FOREIGN KEY (`last_lesson_id`) REFERENCES `lessons` (`id`)
+        ON DELETE SET NULL ON UPDATE RESTRICT,
     CONSTRAINT `fk_enrolments_user`
         FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
         ON UPDATE RESTRICT ON DELETE SET NULL,
@@ -341,6 +351,8 @@ CREATE TABLE `course_reviews` (
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
+    `admin_reply` TEXT DEFAULT NULL,
+    `replied_at` DATETIME DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_course_reviews_user_course` (`user_id`, `course_id`),
     KEY `idx_course_reviews_course_status`
@@ -721,7 +733,7 @@ CREATE TABLE `enquiries` (
     `message` TEXT NOT NULL,
     `status` VARCHAR(20) NOT NULL DEFAULT 'new',
     `assigned_admin_id` CHAR(36) DEFAULT NULL,
-    `resolved_at` TIMESTAMP NULL DEFAULT NULL,
+    `resolved_at`  TIMESTAMP NULL DEFAULT NULL,
     `confirmation_sent_at` TIMESTAMP NULL DEFAULT NULL,
     `reply_subject` VARCHAR(255) DEFAULT NULL,
     `reply_message` TEXT DEFAULT NULL,
@@ -745,6 +757,50 @@ CREATE TABLE `enquiries` (
         CHECK (`status` IN ('new', 'in_progress', 'resolved', 'spam')),
     CONSTRAINT `chk_enquiries_resolved_at`
         CHECK (`status` <> 'resolved' OR `resolved_at` IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- Notifications and delivery limits
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE `notifications` (
+    `id` CHAR(36) NOT NULL,
+    `sender_id` CHAR(36) DEFAULT NULL,
+    `title` VARCHAR(180) NOT NULL,
+    `body` TEXT NOT NULL,
+    `audience` VARCHAR(20) NOT NULL,
+    `audience_label` VARCHAR(255) NOT NULL,
+    `course_id` BIGINT UNSIGNED DEFAULT NULL,
+    `recipient_count` INT NOT NULL,
+    `created` DATETIME NOT NULL,
+    `kind` VARCHAR(30) NOT NULL DEFAULT 'announcement',
+    `event_key` VARCHAR(190) DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `event_key` (`event_key`),
+    KEY `created` (`created`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `notification_recipients` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `notification_id` CHAR(36) NOT NULL,
+    `user_id` CHAR(36) NOT NULL,
+    `read_at` DATETIME DEFAULT NULL,
+    `email_status` VARCHAR(20) NOT NULL DEFAULT 'skipped',
+    `email_attempted_at` DATETIME DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `notification_id` (`notification_id`, `user_id`),
+    KEY `user_id` (`user_id`, `read_at`),
+    KEY `email_status` (`email_status`),
+    CONSTRAINT `notification_recipients_notification_id`
+        FOREIGN KEY (`notification_id`) REFERENCES `notifications` (`id`)
+        ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `notification_rate_limits` (
+    `scope` VARCHAR(190) NOT NULL,
+    `window_start` BIGINT NOT NULL,
+    `attempts` INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`scope`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
@@ -892,60 +948,28 @@ CREATE TABLE `cake_migrations` (
     UNIQUE KEY `uq_cake_migrations_version_plugin` (`version`, `plugin`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20260809000000, 'CreateUsers', NULL,
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20260809000000 AND `plugin` IS NULL
-);
-
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20260809220000, 'AddPasswordResetToUsers', NULL,
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20260809220000 AND `plugin` IS NULL
-);
-
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20260817010000, 'CreateCourseCatalogueForAnalytics', NULL,
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20260817010000 AND `plugin` IS NULL
-);
-
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20260817011000, 'CreateLearningProgressForAnalytics', NULL,
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20260817011000 AND `plugin` IS NULL
-);
-
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20230402063959, 'ContentBlocksMigration', 'ContentBlocks',
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20230402063959 AND `plugin` = 'ContentBlocks'
-);
+INSERT INTO `cake_migrations` (`version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`)
+VALUES
+    (20260809000000, 'CreateUsers', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260809220000, 'AddPasswordResetToUsers', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260817010000, 'CreateCourseCatalogueForAnalytics', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260817011000, 'CreateLearningProgressForAnalytics', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260817012000, 'CreateQuizAnalytics', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260824043000, 'CreateBaseEnquiries', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260824050000, 'CreateEnquiries', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260824051000, 'MigrateLegacyContactEnquiries', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260827010000, 'ClarifyFooterEmailContentBlock', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260827011000, 'RestoreAdministratorEmailContentBlockMetadata', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260827012000, 'AddEmailSignatureContentBlock', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260827013000, 'ExpandEmailSignatureContentBlock', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260907010000, 'AddLearnerDashboardSupport', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260914010000, 'AddUserProfileFields', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260914020000, 'PrepareLearnerAccountDeletion', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260917010000, 'CreateCourseReviewsIfMissing', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260921010000, 'CreateNotifications', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260928010000, 'ExpandNotifications', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260928020000, 'AddLastLessonToEnrolments', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20230402063959, 'ContentBlocksMigration', 'ContentBlocks', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
 
 -- ---------------------------------------------------------------------------
 -- Stable catalogue reference data (no users or learning history)
@@ -975,6 +999,17 @@ ON DUPLICATE KEY UPDATE
     `minimum_age` = VALUES(`minimum_age`),
     `maximum_age` = VALUES(`maximum_age`),
     `display_order` = VALUES(`display_order`);
+
+-- Final content produced by AddEmailSignatureContentBlock and ExpandEmailSignatureContentBlock.
+-- Other content blocks are populated by ContentBlocksSeed without replacing this row.
+INSERT INTO `content_blocks`
+    (`parent`, `slug`, `label`, `description`, `type`, `value`, `previous_value`, `modified`)
+VALUES (
+    'Email Content', 'email-signature', 'Email Signature',
+    'Signature appended below enquiry replies and password reset emails.',
+    'html', '<p>Kind regards,</p><p><strong>Piggy Bank Project Support</strong></p>',
+    NULL, CURRENT_TIMESTAMP
+);
 
 -- No user, course, lesson or quiz sample rows are inserted here. Use CakePHP
 -- seeders for application content so passwords are always hashed and content

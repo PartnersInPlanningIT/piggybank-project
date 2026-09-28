@@ -35,13 +35,15 @@ class NotificationsController extends AppController
     {
         $this->request->allowMethod(['get']);
         $unreadOnly = $this->request->getQuery('filter') === 'unread';
+        $totalCount = $this->ownedRecipients()->count();
+        $unreadCount = $this->ownedRecipients()->where(['read_at IS' => null])->count();
         $query = $this->ownedRecipients()->contain(['Notifications'])
             ->orderBy(['Notifications.created' => 'DESC', 'NotificationRecipients.id' => 'DESC']);
         if ($unreadOnly) {
             $query->where(['read_at IS' => null]);
         }
         $notifications = $this->paginate($query, ['limit' => 20]);
-        $this->set(compact('notifications', 'unreadOnly'));
+        $this->set(compact('notifications', 'unreadOnly', 'totalCount', 'unreadCount'));
     }
 
     /** Opening an owned notification marks it as read. */
@@ -55,6 +57,7 @@ class NotificationsController extends AppController
             $this->fetchTable('NotificationRecipients')->saveOrFail($recipient);
         }
         $this->set('notification', $recipient->notification);
+        $this->set(compact('recipient'));
     }
 
     /** Explicitly set an owned notification to read or unread. */
@@ -69,17 +72,24 @@ class NotificationsController extends AppController
         $recipient->read_at = $state === 'read' ? new DateTime() : null;
         $this->fetchTable('NotificationRecipients')->saveOrFail($recipient);
 
-        return $this->redirect(['action' => 'index']);
+        $this->Flash->success($state === 'read' ? 'Notification marked as read.' : 'Notification marked as unread.');
+
+        return $this->redirect(['action' => 'index', '?' => $this->request->getData('filter') === 'unread' ? ['filter' => 'unread'] : []]);
     }
 
-    /** Mark only this learner's unread messages as read. */
+    /** Set the read state of this learner's notifications only. */
     public function markAll(): Response
     {
         $this->request->allowMethod(['post']);
-        $this->fetchTable('NotificationRecipients')->updateAll(['read_at' => new DateTime()], [
-            'user_id' => $this->request->getAttribute('identity')->getIdentifier(), 'read_at IS' => null,
+        $state = $this->request->getData('state', 'read');
+        if (!in_array($state, ['read', 'unread'], true)) {
+            throw new BadRequestException('Invalid notification state.');
+        }
+        $this->fetchTable('NotificationRecipients')->updateAll(['read_at' => $state === 'read' ? new DateTime() : null], [
+            'user_id' => $this->request->getAttribute('identity')->getIdentifier(),
+            $state === 'read' ? 'read_at IS' : 'read_at IS NOT' => null,
         ]);
-        $this->Flash->success('All notifications marked as read.');
+        $this->Flash->success($state === 'read' ? 'All notifications marked as read.' : 'All notifications marked as unread.');
 
         return $this->redirect(['action' => 'index']);
     }
