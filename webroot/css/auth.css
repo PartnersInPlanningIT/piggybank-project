@@ -1,0 +1,201 @@
+/* Login and registration pages */
+
+.auth-page {
+    padding-block: var(--spacing-3xl);
+}
+
+.auth-card {
+    padding: var(--spacing-xl);
+    border: var(--spacing-xs) solid rgba(32, 9, 134, 0.12);
+    border-radius: var(--spacing-base);
+    background-color: var(--bs-body-bg);
+    box-shadow: 0 var(--spacing-sm) var(--spacing-xl) rgba(32, 9, 134, 0.08);
+}
+
+.auth-card fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+.auth-card legend {
+    margin-bottom: var(--spacing-sm);
+    color: var(--dark-ultramarine);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.auth-intro {
+    margin-bottom: var(--spacing-xl);
+    color: var(--bs-secondary-color);
+}
+
+.auth-form {
+    padding-bottom: var(--spacing-base);
+}
+
+.flash-toast-host {
+    position: fixed;
+    z-index: 1100;
+    top: 90px;
+    right: 24px;
+
+    width: min(380px, calc(100% - 32px));
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    pointer-events: none;
+}
+
+.flash-toast {
+    width: 100%;
+    margin: 0;
+    padding: var(--spacing-base);
+
+    border: 1px solid;
+    border-radius: var(--spacing-xs);
+
+    box-shadow: 0 12px 30px rgba(31, 55, 72, 0.12);
+
+    pointer-events: auto;
+}
+
+.flash-toast-warning {
+    background-color: var(--bs-warning-bg-subtle);
+    color: var(--bs-warning-text-emphasis);
+    border-color: var(--bs-warning-border-subtle);
+}
+
+.flash-toast-error {
+    background-color: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-text-emphasis);
+    border-color: var(--bs-danger-border-subtle);
+}
+
+.flash-toast-success {
+    background-color: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+    border-color: var(--bs-success-border-subtle);
+}
+
+.flash-toast-body {
+    display: flex;
+    align-items: center;
+}
+
+.auth-form .input {
+    margin-bottom: var(--spacing-xl);
+}
+
+.auth-form .form-label {
+    font-weight: 600;
+}
+
+.password-requirements {
+    width: 100%;
+    margin-top: calc(var(--spacing-base) * -1);
+    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-sm) var(--spacing-base);
+    border-left: 3px solid var(--bs-info);
+    border-radius: var(--spacing-xs);
+    background-color: var(--bs-info-bg-subtle);
+    color: var(--bs-secondary-color);
+    line-height: 1.5;
+}
+
+.auth-form .form-control:focus {
+    border-color: var(--dark-ultramarine);
+    box-shadow: 0 0 0 var(--spacing-xs) rgba(32, 9, 134, 0.16);
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper .form-control {
+    padding-right: 3rem;
+}
+
+.password-toggle {
+    position: absolute;
+    z-index: 2;
+    top: 3rem;
+    right: var(--spacing-sm);
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    /* padding: 0; */
+    border: 0;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: var(--dark-ultramarine);
+}
+
+.password-toggle:focus-visible {
+    border-radius: var(--spacing-sm);
+    outline: var(--spacing-xs) solid var(--dark-ultramarine);
+    outline-offset: var(--spacing-xs);
+}
+
+.auth-form .error-message {
+    margin-top: var(--spacing-sm);
+    color: var(--bs-danger-text-emphasis);
+}
+
+.auth-form .error .form-control {
+    border-color: var(--bs-danger);
+}
+
+.auth-submit {
+    width: 100%;
+    padding-block: var(--spacing-base);
+    font-weight: 600;
+}
+
+.auth-links {
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-xl);
+    border-top: var(--spacing-xs) solid var(--bs-border-color);
+    text-align: center;
+}
+
+.auth-links p {
+    margin-bottom: var(--spacing-sm);
+}
+
+.auth-links a {
+    color: var(--dark-ultramarine);
+    font-weight: 600;
+}
+
+.auth-home-link {
+    display: inline-block;
+    margin-top: var(--spacing-sm);
+}
+
+@media (max-width: 600px) {
+    .flash-toast-host {
+        top: 75px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+    }
+}
+
+@media (min-width: 48rem) {
+    .auth-page {
+        padding-block: var(--spacing-5xl);
+    }
+
+    .auth-card {
+        padding: var(--spacing-3xl);
+    }
+}

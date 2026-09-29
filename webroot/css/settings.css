@@ -1,0 +1,390 @@
+.settings-page {
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.settings-heading {
+    margin-bottom: 1.75rem;
+}
+
+.settings-eyebrow,
+.settings-section-kicker {
+    margin: 0 0 0.4rem;
+    color: var(--dark-ultramarine);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.settings-heading h1,
+.settings-panel-heading h2 {
+    margin: 0;
+    color: var(--text-dark);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.settings-heading h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.settings-heading > p:last-child {
+    margin: 0.65rem 0 0;
+    color: var(--bs-secondary-color);
+}
+
+.settings-panel {
+    overflow: hidden;
+    border: 1px solid rgba(32, 9, 134, 0.14);
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 0.75rem 2rem rgba(32, 9, 134, 0.08);
+}
+
+.settings-security-panel {
+    margin-top: 1.5rem;
+}
+
+.settings-danger-panel {
+    margin-top: 1.5rem;
+    border-color: rgba(220, 53, 69, 0.3);
+}
+
+.settings-danger-panel .settings-panel-heading {
+    background: rgba(255, 245, 246, 0.9);
+}
+
+.settings-danger-kicker {
+    color: var(--bs-danger) !important;
+}
+
+.settings-danger-heading {
+    align-items: flex-start;
+}
+
+.settings-danger-icon {
+    color: var(--bs-danger);
+    font-size: 1.6rem;
+}
+
+.settings-panel-description {
+    margin: 0.4rem 0 0;
+    color: var(--bs-secondary-color);
+}
+
+.settings-security-action {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.settings-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem clamp(1.25rem, 4vw, 2rem);
+    border-bottom: 1px solid rgba(32, 9, 134, 0.1);
+    background: rgba(243, 250, 252, 0.75);
+}
+
+.settings-panel-heading h2 {
+    font-size: 1.45rem;
+}
+
+.settings-saved-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--bs-secondary-color);
+    font-size: var(--font-size-sm);
+}
+
+.settings-form {
+    padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.settings-profile-grid {
+    display: grid;
+    grid-template-columns: minmax(13rem, 0.7fr) minmax(0, 1.8fr);
+    gap: clamp(1.5rem, 5vw, 3rem);
+}
+
+.settings-avatar-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    border: 1px solid rgba(32, 9, 134, 0.1);
+    border-radius: 1rem;
+    background: rgba(242, 251, 252, 0.7);
+    text-align: center;
+}
+
+.settings-avatar {
+    display: grid;
+    width: 7rem;
+    aspect-ratio: 1;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    place-items: center;
+    border: 0.25rem solid #fff;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--dark-ultramarine), #16bfd0);
+    box-shadow: 0 0.5rem 1.25rem rgba(32, 9, 134, 0.16);
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.settings-avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.settings-avatar-column > strong {
+    overflow-wrap: anywhere;
+    color: var(--text-dark);
+    font-size: 1.05rem;
+}
+
+.settings-avatar-column > span {
+    margin-top: 0.2rem;
+    overflow-wrap: anywhere;
+    color: var(--bs-secondary-color);
+    font-size: var(--font-size-sm);
+}
+
+.settings-avatar-column .input {
+    width: 100%;
+    margin-top: 1.25rem;
+    text-align: left;
+}
+
+.settings-fields .input {
+    margin-bottom: 1.25rem;
+}
+
+.settings-form label {
+    display: inline-block;
+    margin-bottom: 0.45rem;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.settings-form .form-control {
+    margin: 0;
+}
+
+.settings-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.settings-field-help {
+    margin: -0.85rem 0 1.25rem;
+    color: var(--bs-secondary-color);
+    font-size: var(--font-size-sm);
+}
+
+.settings-avatar-column .settings-field-help {
+    margin: 0.55rem 0 0;
+    text-align: left;
+}
+
+.settings-form .error-message {
+    margin-top: 0.4rem;
+    color: var(--bs-danger-text-emphasis);
+    font-size: var(--font-size-sm);
+}
+
+.settings-form .error .form-control {
+    border-color: var(--bs-danger);
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(32, 9, 134, 0.1);
+}
+
+.settings-actions .btn {
+    min-width: 8rem;
+}
+
+.settings-actions [data-profile-submit]:disabled {
+    border-color: #b8ded5;
+    background: #dff3ee;
+    color: #527c73;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.settings-back-link {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+    color: var(--dark-ultramarine);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.settings-back-link:hover {
+    text-decoration: underline;
+}
+
+.settings-password-form {
+    max-width: 52rem;
+}
+
+.settings-password-fields > .settings-password-wrapper {
+    max-width: calc(50% - 0.5rem);
+}
+
+.settings-password-wrapper {
+    position: relative;
+}
+
+.settings-password-wrapper .input {
+    margin-bottom: 1.25rem;
+}
+
+.settings-password-wrapper .form-control {
+    padding-right: 3rem;
+}
+
+.settings-password-toggle {
+    position: absolute;
+    z-index: 2;
+    top: 2.55rem;
+    right: 0.6rem;
+    display: inline-grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    cursor: pointer;
+}
+
+.settings-password-toggle:hover {
+    color: var(--dark-ultramarine);
+}
+
+.settings-password-toggle:focus-visible {
+    border-radius: 0.35rem;
+    outline: 2px solid var(--dark-ultramarine);
+    outline-offset: 1px;
+}
+
+.settings-password-requirements {
+    width: 100%;
+    margin: -0.35rem 0 0;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--bs-info);
+    border-radius: 0.4rem;
+    background: var(--bs-info-bg-subtle);
+    color: var(--bs-secondary-color);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
+.settings-deletion-body {
+    padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.settings-deletion-body > p,
+.settings-deletion-body > ul {
+    color: var(--bs-secondary-color);
+}
+
+.settings-deletion-body li + li {
+    margin-top: 0.4rem;
+}
+
+.settings-delete-form {
+    max-width: 44rem;
+    margin-top: 1.75rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+    border-radius: 0.85rem;
+    background: #fff;
+}
+
+.settings-delete-form > .input {
+    margin-bottom: 1.25rem;
+}
+
+.settings-danger-actions {
+    border-top-color: rgba(220, 53, 69, 0.18);
+}
+
+.settings-deleted-page {
+    display: grid;
+    min-height: min(70vh, 42rem);
+    padding: clamp(2rem, 7vw, 5rem) 1.5rem;
+    place-items: center;
+}
+
+.settings-deleted-card {
+    width: min(100%, 38rem);
+    padding: clamp(2rem, 6vw, 3.5rem);
+    border: 1px solid rgba(32, 9, 134, 0.14);
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 0.75rem 2rem rgba(32, 9, 134, 0.08);
+    text-align: center;
+}
+
+.settings-deleted-card h1 {
+    margin: 0 0 0.75rem;
+    color: var(--text-dark);
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.settings-deleted-card > p:not(.settings-eyebrow) {
+    margin-bottom: 1.5rem;
+    color: var(--bs-secondary-color);
+}
+
+.settings-deleted-icon {
+    display: inline-grid;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+    font-size: 1.4rem;
+}
+
+@media (max-width: 48rem) {
+    .settings-panel-heading,
+    .settings-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .settings-profile-grid,
+    .settings-form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-password-fields > .settings-password-wrapper {
+        max-width: none;
+    }
+
+    .settings-actions .btn {
+        width: 100%;
+    }
+}
