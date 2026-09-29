@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const groups = Array.from(
                 form.querySelectorAll("[data-block-fields]"),
             );
+            const previews = Array.from(
+                form.querySelectorAll("[data-block-preview]"),
+            );
 
             const groupForType = (type) => {
                 if (
@@ -52,6 +55,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         .forEach((field) => {
                             field.disabled = !isActive;
                         });
+                });
+
+                previews.forEach((preview) => {
+                    preview.hidden =
+                        preview.getAttribute("data-block-preview") !==
+                        select.value;
                 });
             };
 

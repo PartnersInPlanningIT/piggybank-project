@@ -916,6 +916,55 @@
     font-size: var(--font-size-sm);
 }
 
+.course-block-preview {
+    margin-top: var(--spacing-2xl);
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid var(--border-light);
+}
+
+.course-block-preview-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-base);
+    margin-bottom: var(--spacing-base);
+}
+
+.course-block-preview-heading h3 {
+    margin: 0;
+    color: var(--text-dark);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+}
+
+.course-block-preview-heading p {
+    margin: var(--spacing-xs) 0 0;
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.course-block-preview-heading > span {
+    flex: 0 0 auto;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: 999px;
+    background: #f3f6f7;
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+}
+
+.course-block-preview-stage {
+    overflow-x: auto;
+    padding: var(--spacing-base);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    background: #f7f9fa;
+}
+
+.course-block-preview-stage .course-block {
+    margin: 0;
+}
+
 .course-management-form + .course-management-section,
 form.course-management-form + .course-management-section {
     margin-top: var(--spacing-3xl);
