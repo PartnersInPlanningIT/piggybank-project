@@ -312,6 +312,18 @@ $passed = (bool)$attempt->passed;
                     ]
                 ) ?>
 
+                <?= $this->Html->link(
+                    __('View completion summary'),
+                    [
+                        'controller' => 'Certificates',
+                        'action' => 'completion',
+                        $course->slug,
+                    ],
+                    [
+                        'class' => 'button button-primary',
+                    ]
+                ) ?>
+
             <?php else: ?>
 
                 <?= $this->Html->link(
