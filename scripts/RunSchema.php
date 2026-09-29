@@ -16,8 +16,8 @@ require dirname(__DIR__) . '/config/bootstrap.php';
 $databaseConfig = \Cake\Datasource\ConnectionManager::get('default')->config();
 $username = (string)($databaseConfig['username'] ?? '');
 $password = (string)($databaseConfig['password'] ?? '');
-if (($databaseConfig['database'] ?? '') !== 'team151_app') {
-    echo "Error: Configure the default database as team151_app before importing the canonical schema.\n";
+if (($databaseConfig['database'] ?? '') !== 'piggy_bank_project') {
+    echo "Error: Configure the default database as piggy_bank_project before importing the canonical schema.\n";
     exit(1);
 }
 
@@ -46,9 +46,9 @@ chdir(dirname(__DIR__));
 
 // Define your list of commands
 $commands = [
-    'Importing the team151_app schema' => $mysqlCommand . ' < config/schema/team151_app.sql',
+    'Importing the piggy_bank_project schema' => $mysqlCommand . ' < config/schema/piggy_bank_project.sql',
     'Applying current application migrations' => $cakeCommand . ' migrations migrate',
-    'Importing sample data into team151_app' => $mysqlCommand . ' --database=team151_app < config/schema/sample-data.sql',
+    'Importing sample data into piggy_bank_project' => $mysqlCommand . ' --database=piggy_bank_project < config/schema/sample-data.sql',
     'Running the default users seed' => $cakeCommand . ' seeds run DefaultUsersSeed',
     'Running the content blocks seed' => $cakeCommand . ' seeds run ContentBlocksSeed',
 ];
