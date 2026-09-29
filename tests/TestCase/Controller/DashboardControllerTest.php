@@ -52,7 +52,7 @@ class DashboardControllerTest extends TestCase
         $connection = ConnectionManager::get('test');
         $this->connection = $connection;
 
-        // This legacy table is supplied by team151_app.sql, not the migration-only test bootstrap.
+        // This legacy table is supplied by piggy_bank_project.sql, not the migration-only test bootstrap.
         if (!in_array('lesson_blocks', $connection->getSchemaCollection()->listTables(), true)) {
             $schema = new TableSchema('lesson_blocks');
             $schema->addColumn('id', ['type' => 'integer']);

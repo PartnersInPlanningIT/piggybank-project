@@ -16,11 +16,11 @@
 --   MODULE_PROGRESS -> lesson_progress (aggregated by the enrolment view)
 --   RESPONSE        -> quiz_responses + quiz_response_options
 
-CREATE DATABASE IF NOT EXISTS `team151_app`
+CREATE DATABASE IF NOT EXISTS `piggy_bank_project`
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE `team151_app`;
+USE `piggy_bank_project`;
 
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';

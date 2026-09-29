@@ -2,10 +2,10 @@
 
 ## Database setup
 
-Use `config/schema/team151_app.sql` as the single application schema and `team151_app` as the database name
+Use `config/schema/piggy_bank_project.sql` as the single application schema and `piggy_bank_project` as the database name
 in `config/app_local.php` (or `DATABASE_URL`). The duplicate legacy schema files have been retired.
 
-The SQL file includes all 20 application migrations through `20260928030000_AddCertificateTemplateContentBlock`, including
+The SQL file includes all 20 application migrations, including
 notification tables, email preferences, lesson resume bookmarks, private feedback replies, the email signature and certificate template. Its migration
 ledger records those versions as applied, so importing it gives a current schema immediately.
 
@@ -15,28 +15,6 @@ The sample-data file contains optional demo records; it is not a separate databa
 
 For an existing database, run `php bin/cake.php migrations migrate` only. Do not re-import the fresh-install
 schema or demo data over an existing database. Notification email setup is documented in `docs/notifications.md`.
-
-## Continue learning (US7.3)
-
-The learner dashboard highlights the most recently accessed unfinished course and links directly to its last opened
-published lesson. Up to three other courses have quick resume links, with all enrolments available under My courses.
-New enrolments start at the first published lesson and do not displace a course the learner has already started.
-Completed courses remain available for review under My courses.
-
-Each visit saves `enrolments.last_lesson_id` for the signed-in learner, including visits to earlier lessons.
-Legacy records without a bookmark fall back to lesson access timestamps, then the first incomplete lesson.
-Equal legacy timestamps use lesson order as a deterministic fallback; subsequent visits record the exact lesson.
-Unpublished or removed bookmarks are ignored, and all resume lookups remain scoped to the current learner's enrolment.
-
-## Certificate template (US10.3)
-
-Administrators can open **Manage content > Edit certificate template** to edit eight plain-text branding and wording
-fields with an example preview. Save applies the whole template together. Learner names, course titles, completion dates
-and certificate codes remain system-controlled. Blank, invalid and overlong fields are rejected; HTML and scripts are removed.
-
-The template is stored in the `certificate-template` content block and used by both certificate pages and PDF downloads.
-Saved wording applies when any existing or new certificate is viewed or downloaded; previously downloaded PDFs do not change.
-The migration and seed preserve existing customised wording. Run `php bin/cake.php migrations migrate` when upgrading.
 
 ## Getting started
 
