@@ -121,6 +121,8 @@ class CourseFeedbackControllerTest extends TestCase
         $this->assertResponseContains('Feedback not submitted');
         $this->assertResponseContains('Submit feedback');
         $this->assertResponseContains('href="/courses/smart-saving/feedback"');
+        $this->assertResponseContains('View certificates');
+        $this->assertResponseContains('href="/certificates"');
         $this->assertResponseContains('Explore courses');
         $this->assertResponseContains('href="/courses"');
 

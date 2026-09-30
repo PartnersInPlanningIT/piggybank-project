@@ -1275,8 +1275,15 @@
 }
 
 .dashboard-feedback-view-all {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
     margin-top: var(--spacing-xl);
-    text-align: right;
+}
+
+.course-feedback-explore-action {
+    margin-left: auto;
 }
 
 .dashboard-feedback-card-footer {

@@ -98,6 +98,10 @@ class CoursesTable extends Table
         $this->hasMany('Lessons', [
             'dependent' => true,
             'foreignKey' => 'course_id',
+            'sort' => [
+                'Lessons.display_order' => 'ASC',
+                'Lessons.id' => 'ASC',
+            ],
         ]);
         $this->hasMany('QuizAttempts', [
             'foreignKey' => 'course_id',

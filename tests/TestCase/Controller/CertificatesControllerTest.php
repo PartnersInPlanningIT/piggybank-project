@@ -21,6 +21,7 @@ class CertificatesControllerTest extends TestCase
         'app.Users', 'app.CourseCategories', 'app.Courses', 'app.Enrolments', 'app.Certificates',
         'app.Lessons', 'app.LessonProgress', 'app.Quizzes', 'app.QuizAttempts',
         'app.QuizQuestions', 'app.QuizResponses', 'app.QuizQuestionOptions', 'app.QuizResponseOptions',
+        'app.CourseReviews',
         'app.Notifications', 'app.NotificationRecipients', 'app.NotificationRateLimits',
     ];
 
@@ -165,6 +166,8 @@ class CertificatesControllerTest extends TestCase
         $this->assertResponseOk();
         $this->assertResponseContains('Course completed!');
         $this->assertResponseContains('Get my certificate');
+        $this->assertResponseContains('Leave feedback');
+        $this->assertResponseContains('/courses/budgeting-basics/feedback');
         $this->assertSame(0, $this->fetchTable('Certificates')->find()->count());
         $this->enableCsrfToken();
         $this->post('/courses/budgeting-basics/certificate', [
@@ -185,6 +188,27 @@ class CertificatesControllerTest extends TestCase
         $this->post('/courses/budgeting-basics/certificate');
         $this->assertSame(1, $this->fetchTable('Certificates')->find()->count());
         $this->assertSame(1, $this->fetchTable('Notifications')->find()->where(['kind' => 'certificate'])->count());
+    }
+
+    public function testCompletionLinksToExistingFeedbackForCurrentLearner(): void
+    {
+        $this->connection->insert('course_reviews', [
+            'user_id' => self::LEARNER_ID,
+            'course_id' => 1,
+            'rating' => 5,
+            'review_text' => 'A helpful course.',
+            'status' => 'pending',
+            'created' => '2026-08-01 10:00:00',
+            'modified' => '2026-08-01 10:00:00',
+        ]);
+        $this->login();
+
+        $this->get('/courses/budgeting-basics/completion');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('View or edit feedback');
+        $this->assertResponseContains('/courses/budgeting-basics/feedback');
+        $this->assertResponseNotContains('>Leave feedback<');
     }
 
     public function testAnotherLearnerCannotReadOrGenerateCertificate(): void

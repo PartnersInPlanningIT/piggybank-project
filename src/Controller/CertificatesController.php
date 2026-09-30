@@ -56,7 +56,11 @@ class CertificatesController extends AppController
                 return $this->redirect(['controller' => 'Courses', 'action' => 'content', $courseSlug]);
             }
         }
-        $this->set(compact('enrolment', 'certificate'));
+        $hasFeedback = $this->fetchTable('CourseReviews')->exists([
+            'user_id' => (string)$this->request->getAttribute('identity')->getIdentifier(),
+            'course_id' => (int)$enrolment->course_id,
+        ]);
+        $this->set(compact('enrolment', 'certificate', 'hasFeedback'));
 
         return null;
     }

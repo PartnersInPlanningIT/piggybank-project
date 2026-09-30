@@ -104,4 +104,5 @@ $ratingError = $review->getError('rating');
             </div>
         <?php endif; ?>
     </section>
+
 </div>
