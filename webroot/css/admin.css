@@ -1027,6 +1027,7 @@ form.course-management-form + .course-management-section {
     color: var(--text-dark);
     font-size: var(--font-size-base);
     font-weight: 700;
+    padding-bottom: var(--spacing-sm);
 }
 
 .course-management-description p,

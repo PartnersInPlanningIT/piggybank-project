@@ -222,6 +222,21 @@ $tags = $course->tags ?? [];
                     'escape' => false,
                 ]
             ) ?>
+            <?= $this->Html->link(
+                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                '<span>Add lesson</span>',
+                [
+                    'prefix' => 'Admin',
+                    'controller' => 'Lessons',
+                    'action' => 'index',
+                    $course->id,
+                ],
+                [
+                    'class' =>
+                        'btn btn-sm btn-secondary',
+                    'escape' => false,
+                ]
+            ) ?>
         </div>
     </div>
 
