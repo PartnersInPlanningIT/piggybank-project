@@ -35,5 +35,18 @@ $this->assign('title', 'Course feedback');
                 <p>Once you complete a course, you can share your experience here.</p>
             </div>
         <?php endif; ?>
+
+        <div class="dashboard-feedback-view-all">
+            <?= $this->Html->link(
+                'Explore courses',
+                [
+                    'controller' => 'Courses',
+                    'action' => 'index',
+                ],
+                [
+                    'class' => 'btn btn-primary',
+                ],
+            ) ?>
+        </div>
     </div>
 </section>

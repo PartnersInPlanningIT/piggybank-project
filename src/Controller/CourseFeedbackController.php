@@ -109,7 +109,7 @@ class CourseFeedbackController extends AppController
                 if ($saved) {
                     $this->Flash->success(__('Your feedback has been saved.'));
 
-                    return $this->redirect('/dashboard#feedback-given');
+                    return $this->redirect('/feedback');
                 }
             }
 

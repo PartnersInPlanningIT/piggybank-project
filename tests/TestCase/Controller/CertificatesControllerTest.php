@@ -269,6 +269,11 @@ class CertificatesControllerTest extends TestCase
         $this->get('/courses/quiz-result/budgeting-basics/1');
         $this->assertResponseOk();
         $this->assertResponseContains('Course completed!');
+        $this->assertResponseContains('View certificate');
+        $this->assertResponseContains('How was this course?');
+        $this->assertResponseContains('/courses/budgeting-basics/feedback');
+        $this->assertResponseContains('Return to course');
+        $this->assertResponseContains('View completion summary');
         $this->assertResponseContains('/courses/budgeting-basics/completion');
     }
 

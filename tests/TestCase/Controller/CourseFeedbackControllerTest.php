@@ -121,6 +121,8 @@ class CourseFeedbackControllerTest extends TestCase
         $this->assertResponseContains('Feedback not submitted');
         $this->assertResponseContains('Submit feedback');
         $this->assertResponseContains('href="/courses/smart-saving/feedback"');
+        $this->assertResponseContains('Explore courses');
+        $this->assertResponseContains('href="/courses"');
 
         $this->loginAs(self::OTHER_ID);
         $this->get('/feedback');
@@ -156,7 +158,7 @@ class CourseFeedbackControllerTest extends TestCase
             'course_id' => 999,
             'status' => 'published',
         ]);
-        $this->assertRedirect('/dashboard#feedback-given');
+        $this->assertRedirect('/feedback');
 
         $reviews = $this->getTableLocator()->get('CourseReviews');
         $review = $reviews->find()->firstOrFail();
@@ -166,12 +168,16 @@ class CourseFeedbackControllerTest extends TestCase
         $this->assertSame('pending', $review->status);
         $this->assertSame('Helpful lessons.', $review->review_text);
         $this->assertNotNull($review->created);
+        $this->get('/feedback');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Feedback submitted');
+        $this->assertResponseContains('Helpful lessons.');
 
         $this->post('/courses/smart-saving/feedback', [
             'rating' => '5',
             'review_text' => 'Even more useful on a second look.',
         ]);
-        $this->assertRedirect('/dashboard#feedback-given');
+        $this->assertRedirect('/feedback');
         $this->assertSame(1, $reviews->find()->count());
         $updated = $reviews->get($review->id);
         $this->assertSame(5, $updated->rating);
