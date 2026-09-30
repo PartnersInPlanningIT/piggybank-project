@@ -5,6 +5,7 @@
  * @var array<int, \App\Model\Entity\CourseReview> $feedbackByCourseId
  */
 $this->assign('title', 'Course feedback');
+$this->Html->css('certificates', ['block' => true]);
 ?>
 
 <section class="dashboard-section dashboard-feedback-section" aria-labelledby="feedback-title">
@@ -44,7 +45,17 @@ $this->assign('title', 'Course feedback');
                     'action' => 'index',
                 ],
                 [
-                    'class' => 'btn btn-primary',
+                    'class' => 'achievement-button course-feedback-explore-action',
+                ],
+            ) ?>
+            <?= $this->Html->link(
+                'View certificates',
+                [
+                    'controller' => 'Certificates',
+                    'action' => 'index',
+                ],
+                [
+                    'class' => 'achievement-button is-secondary',
                 ],
             ) ?>
         </div>

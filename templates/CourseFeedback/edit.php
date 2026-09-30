@@ -3,7 +3,6 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Course $course
  * @var \App\Model\Entity\CourseReview $review
- * @var \App\Model\Entity\Certificate|null $certificate
  */
 $this->assign('title', 'Feedback for ' . $course->title);
 $this->Html->css('course-feedback', ['block' => true]);
@@ -106,17 +105,4 @@ $ratingError = $review->getError('rating');
         <?php endif; ?>
     </section>
 
-    <?php if ($certificate !== null) : ?>
-        <div class="course-feedback-certificate-action">
-            <?= $this->Html->link(
-                'View certificate',
-                [
-                    'controller' => 'Certificates',
-                    'action' => 'view',
-                    $certificate->id,
-                ],
-                ['class' => 'btn btn-outline-primary'],
-            ) ?>
-        </div>
-    <?php endif; ?>
 </div>
