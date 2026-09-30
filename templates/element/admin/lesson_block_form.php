@@ -18,6 +18,7 @@ $this->Html->script(
         'defer' => true,
     ]
 );
+$this->Html->css('course-content', ['block' => true]);
 
 $errors = $block->getErrors();
 ?>
@@ -87,6 +88,10 @@ $errors = $block->getErrors();
                     ]) ?>
                 </div>
             </div>
+
+            <?= $this->element('admin/lesson_block_preview', [
+                'selectedType' => (string)($block->block_type ?: 'text'),
+            ]) ?>
         </div>
     </section>
 

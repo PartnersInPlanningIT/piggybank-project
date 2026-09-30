@@ -221,7 +221,7 @@
 }
 
 .settings-actions [data-profile-submit]:disabled {
-    border-color: #b8ded5;
+    border-color: var(--teal-light-border);
     background: #dff3ee;
     color: #527c73;
     opacity: 1;

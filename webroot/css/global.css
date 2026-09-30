@@ -35,6 +35,7 @@ GLOBAL.CSS
     --teal-dark: #0d817c;
     --teal-text: #006b66;
     --bg-teal-light: #e0f7f6;
+    --teal-light-border: #b8d5d4;
 
     /* Grays & Neutrals */
     --text-dark: #1c1c2e;
@@ -201,6 +202,21 @@ p {
 .btn-primary:focus-visible {
     color: var(--text-dark);
     background: var(--teal);
+    border: 2px solid var(--teal);
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--teal-light-border);
+
+    background: var(--white);
+    color: var(--teal-dark);
+}
+
+.btn-outline-primary:hover {
+    border: 2px solid var(--teal-dark);
+
+    background: var(--teal-dark);
+    color: var(--white);
 }
 
 .btn-secondary {
