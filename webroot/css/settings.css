@@ -42,6 +42,27 @@
     box-shadow: 0 0.75rem 2rem rgba(32, 9, 134, 0.08);
 }
 
+.settings-notifications-panel {
+    margin-top: 1.5rem;
+}
+
+.settings-panel-body {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+}
+
+.settings-panel-body label {
+    display: inline-flex;
+    gap: var(--spacing-sm);
+}
+
+.settings-panel-body p {
+    color: var(--bs-secondary-color);
+    font-size: var(--font-size-sm);
+}
+
 .settings-security-panel {
     margin-top: 1.5rem;
 }
