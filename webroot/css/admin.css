@@ -945,7 +945,7 @@
 
 .course-block-preview-heading > span {
     flex: 0 0 auto;
-    padding: var(--spacing-xs) var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
     border-radius: 999px;
     background: #f3f6f7;
     color: var(--text-muted);

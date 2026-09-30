@@ -31,7 +31,6 @@ $this->Html->css('courses', ['block' => true]);
         </p>
         <div class="hero-actions">
             <?= $this->Html->link('Browse courses', '/courses', ['class' => 'btn btn-primary']) ?>
-            <!-- TODO: Decide if this should say "Create an account", or if it should check if the user is logged in and say "Start learning" or "Create an account" accordingly. For now, just linking to register page. -->
             <?php if (!$isLoggedIn) : ?>
                 <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-secondary']) ?>
             <?php endif; ?>

@@ -201,6 +201,7 @@ p {
 .btn-primary:focus-visible {
     color: var(--text-dark);
     background: var(--teal);
+    border: 2px solid var(--teal);
 }
 
 .btn-secondary {
