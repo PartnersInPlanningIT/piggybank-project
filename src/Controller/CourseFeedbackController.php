@@ -70,14 +70,21 @@ class CourseFeedbackController extends AppController
             return $this->redirect('/dashboard#feedback-given');
         }
 
-        $hasCompleted = $this->fetchTable('Enrolments')->exists([
-            'user_id' => $userId,
-            'course_id' => $course->id,
-            'status' => Enrolment::STATUS_COMPLETED,
-        ]);
-        if (!$hasCompleted) {
+        $completedEnrolment = $this->fetchTable('Enrolments')->find()
+            ->where([
+                'Enrolments.user_id' => $userId,
+                'Enrolments.course_id' => $course->id,
+                'Enrolments.status' => Enrolment::STATUS_COMPLETED,
+            ])
+            ->contain(['Certificates'])
+            ->first();
+        if ($completedEnrolment === null) {
             $this->Flash->error(__('Complete this course before giving feedback.'));
             return $this->redirect('/dashboard#feedback-given');
+        }
+        $certificate = $completedEnrolment->certificate;
+        if ($certificate?->revoked_at !== null) {
+            $certificate = null;
         }
 
         $reviews = $this->fetchTable('CourseReviews');
@@ -120,7 +127,7 @@ class CourseFeedbackController extends AppController
 
         $this->viewBuilder()->setLayout('learner');
         $this->set('activeLearnerNav', 'feedback');
-        $this->set(compact('course', 'review'));
+        $this->set(compact('course', 'review', 'certificate'));
 
         return null;
     }

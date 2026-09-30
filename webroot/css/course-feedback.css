@@ -193,6 +193,12 @@
     text-align: right;
 }
 
+.course-feedback-certificate-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
 @media (max-width: 36rem) {
     .course-feedback-rating-choice {
         flex: 1 1 calc(50% - 0.6rem);
@@ -205,5 +211,9 @@
 
     .course-feedback-actions {
         flex-direction: column-reverse;
+    }
+
+    .course-feedback-certificate-action .btn {
+        width: 100%;
     }
 }

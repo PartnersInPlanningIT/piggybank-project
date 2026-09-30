@@ -20,6 +20,7 @@ class CourseFeedbackControllerTest extends TestCase
         'app.CourseCategories',
         'app.Courses',
         'app.Enrolments',
+        'app.Certificates',
         'app.CourseReviews',
     ];
 
@@ -96,6 +97,7 @@ class CourseFeedbackControllerTest extends TestCase
         $this->get('/courses/smart-saving/feedback');
         $this->assertResponseOk();
         $this->assertResponseContains('Feedback for Smart Saving');
+        $this->assertResponseNotContains('View certificate');
 
         $this->loginAs(self::OTHER_ID);
         $this->get('/courses/smart-saving/feedback');
@@ -104,6 +106,46 @@ class CourseFeedbackControllerTest extends TestCase
         $this->loginAs(self::ADMIN_ID, 'admin');
         $this->get('/courses/smart-saving/feedback');
         $this->assertResponseCode(403);
+    }
+
+    public function testFeedbackFormLinksToOwnedActiveCertificate(): void
+    {
+        $db = ConnectionManager::get('test');
+        $db->insert('certificates', [
+            'id' => 1,
+            'enrolment_id' => 1,
+            'certificate_code' => 'PBP-FEEDBACK-0001',
+            'issued_at' => '2026-09-02 00:00:00',
+            'created' => '2026-09-02 00:00:00',
+            'modified' => '2026-09-02 00:00:00',
+        ]);
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/courses/smart-saving/feedback');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('View certificate');
+        $this->assertResponseContains('href="/certificates/1"');
+    }
+
+    public function testFeedbackFormOmitsRevokedCertificate(): void
+    {
+        $db = ConnectionManager::get('test');
+        $db->insert('certificates', [
+            'id' => 1,
+            'enrolment_id' => 1,
+            'certificate_code' => 'PBP-FEEDBACK-0001',
+            'issued_at' => '2026-09-02 00:00:00',
+            'revoked_at' => '2026-09-03 00:00:00',
+            'created' => '2026-09-02 00:00:00',
+            'modified' => '2026-09-03 00:00:00',
+        ]);
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/courses/smart-saving/feedback');
+
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('View certificate');
     }
 
     public function testGuestIsRedirectedToLogin(): void
