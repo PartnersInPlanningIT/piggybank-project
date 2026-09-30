@@ -407,7 +407,7 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                             </div>
 
                             <div class="dashboard-course-body">
-                                <h3 id="<?= h($courseTitleId) ?>"><?= h((string)$course->title) ?></h3>
+                                <h2 id="<?= h($courseTitleId) ?>"><?= h((string)$course->title) ?></h2>
 
                                 <?php if (!empty($course->short_description)) : ?>
                                     <p class="dashboard-course-description">

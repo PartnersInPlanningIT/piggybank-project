@@ -1115,7 +1115,7 @@
     padding: var(--spacing-xl);
 }
 
-.dashboard-course-body h3 {
+.dashboard-course-body h2 {
     margin: 0;
 
     color: var(--text-dark);

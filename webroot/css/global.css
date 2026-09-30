@@ -50,7 +50,7 @@ GLOBAL.CSS
     --white: #ffffff;
 
     /* Status Colors */
-    --danger: #dc2626;
+    --danger: #b20000;
     --warning: #ad6514;
     --warning-border: #cf880d;
 
@@ -212,7 +212,8 @@ p {
     color: var(--teal-dark);
 }
 
-.btn-outline-primary:hover {
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible {
     border: 2px solid var(--teal-dark);
 
     background: var(--teal-dark);
@@ -251,6 +252,18 @@ p {
 .btn-cancel {
     background: var(--border-color);
     color: var(--text-dark);
+}
+
+.btn-outline-danger {
+    border: 2px solid transparent;
+    color: var(--danger);
+    background: transparent;
+}
+
+.btn-outline-danger:hover {
+    border: 2px solid var(--danger);
+    color: var(--white);
+    background: var(--danger);
 }
 
 .btn:focus-visible {
