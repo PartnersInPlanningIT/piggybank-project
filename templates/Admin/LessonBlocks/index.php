@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Course $course
@@ -45,6 +46,25 @@ $blockList = is_array($blocks)
             Each block controls one section of the learner lesson page.
         </p>
     </div>
+
+
+    <div class="course-management-heading-actions">
+        <?= $this->Html->link(
+            '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
+                '<span>Add content block</span>',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'LessonBlocks',
+                'action' => 'add',
+                $course->id,
+                $lesson->id,
+            ],
+            [
+                'class' => 'btn btn-info',
+                'escape' => false,
+            ]
+        ) ?>
+    </div>
 </header>
 
 <section class="admin-panel course-management-section">
@@ -82,8 +102,7 @@ $blockList = is_array($blocks)
                             <div class="course-management-lesson-heading">
                                 <h3>
                                     <?= h(
-                                        $block->title ?:
-                                            ($blockTypes[$block->block_type] ??
+                                        $block->title ?: ($blockTypes[$block->block_type] ??
                                                 ucfirst($block->block_type))
                                     ) ?>
                                 </h3>
@@ -91,7 +110,7 @@ $blockList = is_array($blocks)
                                 <span class="admin-status">
                                     <?= h(
                                         $blockTypes[$block->block_type] ??
-                                        $block->block_type
+                                            $block->block_type
                                     ) ?>
                                 </span>
                             </div>
@@ -99,7 +118,7 @@ $blockList = is_array($blocks)
                             <div class="course-management-item-actions">
                                 <?= $this->Html->link(
                                     '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                                    '<span>Edit</span>',
+                                        '<span>Edit</span>',
                                     [
                                         'prefix' => 'Admin',
                                         'controller' => 'LessonBlocks',
@@ -110,14 +129,14 @@ $blockList = is_array($blocks)
                                     ],
                                     [
                                         'class' =>
-                                            'btn btn-sm btn-outline-primary ' .
+                                        'btn btn-sm btn-outline-primary ' .
                                             'course-management-edit-button',
                                         'escape' => false,
                                     ]
                                 ) ?>
 
                                 <?= $this->Form->postLink(
-                                    'Delete',
+                                    '<i class="fa-solid fa-trash" aria-hidden="true"></i><span>Delete</span>',
                                     [
                                         'prefix' => 'Admin',
                                         'controller' => 'LessonBlocks',
@@ -128,11 +147,12 @@ $blockList = is_array($blocks)
                                     ],
                                     [
                                         'class' =>
-                                            'btn btn-sm ' .
+                                        'btn btn-sm ' .
                                             'btn-outline-danger',
                                         'confirm' =>
-                                            'Delete this content block? ' .
+                                        'Delete this content block? ' .
                                             'This cannot be undone.',
+                                            'escape' => false,
                                     ]
                                 ) ?>
                             </div>
@@ -143,21 +163,3 @@ $blockList = is_array($blocks)
         </div>
     <?php endif; ?>
 </section>
-
-<div class="course-management-bottom-action">
-    <?= $this->Html->link(
-        '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
-        '<span>Add content block</span>',
-        [
-            'prefix' => 'Admin',
-            'controller' => 'LessonBlocks',
-            'action' => 'add',
-            $course->id,
-            $lesson->id,
-        ],
-        [
-            'class' => 'btn btn-info',
-            'escape' => false,
-        ]
-    ) ?>
-</div>

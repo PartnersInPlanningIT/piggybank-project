@@ -11,9 +11,9 @@
     </div>
 
     <?php if (!empty($block->title)): ?>
-        <h3 class="course-block-title">
+        <h2 class="course-block-title">
             <?= h($block->title) ?>
-        </h3>
+        </h2>
     <?php endif; ?>
 
     <?php if (!empty($block->body)): ?>

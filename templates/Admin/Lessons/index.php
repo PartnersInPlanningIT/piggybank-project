@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Course $course
@@ -42,6 +43,24 @@ $lessonList = is_array($lessons)
             Edit, reorder or remove the lessons in this course.
         </p>
     </div>
+
+
+        <div class="course-management-heading-actions">
+            <?= $this->Html->link(
+                '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
+                    '<span>Add lesson</span>',
+                [
+                    'prefix' => 'Admin',
+                    'controller' => 'Lessons',
+                    'action' => 'add',
+                    $course->id,
+                ],
+                [
+                    'class' => 'btn btn-info',
+                    'escape' => false,
+                ]
+            ) ?>
+        </div>
 </header>
 
 <section class="admin-panel course-management-section">
@@ -102,8 +121,7 @@ $lessonList = is_array($lessons)
                                     class="
                                         admin-status
                                         is-<?= h($lesson->status) ?>
-                                    "
-                                >
+                                    ">
                                     <?= h($lesson->status) ?>
                                 </span>
                             </div>
@@ -115,7 +133,7 @@ $lessonList = is_array($lessons)
                             <div class="course-management-item-actions">
                                 <?= $this->Html->link(
                                     '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                                    '<span>Edit</span>',
+                                        '<span>Edit</span>',
                                     [
                                         'prefix' => 'Admin',
                                         'controller' => 'Lessons',
@@ -125,7 +143,7 @@ $lessonList = is_array($lessons)
                                     ],
                                     [
                                         'class' =>
-                                            'btn btn-sm btn-outline-primary ' .
+                                        'btn btn-sm btn-outline-primary ' .
                                             'course-management-edit-button',
                                         'escape' => false,
                                     ]
@@ -142,12 +160,13 @@ $lessonList = is_array($lessons)
                                     ],
                                     [
                                         'class' =>
-                                            'btn btn-sm ' .
+                                        'btn btn-sm ' .
                                             'btn-outline-danger',
                                         'confirm' =>
-                                            'Delete “' .
+                                        'Delete “' .
                                             $lesson->title .
                                             '”? This cannot be undone.',
+                                        'disabled' => $progress !== [] ? true : false,
                                     ]
                                 ) ?>
 
@@ -165,20 +184,3 @@ $lessonList = is_array($lessons)
         </div>
     <?php endif; ?>
 </section>
-
-<div class="course-management-bottom-action">
-    <?= $this->Html->link(
-        '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
-        '<span>Add lesson</span>',
-        [
-            'prefix' => 'Admin',
-            'controller' => 'Lessons',
-            'action' => 'add',
-            $course->id,
-        ],
-        [
-            'class' => 'btn btn-info',
-            'escape' => false,
-        ]
-    ) ?>
-</div>

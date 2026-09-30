@@ -55,7 +55,7 @@ $this->Html->css('courses', ['block' => true]);
     <!-- VISUAL BLOCK (Appears on Bottom on Mobile via Grid order) -->
     <div class="hero-visual">
         <div class="hero-image-wrapper">
-            <?= $this->Html->image('piggy-bank.jpg', ['alt' => 'Child putting coins into a piggy bank, learning to save']) ?>
+            <?= $this->Html->image('piggy-bank.jpg', ['alt' => 'A pink ceramic piggy bank, tipped over, with coins in front of it.']) ?>
         </div>
 
         <div class="floating-badge bottom-left">

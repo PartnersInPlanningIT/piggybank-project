@@ -994,7 +994,7 @@
     outline-offset: 2px;
 }
 
-.my-courses-list + .dashboard-course-list-link {
+.dashboard-course-list-link {
     margin-top: 24px;
 }
 
@@ -1115,7 +1115,7 @@
     padding: var(--spacing-xl);
 }
 
-.dashboard-course-body h3 {
+.dashboard-course-body h2 {
     margin: 0;
 
     color: var(--text-dark);
@@ -1211,7 +1211,7 @@
     gap: var(--spacing-md);
 }
 
-.dashboard-feedback-card h3 {
+.dashboard-feedback-card h2 {
     margin: 0;
     font-size: 1.2rem;
     font-weight: 700;
