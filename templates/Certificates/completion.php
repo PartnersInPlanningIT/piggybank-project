@@ -2,6 +2,7 @@
 $this->assign('title', __('Course completed'));
 $this->Html->css('certificates', ['block' => true]);
 $completedAt = $enrolment->completed_at ?? $certificate?->issued_at;
+$hasFeedback = $hasFeedback ?? false;
 ?>
 <div class="achievement-page">
     <section class="completion-card" aria-labelledby="completion-title">
@@ -30,6 +31,15 @@ $completedAt = $enrolment->completed_at ?? $certificate?->issued_at;
             <?= $this->Html->link(
                 __('My courses'),
                 ['controller' => 'MyCourses', 'action' => 'index'],
+                ['class' => 'achievement-button is-secondary'],
+            ) ?>
+            <?= $this->Html->link(
+                $hasFeedback ? __('View feedback') : __('Leave feedback'),
+                [
+                    'controller' => 'CourseFeedback',
+                    'action' => 'edit',
+                    $enrolment->course->slug,
+                ],
                 ['class' => 'achievement-button is-secondary'],
             ) ?>
         </div>
