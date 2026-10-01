@@ -659,46 +659,92 @@ CREATE TABLE `quiz_response_options` (
         CHECK (`was_correct_snapshot` IN (FALSE, TRUE))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Each placement-quiz option can contribute a weight to one or more courses.
-CREATE TABLE `recommendation_option_courses` (
-    `option_id` BIGINT UNSIGNED NOT NULL,
-    `course_id` BIGINT UNSIGNED NOT NULL,
-    `weight` DECIMAL(7,2) NOT NULL DEFAULT 1.00,
-    `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`option_id`, `course_id`),
-    KEY `idx_recommendation_option_courses_course`
-        (`course_id`, `option_id`),
-    CONSTRAINT `fk_recommendation_option_courses_option`
-        FOREIGN KEY (`option_id`) REFERENCES `quiz_question_options` (`id`)
+-- -- Each placement-quiz option can contribute a weight to one or more courses.
+-- CREATE TABLE `recommendation_option_courses` (
+--     `option_id` BIGINT UNSIGNED NOT NULL,
+--     `course_id` BIGINT UNSIGNED NOT NULL,
+--     `weight` DECIMAL(7,2) NOT NULL DEFAULT 1.00,
+--     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (`option_id`, `course_id`),
+--     KEY `idx_recommendation_option_courses_course`
+--         (`course_id`, `option_id`),
+--     CONSTRAINT `fk_recommendation_option_courses_option`
+--         FOREIGN KEY (`option_id`) REFERENCES `quiz_question_options` (`id`)
+--         ON UPDATE RESTRICT ON DELETE CASCADE,
+--     CONSTRAINT `fk_recommendation_option_courses_course`
+--         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
+--         ON UPDATE RESTRICT ON DELETE CASCADE
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Persist the ranked result so a recommendation remains reproducible after
+-- -- recommendation weights change.
+-- CREATE TABLE `course_recommendations` (
+--     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+--     `attempt_id` BIGINT UNSIGNED NOT NULL,
+--     `course_id` BIGINT UNSIGNED NOT NULL,
+--     `score` DECIMAL(9,2) NOT NULL,
+--     `recommendation_rank` SMALLINT UNSIGNED NOT NULL,
+--     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (`id`),
+--     UNIQUE KEY `uq_course_recommendations_attempt_course`
+--         (`attempt_id`, `course_id`),
+--     UNIQUE KEY `uq_course_recommendations_attempt_rank`
+--         (`attempt_id`, `recommendation_rank`),
+--     KEY `idx_course_recommendations_course` (`course_id`, `created`),
+--     CONSTRAINT `fk_course_recommendations_attempt`
+--         FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`)
+--         ON UPDATE RESTRICT ON DELETE CASCADE,
+--     CONSTRAINT `fk_course_recommendations_course`
+--         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
+--         ON UPDATE RESTRICT ON DELETE CASCADE,
+--     CONSTRAINT `chk_course_recommendations_rank`
+--         CHECK (`recommendation_rank` > 0)
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- Recommendation / CTA quiz
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE `recommendation_quiz` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `title` VARCHAR(180) NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `recommendation_quiz_questions` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `quiz_id` BIGINT UNSIGNED,
+    CONSTRAINT `fk_recommendation_quiz_questions_quiz`
+        FOREIGN KEY (`quiz_id`) REFERENCES `recommendation_quiz` (`id`)
         ON UPDATE RESTRICT ON DELETE CASCADE,
-    CONSTRAINT `fk_recommendation_option_courses_course`
-        FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
+    `text` VARCHAR(180) NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `recommendation_quiz_question_options` (
+    `option_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `question_id` BIGINT UNSIGNED NOT NULL,
+    `option_text` VARCHAR(180) NOT NULL,
+    PRIMARY KEY (`option_id`, `question_id`),
+    CONSTRAINT `fk_recommendation_quiz_question_options_question`
+        FOREIGN KEY (`question_id`) REFERENCES `recommendation_quiz_questions` (`id`)
         ON UPDATE RESTRICT ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Persist the ranked result so a recommendation remains reproducible after
--- recommendation weights change.
-CREATE TABLE `course_recommendations` (
-    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `attempt_id` BIGINT UNSIGNED NOT NULL,
+CREATE TABLE `recommendation_quiz_option_courses` (
+    `option_id` BIGINT UNSIGNED NOT NULL,
+    `question_id` BIGINT UNSIGNED NOT NULL,
     `course_id` BIGINT UNSIGNED NOT NULL,
-    `score` DECIMAL(9,2) NOT NULL,
-    `recommendation_rank` SMALLINT UNSIGNED NOT NULL,
-    `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_course_recommendations_attempt_course`
-        (`attempt_id`, `course_id`),
-    UNIQUE KEY `uq_course_recommendations_attempt_rank`
-        (`attempt_id`, `recommendation_rank`),
-    KEY `idx_course_recommendations_course` (`course_id`, `created`),
-    CONSTRAINT `fk_course_recommendations_attempt`
-        FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`)
+    PRIMARY KEY (`option_id`, `question_id`, `course_id`),
+    CONSTRAINT `fk_recommendation_quiz_option_courses_option`
+        FOREIGN KEY (`option_id`, `question_id`) REFERENCES `recommendation_quiz_question_options` (`option_id`, `question_id`)
         ON UPDATE RESTRICT ON DELETE CASCADE,
-    CONSTRAINT `fk_course_recommendations_course`
+    CONSTRAINT `fk_recommendation_quiz_option_courses_question`
+        FOREIGN KEY (`question_id`) REFERENCES `recommendation_quiz_questions` (`id`)
+        ON UPDATE RESTRICT ON DELETE CASCADE,
+    CONSTRAINT `fk_recommendation_quiz_option_courses_course`
         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
-        ON UPDATE RESTRICT ON DELETE CASCADE,
-    CONSTRAINT `chk_course_recommendations_rank`
-        CHECK (`recommendation_rank` > 0)
+        ON UPDATE RESTRICT ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------

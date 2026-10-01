@@ -289,3 +289,44 @@ DROP TEMPORARY TABLE seed_blocks;
 DROP TEMPORARY TABLE seed_lessons;
 DROP TEMPORARY TABLE seed_courses;
 COMMIT;
+
+-- Recommendation quiz questions and options
+
+INSERT INTO `recommendation_quiz_questions` (`id`, `text`) VALUES
+(1, 'Who are you learning for?'),
+(2, 'What’s on your mind most about managing your money?'),
+(3, 'How would you describe your money knowledge today?'),
+(4, 'What would you like to gain most from your learning?'),
+(5, 'How much time are you willing to invest in your learning?');
+
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('1', '1', 'Myself. I’m building my independence.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('2', '1', 'My household. We plan together.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('3', '1', 'Myself. I plan on retiring soon.');
+
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('1', '2', 'I’m not sure where my money goes.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('2', '2', 'A surprise bill would really hurt.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('3', '2', 'I want to learn more about investing.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('4', '2', 'Super and retirement feels confusing.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('5', '2', 'I want a general understanding of money.');
+
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('1', '3', 'I’m brand new. Most of it is unfamiliar.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('2', '3', 'I know the basics but want to go deeper on one thing.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('3', '3', 'I want to compare specific options, not just the basics.');
+
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('1', '4', 'A clear overview of the money essentials.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('2', '4', 'A budget I can actually stick to.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('3', '4', 'A safety net for surprise costs.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('4', '4', 'Confidence to start investing. ');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('5', '4', 'Clarity on my super or retirement.');
+
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('1', '5', 'Something short I can finish quickly.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('2', '5', 'A few lessons, worked through steadily.');
+INSERT INTO `recommendation_quiz_question_options` (`option_id`, `question_id`, `option_text`) VALUES ('3', '5', 'The full picture. I’ll take my time. ');
+
+INSERT INTO `recommendation_quiz_option_courses` (`option_id`, `question_id`, `course_id`) VALUES ('1', '1', '3');
+INSERT INTO `recommendation_quiz_option_courses` (`option_id`, `question_id`, `course_id`) VALUES ('1', '1', '2');
+INSERT INTO `recommendation_quiz_option_courses` (`option_id`, `question_id`, `course_id`) VALUES ('1', '1', '4');
+INSERT INTO `recommendation_quiz_option_courses` (`option_id`, `question_id`, `course_id`) VALUES ('2', '1', '1');
+INSERT INTO `recommendation_quiz_option_courses` (`option_id`, `question_id`, `course_id`) VALUES ('2', '1', '2');
+INSERT INTO `recommendation_quiz_option_courses` (`option_id`, `question_id`, `course_id`) VALUES ('3', '1', '7');
+INSERT INTO `recommendation_quiz_option_courses` (`option_id`, `question_id`, `course_id`) VALUES ('3', '1', '6');

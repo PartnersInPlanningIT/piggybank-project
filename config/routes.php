@@ -89,8 +89,15 @@ return function (RouteBuilder $routes): void {
         $builder->connect(
             '/recommendation-quiz',
             [
-                'controller' => 'Pages',
-                'action' => 'recommendationQuiz',
+                'controller' => 'RecommendationQuiz',
+                'action' => 'index',
+            ]
+        );
+        $builder->connect(
+            '/recommendation-quiz-result',
+            [
+                'controller' => 'RecommendationQuiz',
+                'action' => 'recommendationQuizResult',
             ]
         );
         $builder->connect('/courses', ['controller' => 'Courses', 'action' => 'index']);
@@ -479,7 +486,9 @@ return function (RouteBuilder $routes): void {
             'id' => '\d+',
         ]);
         $builder->connect('/admin/manage-content/certificate-template', [
-            'prefix' => 'Admin', 'controller' => 'CertificateTemplates', 'action' => 'edit',
+            'prefix' => 'Admin',
+            'controller' => 'CertificateTemplates',
+            'action' => 'edit',
         ]);
         $builder->connect('/admin/manage-content', [
             'plugin' => 'ContentBlocks',
