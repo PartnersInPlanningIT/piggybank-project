@@ -28,7 +28,7 @@ $this->Html->css('course-content', ['block' => true]);
         <?= $this->Form->create(null, [
             'url' => [
                 'controller' => 'RecommendationQuiz',
-                'action' => 'recommendationQuizResult'
+                'action' => 'recommendationQuizResult',
             ],
         ]) ?>
 
@@ -57,7 +57,8 @@ $this->Html->css('course-content', ['block' => true]);
                             [
                                 'hiddenField' => false,
                                 'label' => true,
-                            ]
+                                'required' => true,
+                            ],
                         ) ?>
                     </div>
                 <?php endforeach; ?>
@@ -66,19 +67,13 @@ $this->Html->css('course-content', ['block' => true]);
 
         <div class="quiz-actions">
 
-            <!-- ?= $this->Form->button(
+            <?= $this->Form->button(
                 __('Submit quiz'),
                 [
                     'type' => 'submit',
                     'class' => 'button button-primary',
                 ]
-            ) ?> -->
-
-             <?= $this->Html->link(
-                        'Submit quiz',
-                        ['controller' => 'RecommendationQuiz', 'action' => 'recommendationQuizResult'],
-                        ['class' => 'button button-primary'],
-                    ) ?>
+            ) ?>
 
         </div>
 

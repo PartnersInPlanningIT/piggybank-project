@@ -66,12 +66,38 @@ class RecommendationQuizController extends AppController
         ));
     }
 
-    public function recommendationQuizResult() {
-        // $this->request->allowMethod(['post']);
+    public function recommendationQuizResult()
+    {
+        $this->request->allowMethod(['post']);
 
-        // return $this->redirect([
-        //     'action' => 'recommendationQuizResult',
-        // ]);
+        $quiz = $this->RecommendationQuiz->find()
+            ->contain([
+                'RecommendationQuizQuestions' => function ($query) {
+                    return $query->contain(['RecommendationQuizQuestionOptions']);
+                },
+            ])
+            ->first();
+        $answers = $this->request->getData();
+
+        foreach (($quiz?->recommendation_quiz_questions ?? []) as $question) {
+            $selectedOptionId = $answers[(string)$question->id] ?? null;
+            $isValidOption = false;
+
+            foreach ($question->recommendation_quiz_question_options as $option) {
+                if ((string)$option->option_id === (string)$selectedOptionId) {
+                    $isValidOption = true;
+                    break;
+                }
+            }
+
+            if ($selectedOptionId === null || !$isValidOption) {
+                $this->Flash->warning(
+                    __('Please select an option for every question before submitting.'),
+                );
+
+                return $this->redirect(['action' => 'index']);
+            }
+        }
 
         $coursesTable = $this->fetchTable('Courses');
 
