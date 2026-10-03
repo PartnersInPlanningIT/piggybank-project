@@ -65,7 +65,9 @@ class RecommendationQuizController extends AppController
             'quiz',
         ));
     }
-
+    /**
+     * Process the recommendation quiz results and provide course recommendations.
+     */
     public function recommendationQuizResult()
     {
         $this->request->allowMethod(['post']);
@@ -77,7 +79,12 @@ class RecommendationQuizController extends AppController
                 },
             ])
             ->first();
+
         $answers = $this->request->getData();
+        $courseTallies = [];
+
+        // Load the mapping table to calculate course scores
+        $optionCoursesTable = $this->fetchTable('RecommendationQuizOptionCourses');
 
         foreach (($quiz?->recommendation_quiz_questions ?? []) as $question) {
             $selectedOptionId = $answers[(string)$question->id] ?? null;
@@ -97,22 +104,52 @@ class RecommendationQuizController extends AppController
 
                 return $this->redirect(['action' => 'index']);
             }
+
+            // Fetch course mappings for the selected question and option
+            $mappedCourses = $optionCoursesTable->find()
+                ->where([
+                    'question_id' => $question->id,
+                    'option_id' => $selectedOptionId
+                ])
+                ->all();
+
+            // Increment the tally for each mapped course
+            foreach ($mappedCourses as $mapping) {
+                $cId = $mapping->course_id;
+                $courseTallies[$cId] = ($courseTallies[$cId] ?? 0) + 1;
+            }
+        }
+
+        // Determine which course(s) have the highest score
+        $recommendedCourseIds = [];
+        if (!empty($courseTallies)) {
+            arsort($courseTallies);
+            $maxScore = reset($courseTallies); // Get the highest tally value
+
+            foreach ($courseTallies as $cId => $score) {
+                if ($score === $maxScore) {
+                    $recommendedCourseIds[] = $cId;
+                }
+            }
         }
 
         $coursesTable = $this->fetchTable('Courses');
 
-        /*
-         * Only show published courses on the public homepage.
-         * Load published lessons so the homepage stats match
-         * the actual course content available to users.
-         */
         $query = $coursesTable
             ->find('all')
             ->where([
                 'Courses.status' => 'published',
-                'Courses.category_id' => '1',
-            ])
-            ->contain([
+            ]);
+
+        // Filter the query to only include the top-recommended courses
+        if (!empty($recommendedCourseIds)) {
+            $query->where(['Courses.id IN' => $recommendedCourseIds]);
+        } else {
+            // Fallback if no courses matched the quiz results
+            $query->where(['Courses.id IS' => null]);
+        }
+
+        $query->contain([
                 'Tags',
                 'Lessons' => function ($query) {
                     return $query->where([
@@ -139,7 +176,6 @@ class RecommendationQuizController extends AppController
          * Homepage statistics.
          */
         $courseCount = count($courses);
-
         $lessonCount = 0;
 
         foreach ($courses as $course) {
@@ -151,144 +187,5 @@ class RecommendationQuizController extends AppController
             'courseCount',
             'lessonCount'
         ));
-
     }
-
-    // /**
-    //  * Display a submitted quiz result.
-    //  *
-    //  * @param string|null $courseSlug Course slug.
-    //  * @param int|null $attemptId Attempt ID.
-    //  * @return \Cake\Http\Response|null|void
-    //  */
-    // public function quizResult(
-    //     ?string $courseSlug = null,
-    //     ?int $attemptId = null
-    // ) {
-    //     $identity = $this->request->getAttribute('identity');
-    //     $userId = $identity?->getIdentifier();
-
-    //     if (!$userId) {
-    //         return $this->redirect([
-    //             'controller' => 'Auth',
-    //             'action' => 'login',
-    //         ]);
-    //     }
-
-    //     $course = $this->Courses
-    //         ->find()
-    //         ->where([
-    //             'Courses.slug' => $courseSlug,
-    //             'Courses.status' => 'published',
-    //         ])
-    //         ->contain([
-    //             'Lessons' => function ($query) {
-    //                 return $query
-    //                     ->where([
-    //                         'Lessons.status' => 'published',
-    //                     ])
-    //                     ->orderBy([
-    //                         'Lessons.display_order' => 'ASC',
-    //                     ]);
-    //             },
-
-    //             'Enrolments' => function ($query) use ($userId) {
-    //                 return $query
-    //                     ->where([
-    //                         'Enrolments.user_id' => $userId,
-    //                         'Enrolments.status !=' => 'withdrawn',
-    //                     ])
-    //                     ->contain([
-    //                         'LessonProgress',
-    //                     ]);
-    //             },
-    //         ])
-    //         ->first();
-
-    //     if (!$course) {
-    //         throw new NotFoundException(
-    //             __('Course not found.')
-    //         );
-    //     }
-
-    //     $enrolment = $course->enrolments[0] ?? null;
-
-    //     if (!$enrolment) {
-    //         throw new NotFoundException(
-    //             __('Enrolment not found.')
-    //         );
-    //     }
-
-    //     $quizAttemptsTable = $this->fetchTable(
-    //         'QuizAttempts'
-    //     );
-
-    //     $attempt = $quizAttemptsTable
-    //         ->find()
-    //         ->where([
-    //             'QuizAttempts.id' => $attemptId,
-    //             'QuizAttempts.course_id' => $course->id,
-    //             'QuizAttempts.enrolment_id' => $enrolment->id,
-    //             'QuizAttempts.status' => 'submitted',
-    //         ])
-    //         ->contain([
-    //             'Quizzes',
-    //             'QuizResponses' => function ($query) {
-    //                 return $query
-    //                     ->orderBy([
-    //                         'QuizResponses.question_id' => 'ASC',
-    //                     ])
-    //                     ->contain([
-    //                         'QuizQuestions' => function ($query) {
-    //                             return $query->contain([
-    //                                 'QuizQuestionOptions' => function ($query) {
-    //                                     return $query->orderBy([
-    //                                         'QuizQuestionOptions.display_order' => 'ASC',
-    //                                     ]);
-    //                                 },
-    //                             ]);
-    //                         },
-    //                         'QuizResponseOptions',
-    //                     ]);
-    //             },
-    //         ])
-    //         ->first();
-
-    //     if (!$attempt) {
-    //         throw new NotFoundException(
-    //             __('Quiz result not found.')
-    //         );
-    //     }
-
-    //     $quiz = $attempt->quiz;
-
-    //     $lessons = $course->lessons ?? [];
-    //     $progressByLesson = [];
-
-    //     foreach (($enrolment->lesson_progress ?? []) as $progress) {
-    //         $progressByLesson[$progress->lesson_id] = $progress;
-    //     }
-
-    //     $lessonCount = count($lessons);
-    //     $completedLessonCount = 0;
-
-    //     foreach ($lessons as $lesson) {
-    //         $progress = $progressByLesson[$lesson->id] ?? null;
-
-    //         if ($progress?->status === 'completed') {
-    //             $completedLessonCount++;
-    //         }
-    //     }
-
-    //     $this->set(compact(
-    //         'course',
-    //         'quiz',
-    //         'attempt',
-    //         'enrolment',
-    //         'lessons',
-    //         'progressByLesson',
-    //         'lessonCount',
-    //         'completedLessonCount'
-    //     ));
-    // }
 }

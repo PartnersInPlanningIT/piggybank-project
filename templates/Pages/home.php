@@ -33,6 +33,8 @@ $this->Html->css('courses', ['block' => true]);
             <?= $this->Html->link('Browse courses', '/courses', ['class' => 'btn btn-primary']) ?>
             <?php if (!$isLoggedIn) : ?>
                 <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-secondary']) ?>
+            <?php elseif ((string)$this->Identity->get('role') === 'learner') : ?>
+                <?= $this->Html->link('My dashboard', ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'btn btn-secondary']) ?>
             <?php endif; ?>
         </div>
 
@@ -236,4 +238,4 @@ $this->Html->css('courses', ['block' => true]);
 </section>
 
 <!-- CTA BANNER -->
-<!-- opening tag commented out?= $this->element('cta_quiz') ?> -->
+<?= $this->element('cta_quiz') ?>

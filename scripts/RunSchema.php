@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 // scripts/RunSchema.php
@@ -49,6 +50,7 @@ $commands = [
     'Importing the piggy_bank_project schema' => $mysqlCommand . ' < config/schema/piggy_bank_project.sql',
     'Applying current application migrations' => $cakeCommand . ' migrations migrate',
     'Importing sample data into piggy_bank_project' => $mysqlCommand . ' --database=piggy_bank_project < config/schema/sample-data.sql',
+    'Running course catalogue update' => $mysqlCommand . ' --database=piggy_bank_project < config/schema/course-catalogue-update.sql',
     'Running the default users seed' => $cakeCommand . ' seeds run DefaultUsersSeed',
     'Running the content blocks seed' => $cakeCommand . ' seeds run ContentBlocksSeed',
 ];

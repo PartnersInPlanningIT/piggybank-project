@@ -327,6 +327,23 @@
     line-height: 1;
 }
 
+.recommendation-quiz-result-page {
+    margin-top: var(--spacing-4xl);
+    margin-bottom: var(--spacing-8xl);
+}
+
+.recommendation-quiz-result-page header {
+    display: flex;
+}
+
+.recommendation-quiz-result-header-copy {
+    margin-right: var(--spacing-4xl);
+}
+
+.recommendation-quiz-result-actions a {
+    width: max-content;
+}
+
 /* =========================================================
    RESULT ANSWER LIST
 ========================================================= */
@@ -588,5 +605,16 @@
     .quiz-actions .button,
     .quiz-result-actions .button {
         width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .recommendation-quiz-result-page header {
+        display: block;
+    }
+
+    .recommendation-quiz-result-actions a {
+        width: 100%;
+        margin-top: 1rem;
     }
 }
