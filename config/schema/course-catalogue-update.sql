@@ -289,3 +289,71 @@ DROP TEMPORARY TABLE seed_blocks;
 DROP TEMPORARY TABLE seed_lessons;
 DROP TEMPORARY TABLE seed_courses;
 COMMIT;
+
+-- Recommendation quiz questions and options
+
+INSERT INTO `recommendation_quiz` (`id`, `title`) VALUES ('1', 'Recommendation Quiz');
+
+INSERT INTO `recommendation_quiz_questions` (`quiz_id`,`id`, `text`) VALUES
+(1, 1, 'Who are you learning for?'),
+(1, 2, 'What’s on your mind most about managing your money?'),
+(1, 3, 'What would you like to gain most from your learning?'),
+(1, 4, 'How much time are you willing to invest in your learning?');
+
+INSERT INTO `recommendation_quiz_question_options` (`question_id`, `option_id`,`option_text`) VALUES
+ ('1', '1', 'Myself. I’m building my independence.'),
+ ('1', '2', 'My household. We plan together.'),
+ ('1', '3', 'Myself. I plan on retiring soon.'),
+ ('2', '1', 'I’m not sure where my money goes.'),
+ ('2', '2', 'A surprise bill would really hurt.'),
+ ('2', '3', 'I want to learn more about investing.'),
+ ('2', '4', 'Super and retirement feels confusing.'),
+ ('2', '5', 'I want a general understanding of money.'),
+ ('3', '1', 'A clear overview of the money essentials.'),
+ ('3', '2', 'A budget I can actually stick to.'),
+ ('3', '3', 'A safety net for surprise costs.'),
+ ('3', '4', 'Confidence to start investing. '),
+ ('3', '5', 'Clarity on my super or retirement.'),
+ ('4', '1', 'Something short I can finish quickly.'),
+ ('4', '2', 'A few lessons, worked through steadily.'),
+ ('4', '3', 'The full picture. I’ll take my time. ');
+
+INSERT INTO `recommendation_quiz_option_courses` (`question_id`,`option_id`, `course_id`) VALUES
+('1', '1', '3'),
+('1', '1', '2'),
+('1', '1', '5'),
+('1', '2', '3'),
+('1', '2', '2'),
+('1', '3', '7'),
+('1', '3', '6'),
+('2', '1', '3'),
+('2', '2', '2'),
+('2', '3', '5'),
+('2', '3', '4'),
+('2', '4', '7'),
+('2', '4', '6'),
+('2', '5', '1'),
+('3', '1', '1'),
+('3', '2', '3'),
+('3', '3', '2'),
+('3', '4', '5'),
+('3', '4', '4'),
+('3', '5', '7'),
+('3', '5', '6'),
+('4', '1', '1'),
+('4', '1', '2'),
+('4', '2', '1'),
+('4', '2', '2'),
+('4', '2', '3'),
+('4', '2', '4'),
+('4', '2', '5'),
+('4', '2', '6'),
+('4', '2', '7'),
+('4', '3', '3'),
+('4', '3', '4'),
+('4', '3', '5'),
+('4', '3', '6'),
+('4', '3', '7');
+
+
+

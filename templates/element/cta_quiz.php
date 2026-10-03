@@ -15,8 +15,8 @@
             <?= $this->Html->link(
                 'Take the quiz →',
                 [
-                    'controller' => 'Pages',
-                    'action' => 'recommendationQuiz',
+                    'controller' => 'RecommendationQuiz',
+                    'action' => 'index',
                     'plugin' => null,
                 ],
                 [
