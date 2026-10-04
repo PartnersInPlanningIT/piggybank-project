@@ -10,6 +10,9 @@ use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Cake\TestSuite\TestEmailTransport;
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
 use Laminas\Diactoros\UploadedFile;
 
 /**
@@ -117,6 +120,48 @@ class SettingsControllerTest extends TestCase
         $this->assertResponseContains('margaret@example.com');
         $this->assertResponseContains('href="/settings"');
         $this->assertResponseContains('aria-current="page"');
+    }
+
+    public function testLearnerCanSaveNotificationPreferencesUsingRenderedForm(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->get('/settings');
+        $this->assertResponseOk();
+        $this->cookie('csrfToken', $this->_response->getCookie('csrfToken')['value']);
+
+        foreach ([true, false] as $enabled) {
+            $document = new DOMDocument();
+            $document->loadHTML((string)$this->_response->getBody(), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($document);
+            $form = $xpath->query('//section[@id="notification-preferences"]/form')->item(0);
+            $this->assertInstanceOf(DOMElement::class, $form);
+            $this->assertSame('post', strtolower($form->getAttribute('method')));
+
+            // Include generated hidden fields so CakePHP method overrides are exercised.
+            $data = [];
+            foreach ($xpath->query('.//input[@type="hidden"]', $form) as $input) {
+                $data[$input->getAttribute('name')] = $input->getAttribute('value');
+            }
+            $checkbox = $xpath->query('.//input[@type="checkbox" and @name="notification_emails"]', $form)->item(0);
+            $this->assertInstanceOf(DOMElement::class, $checkbox);
+            if ($enabled) {
+                $data[$checkbox->getAttribute('name')] = $checkbox->getAttribute('value');
+            }
+
+            $this->post($form->getAttribute('action'), $data);
+
+            $this->assertRedirect('/settings#notification-preferences');
+            $this->assertSame($enabled, $this->fetchTable('Users')->get(self::LEARNER_ID)->notification_emails);
+            $this->assertSession($enabled, 'Auth.notification_emails');
+
+            $this->get('/settings');
+            $this->assertResponseOk();
+            $document->loadHTML((string)$this->_response->getBody(), LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($document);
+            $this->assertSame($enabled, $xpath->evaluate(
+                'boolean(//section[@id="notification-preferences"]//input[@name="notification_emails" and @checked])',
+            ));
+        }
     }
 
     public function testLearnerCanViewChangePasswordInterface(): void

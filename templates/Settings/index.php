@@ -148,13 +148,16 @@ $initials = $initials !== '' ? $initials : 'L';
                 <p class="settings-panel-description">Course updates, certificates and replies always appear in your notification bell.</p>
             </div>
         </div>
-        <?= $this->Form->create($learner, ['url' => ['action' => 'notifications']]) ?>
+        <?= $this->Form->create($learner, [
+            'type' => 'post',
+            'url' => ['action' => 'notifications'],
+        ]) ?>
         <div class="settings-panel-body">
             <?= $this->Form->control('notification_emails', ['type' => 'checkbox', 'label' => 'Also email me when I have a new notification']) ?>
             <p>Emails contain a sign-in link only. You can turn them off at any time. Account security emails are unaffected.</p>
             <?= $this->Form->button('Save preferences', ['class' => 'btn btn-primary']) ?>
-            <?= $this->Form->end() ?>
         </div>
+        <?= $this->Form->end() ?>
     </section>
 
     <section class="settings-panel settings-security-panel" aria-labelledby="account-security-title">
