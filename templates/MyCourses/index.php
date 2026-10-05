@@ -4,7 +4,6 @@
  * @var list<array<string, mixed>> $courseCards
  */
 $this->assign('title', 'My courses');
-$this->Html->script('my-courses', ['block' => true, 'defer' => true]);
 $this->set('activeNav', 'dashboard');
 ?>
 <div class="dashboard-page">
@@ -21,7 +20,7 @@ $this->set('activeNav', 'dashboard');
                 </span>
             </div>
             <?php if ($courseCards !== []) : ?>
-                <div class="my-courses-list" role="region" aria-label="Enrolled courses" tabindex="0">
+                <div class="my-courses-list" role="region" aria-label="Enrolled courses">
                     <?= $this->element('learner/course_cards', compact('courseCards')) ?>
                 </div>
             <?php else : ?>
