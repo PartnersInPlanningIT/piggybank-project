@@ -24,6 +24,7 @@ class CoursesController extends AppController
         $this->Authentication->allowUnauthenticated([
             'index',
             'enrol',
+            'content',
         ]);    }
 
 
@@ -248,6 +249,11 @@ class CoursesController extends AppController
         $userId = $identity?->getIdentifier();
 
         if (!$userId) {
+            $this->request->getSession()->write(
+                'PendingCourse.slug',
+                $courseSlug
+            );
+
             return $this->redirect([
                 'controller' => 'Auth',
                 'action' => 'login',

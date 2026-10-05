@@ -205,9 +205,9 @@ if ($userId && $enrolmentsLoaded) {
                     ]) ?>
                 <?php elseif (!$userId): ?>
                     <?= $this->Html->link('Log in to enrol', [
-                        'controller' => 'Auth',
-                        'action' => 'login',
-                        '?' => ['redirect' => $this->Url->build(['controller' => 'Courses', 'action' => 'index'])],
+                        'controller' => 'Courses',
+                        'action' => 'content',
+                        $course->slug,
                     ], ['class' => 'btn btn-secondary']) ?>
                 <?php endif; ?>
             </div>

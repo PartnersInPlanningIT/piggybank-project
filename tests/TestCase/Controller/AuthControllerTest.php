@@ -408,6 +408,23 @@ class AuthControllerTest extends TestCase
         $this->assertSessionHasKey('Auth');
     }
 
+    public function testValidLoginReturnsToPendingCourse(): void
+    {
+        $this->createUser();
+        $this->session(['PendingCourse' => ['slug' => 'money-basics']]);
+
+        $captcha = $this->loadCaptcha('/auth/login');
+        $this->enableCsrfToken();
+        $this->post('/auth/login?redirect=%2Fcourses', [
+            'email' => 'learner@example.com',
+            'password' => 'SecurePassword123!',
+            ...$captcha,
+        ]);
+
+        $this->assertRedirect('/courses/money-basics');
+        $this->assertSessionHasKey('Auth');
+    }
+
     public function testInvalidLoginDoesNotCreateSession(): void
     {
         $this->createUser();
