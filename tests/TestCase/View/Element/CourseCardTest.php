@@ -25,6 +25,7 @@ class CourseCardTest extends TestCase
     {
         $html = $this->renderCard();
         $this->assertStringContainsString('Log in to enrol', $html);
+        $this->assertStringContainsString('href="/courses/money-basics"', $html);
         $this->assertStringNotContainsString('<form', $html);
         $this->assertStringNotContainsString('<button', $html);
     }
