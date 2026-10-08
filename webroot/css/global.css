@@ -426,6 +426,32 @@ p {
     align-content: center;
 }
 
+.nav-dashboard-link {
+    padding: var(--spacing-base);
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+}
+
+.nav-dashboard-link:hover {
+    border-color: var(--border-color);
+
+    background: var(--bg-light);
+    color: var(--teal-text);
+}
+
+.nav-dashboard-link.is-active {
+    border-color: #b9ebe8;
+
+    background: var(--bg-teal-light);
+    color: var(--teal-text);
+}
+
+.nav-dashboard-link:focus-visible {
+    outline: 3px solid rgba(32, 9, 134, 0.3);
+    outline-offset: var(--spacing-xs);
+}
+
 /* =========================================
    HERO SECTION
    ========================================= */

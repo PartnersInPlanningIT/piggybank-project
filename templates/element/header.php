@@ -100,9 +100,11 @@ if ($welcomeName === '') {
                     <?= $this->element('notification_bell') ?>
                 <?php endif; ?>
                 <?php if ($isLoggedIn) : ?>
-                    <span class="text-muted">
-                        Welcome, <?= h($welcomeName) ?>
-                    </span>
+                    <?php if ((string)$this->Identity->get('role') === 'admin') : ?>
+                        <a href="/admin/insights" class="nav-link nav-dashboard-link">Welcome, <?= h($welcomeName) ?></a>
+                    <?php else : ?>
+                        <a href="/dashboard" class="nav-link nav-dashboard-link">Welcome, <?= h($welcomeName) ?></a>
+                    <?php endif; ?>
                     <?= $this->Html->link('Log out', '/auth/logout', [
                         'class' => 'btn btn-outline-danger btn-sm',
                         'data-site-nav-close' => '1',

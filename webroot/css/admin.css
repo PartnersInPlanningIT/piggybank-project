@@ -1181,7 +1181,7 @@ form.course-management-form + .course-management-section {
 /* Course management forms */
 
 .course-management-form {
-    max-width: 1050px;
+    /* max-width: 1050px; */
 }
 
 .course-management-form-grid {
@@ -1276,6 +1276,11 @@ form.course-management-form + .course-management-section {
 
 .course-management-checkbox-grid input {
     margin: 0;
+}
+
+.course-management-checkbox-grid label {
+    display: inline-flex;
+    gap: var(--spacing-sm);
 }
 
 .course-management-form-note {
