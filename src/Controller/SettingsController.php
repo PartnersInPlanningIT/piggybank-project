@@ -5,12 +5,13 @@ namespace App\Controller;
 
 use App\Model\Entity\User;
 use App\Service\EmailSignatureService;
+use App\Service\ImageStorageService;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Http\Exception\BadRequestException;
 use Cake\Http\Exception\ForbiddenException;
+use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Cake\Mailer\Mailer;
-use finfo;
 use Psr\Http\Message\UploadedFileInterface;
 use RuntimeException;
 use Throwable;
@@ -74,6 +75,9 @@ class SettingsController extends AppController
 
         if ($this->request->is(['post', 'put', 'patch'])) {
             $oldAvatarPath = (string)$learner->avatar_path;
+            $oldPhotoId = $learner->profile_photo_file_id !== null
+                ? (int)$learner->profile_photo_file_id
+                : null;
             $data = $this->normaliseProfileData($this->request->getData());
             $learner = $users->patchEntity($learner, $data, [
                 'fields' => [
@@ -85,20 +89,39 @@ class SettingsController extends AppController
                 ],
             ]);
 
-            $newAvatarPath = null;
+            $newPhotoId = null;
             $avatar = $this->request->getData('avatar_upload');
+            $imageStorage = new ImageStorageService();
 
             if ($avatar instanceof UploadedFileInterface && $avatar->getError() !== UPLOAD_ERR_NO_FILE) {
                 try {
-                    $newAvatarPath = $this->storeAvatar($avatar);
-                    $learner->set('avatar_path', $newAvatarPath);
+                    $storedFile = $imageStorage->storeProfilePhoto($avatar);
+                    $newPhotoId = (int)$storedFile->id;
+                    $learner->set('profile_photo_file_id', $newPhotoId);
+                    $learner->set('avatar_path', null);
                 } catch (RuntimeException $exception) {
                     $learner->setError('avatar_upload', $exception->getMessage());
                 }
             }
 
-            if (!$learner->hasErrors() && $users->save($learner)) {
-                if ($newAvatarPath !== null && $oldAvatarPath !== $newAvatarPath) {
+            $saved = false;
+            if (!$learner->hasErrors()) {
+                $saved = (bool)$users->save($learner, [
+                    'fields' => [
+                        'first_name',
+                        'last_name',
+                        'display_name',
+                        'email',
+                        'phone',
+                        'avatar_path',
+                        'profile_photo_file_id',
+                    ],
+                ]);
+            }
+
+            if ($saved) {
+                if ($newPhotoId !== null) {
+                    $imageStorage->delete($oldPhotoId);
                     $this->removeManagedAvatar($oldAvatarPath);
                 }
 
@@ -108,8 +131,9 @@ class SettingsController extends AppController
                 return $this->redirect(['action' => 'index']);
             }
 
-            if ($newAvatarPath !== null) {
-                $this->removeManagedAvatar($newAvatarPath);
+            if ($newPhotoId !== null) {
+                $imageStorage->delete($newPhotoId);
+                $learner->set('profile_photo_file_id', $oldPhotoId);
                 $learner->set('avatar_path', $oldAvatarPath ?: null);
             }
 
@@ -121,6 +145,55 @@ class SettingsController extends AppController
         $this->set(compact('learner'));
 
         return null;
+    }
+
+    /**
+     * Return the signed-in learner's own database-backed profile photo.
+     */
+    public function profilePhoto(): Response
+    {
+        $this->request->allowMethod(['get']);
+
+        $identity = $this->request->getAttribute('identity');
+        if ((string)$identity?->get('role') !== User::ROLE_LEARNER) {
+            throw new ForbiddenException(
+                __('Profile photos are only available to learner accounts.'),
+            );
+        }
+
+        $learner = $this->fetchTable('Users')->find()
+            ->select(['id', 'profile_photo_file_id'])
+            ->where(['id' => (string)$identity->getIdentifier()])
+            ->first();
+
+        if ($learner === null || $learner->profile_photo_file_id === null) {
+            throw new NotFoundException(__('Profile photo not found.'));
+        }
+
+        $storedFile = $this->fetchTable('StoredFiles')->find()
+            ->select(['id', 'mime_type', 'byte_size', 'file_data'])
+            ->where(['id' => (int)$learner->profile_photo_file_id])
+            ->first();
+
+        if ($storedFile === null) {
+            throw new NotFoundException(__('Profile photo not found.'));
+        }
+
+        $fileData = $storedFile->file_data;
+        if (is_resource($fileData)) {
+            $fileData = stream_get_contents($fileData);
+        }
+
+        if (!is_string($fileData)) {
+            throw new NotFoundException(__('Profile photo not found.'));
+        }
+
+        return $this->response
+            ->withHeader('Content-Type', (string)$storedFile->mime_type)
+            ->withHeader('Content-Length', (string)strlen($fileData))
+            ->withHeader('X-Content-Type-Options', 'nosniff')
+            ->withHeader('Cache-Control', 'private, no-store')
+            ->withStringBody($fileData);
     }
 
     /**
@@ -240,15 +313,25 @@ class SettingsController extends AppController
 
             if (!$learner->hasErrors()) {
                 $avatarPath = (string)$learner->avatar_path;
+                $profilePhotoId = $learner->profile_photo_file_id !== null
+                    ? (int)$learner->profile_photo_file_id
+                    : null;
                 $email = (string)$learner->email;
                 $firstName = (string)$learner->first_name;
                 $displayName = (string)($learner->display_name ?? '');
 
                 try {
                     $users->getConnection()->transactional(
-                        static function () use ($users, $learner): void {
+                        static function () use ($users, $learner, $profilePhotoId): void {
                             if (!$users->delete($learner)) {
                                 throw new RuntimeException('The learner account could not be deleted.');
+                            }
+
+                            if ($profilePhotoId !== null) {
+                                $users->getConnection()->delete(
+                                    'stored_files',
+                                    ['id' => $profilePhotoId],
+                                );
                             }
                         },
                     );
@@ -382,48 +465,6 @@ class SettingsController extends AppController
         }
 
         return $normalised;
-    }
-
-    /**
-     * Validate and move an uploaded avatar into the public avatar directory.
-     */
-    private function storeAvatar(UploadedFileInterface $avatar): string
-    {
-        if ($avatar->getError() !== UPLOAD_ERR_OK) {
-            throw new RuntimeException(__('The profile photo could not be uploaded.'));
-        }
-
-        $size = $avatar->getSize();
-        if ($size === null || $size < 1 || $size > self::MAX_AVATAR_BYTES) {
-            throw new RuntimeException(__('Profile photos must be no larger than 2 MB.'));
-        }
-
-        $stream = $avatar->getStream();
-        if (!$stream->isReadable()) {
-            throw new RuntimeException(__('The uploaded profile photo is invalid.'));
-        }
-
-        $stream->rewind();
-        $contents = $stream->getContents();
-        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->buffer($contents);
-        $extensions = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-        ];
-
-        if (!is_string($mimeType) || !isset($extensions[$mimeType])) {
-            throw new RuntimeException(__('Profile photos must be PNG or JPEG files.'));
-        }
-
-        $directory = WWW_ROOT . 'uploads' . DS . 'avatars';
-        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-            throw new RuntimeException(__('The profile photo directory is unavailable.'));
-        }
-
-        $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mimeType];
-        $avatar->moveTo($directory . DS . $filename);
-
-        return '/uploads/avatars/' . $filename;
     }
 
     /**

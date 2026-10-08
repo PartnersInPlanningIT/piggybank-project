@@ -3,10 +3,14 @@
 /config/app_local.php
 /config/.env
 config/Migrations/schema-dump-default.lock
+/.env.compose
 /logs/*
 /tmp/*
 /vendor/*
 bin/cake
+
+# Deployment #
+.env.compose
 
 # OS generated files #
 ######################

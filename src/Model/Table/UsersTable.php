@@ -45,6 +45,12 @@ class UsersTable extends Table
             'cascadeCallbacks' => false,
             'foreignKey' => 'user_id',
         ]);
+
+        $this->belongsTo('ProfilePhotoFiles', [
+            'className' => 'StoredFiles',
+            'foreignKey' => 'profile_photo_file_id',
+            'joinType' => 'LEFT',
+        ]);
     }
 
     /**

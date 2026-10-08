@@ -18,12 +18,14 @@ use Cake\ORM\Entity;
  * @property string $password
  * @property string $role
  * @property string|null $avatar_path
+ * @property int|null $profile_photo_file_id
  * @property string|null $nonce
  * @property \Cake\I18n\DateTime|null $nonce_expiry
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
  * @property string $full_name
  * @property string|null $password_confirm
+ * @property \App\Model\Entity\StoredFile|null $profile_photo_file
  */
 class User extends Entity
 {
@@ -49,6 +51,8 @@ class User extends Entity
         'password_confirm' => true,
         'role' => false,
         'avatar_path' => false,
+        'profile_photo_file_id' => false,
+        'profile_photo_file' => false,
         'nonce' => false,
         'nonce_expiry' => false,
         'created' => false,

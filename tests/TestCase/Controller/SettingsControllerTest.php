@@ -48,6 +48,7 @@ class SettingsControllerTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
+        'app.StoredFiles',
         'app.Users',
     ];
 
@@ -256,8 +257,18 @@ class SettingsControllerTest extends TestCase
         $avatarPath = '/uploads/avatars/delete-account-test.png';
         $avatarFile = WWW_ROOT . 'uploads' . DS . 'avatars' . DS . 'delete-account-test.png';
         file_put_contents($avatarFile, 'test avatar');
+        $storedFile = $this->fetchTable('StoredFiles')->newEntity([
+            'mime_type' => 'image/png',
+            'byte_size' => 3,
+            'file_data' => 'png',
+            'is_public' => false,
+        ]);
+        $this->fetchTable('StoredFiles')->saveOrFail($storedFile);
         $this->fetchTable('Users')->updateAll(
-            ['avatar_path' => $avatarPath],
+            [
+                'avatar_path' => $avatarPath,
+                'profile_photo_file_id' => $storedFile->id,
+            ],
             ['id' => self::LEARNER_ID],
         );
 
@@ -275,6 +286,9 @@ class SettingsControllerTest extends TestCase
         );
         $this->assertSessionNotHasKey('Auth');
         $this->assertFileDoesNotExist($avatarFile);
+        $this->assertFalse(
+            $this->fetchTable('StoredFiles')->exists(['id' => $storedFile->id]),
+        );
         $this->assertMailCount(1);
         $this->assertMailSentTo('margaret@example.com');
         $this->assertMailSubjectContains('Your account has been deleted');
@@ -486,10 +500,12 @@ class SettingsControllerTest extends TestCase
         $this->assertResponseContains('Profile photos must be PNG or JPEG files.');
         $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
         $this->assertNull($learner->avatar_path);
+        $this->assertNull($learner->profile_photo_file_id);
+        $this->assertSame(0, $this->fetchTable('StoredFiles')->find()->count());
         unlink($temporaryFile);
     }
 
-    public function testValidPngAvatarIsStoredWithGeneratedName(): void
+    public function testValidPngAvatarIsStoredInDatabaseAndServedToOwner(): void
     {
         $temporaryFile = tempnam(sys_get_temp_dir(), 'avatar-test-');
         $this->assertNotFalse($temporaryFile);
@@ -517,12 +533,75 @@ class SettingsControllerTest extends TestCase
 
         $this->assertRedirect('/settings');
         $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
-        $this->assertMatchesRegularExpression(
-            '#^/uploads/avatars/[a-f0-9]{32}\.png$#',
-            (string)$learner->avatar_path,
-        );
-        $this->assertFileExists(WWW_ROOT . ltrim(str_replace('/', DS, $learner->avatar_path), DS));
-        $this->assertSession($learner->avatar_path, 'Auth.avatar_path');
+        $this->assertNotNull($learner->profile_photo_file_id);
+        $this->assertNull($learner->avatar_path);
+        $storedFile = $this->fetchTable('StoredFiles')->find()
+            ->select(['id', 'mime_type', 'byte_size', 'file_data', 'is_public'])
+            ->where(['id' => (int)$learner->profile_photo_file_id])
+            ->firstOrFail();
+        $this->assertSame('image/png', $storedFile->mime_type);
+        $this->assertSame(strlen($png), $storedFile->byte_size);
+        $this->assertFalse($storedFile->is_public);
+
+        $this->get('/settings/profile-photo');
+        $this->assertResponseOk();
+        $this->assertHeader('Content-Type', 'image/png');
+        $this->assertHeader('Cache-Control', 'private, no-store');
+        $this->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertSame($png, (string)$this->_response->getBody());
+        unlink($temporaryFile);
+    }
+
+    public function testGuestCannotAccessProfilePhoto(): void
+    {
+        $this->get('/settings/profile-photo');
+
+        $this->assertRedirectContains('/auth/login');
+    }
+
+    public function testAdminCannotAccessLearnerProfilePhoto(): void
+    {
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/settings/profile-photo');
+
+        $this->assertResponseCode(403);
+    }
+
+    public function testProfilePhotoLargerThanOneMegabyteIsRejected(): void
+    {
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'avatar-test-');
+        $this->assertNotFalse($temporaryFile);
+        file_put_contents($temporaryFile, 'not read because the declared upload is too large');
+
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+        $this->post('/settings', [
+            'first_name' => 'Margaret',
+            'last_name' => 'Learner',
+            'email' => 'margaret@example.com',
+            'avatar_upload' => new UploadedFile(
+                $temporaryFile,
+                1048577,
+                UPLOAD_ERR_OK,
+                'large-profile.png',
+                'image/png',
+            ),
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Profile photos must be no larger than 1 MB.');
+        $this->assertSame(0, $this->fetchTable('StoredFiles')->find()->count());
+        unlink($temporaryFile);
+    }
+
+    public function testMissingProfilePhotoReturnsNotFound(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+
+        $this->get('/settings/profile-photo');
+
+        $this->assertResponseCode(404);
     }
 
     private function insertUser(
@@ -543,6 +622,7 @@ class SettingsControllerTest extends TestCase
             'status' => 'active',
             'phone' => null,
             'avatar_path' => null,
+            'profile_photo_file_id' => null,
             'created' => '2026-09-01 10:00:00',
             'modified' => '2026-09-01 10:00:00',
         ]);
@@ -599,6 +679,7 @@ class SettingsControllerTest extends TestCase
                 'status' => 'active',
                 'phone' => null,
                 'avatar_path' => null,
+                'profile_photo_file_id' => null,
             ],
         ]);
     }

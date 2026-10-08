@@ -50,6 +50,9 @@ $welcomeName = $welcomeName !== ''
 $welcomeName = $welcomeName !== '' ? $welcomeName : $learnerName;
 $learnerEmail = trim((string)($learner->email ?? ''));
 $avatarPath = trim((string)($learner->avatar_path ?? ''));
+$profilePhotoUrl = $learner->profile_photo_file_id !== null
+    ? $this->Url->build('/settings/profile-photo')
+    : $avatarPath;
 
 $nameParts = preg_split('/\s+/u', $learnerName) ?: [];
 $initials = '';
@@ -104,8 +107,8 @@ $learningSinceMachine = $formatDate($learningSince ?? null, 'Y-m-d');
                 <article class="dashboard-summary-card dashboard-profile-card" aria-labelledby="profile-card-title">
                     <div class="dashboard-profile-main">
                         <div class="dashboard-avatar">
-                            <?php if ($avatarPath !== '') : ?>
-                                <?= $this->Html->image($avatarPath, [
+                            <?php if ($profilePhotoUrl !== '') : ?>
+                                <?= $this->Html->image($profilePhotoUrl, [
                                     'alt' => $learnerName . ' profile photo',
                                     'class' => 'dashboard-avatar-image',
                                 ]) ?>

@@ -29,6 +29,17 @@ SET time_zone = '+00:00';
 -- Accounts
 -- ---------------------------------------------------------------------------
 
+CREATE TABLE `stored_files` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `mime_type` VARCHAR(50) NOT NULL,
+    `byte_size` INT UNSIGNED NOT NULL,
+    `file_data` MEDIUMBLOB NOT NULL,
+    `is_public` TINYINT(1) NOT NULL DEFAULT 0,
+    `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_stored_files_public` (`is_public`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `users` (
     `id` CHAR(36) NOT NULL,
     `first_name` VARCHAR(128) NOT NULL,
@@ -40,6 +51,7 @@ CREATE TABLE `users` (
     `status` VARCHAR(20) NOT NULL DEFAULT 'active',
     `phone` VARCHAR(32) DEFAULT NULL,
     `avatar_path` VARCHAR(255) DEFAULT NULL,
+    `profile_photo_file_id` BIGINT UNSIGNED DEFAULT NULL,
     `last_login_at` TIMESTAMP NULL DEFAULT NULL,
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -50,6 +62,10 @@ CREATE TABLE `users` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_users_email` (`email`),
     KEY `idx_users_role_status` (`role`, `status`),
+    KEY `idx_users_profile_photo_file` (`profile_photo_file_id`),
+    CONSTRAINT `fk_users_profile_photo_file`
+        FOREIGN KEY (`profile_photo_file_id`) REFERENCES `stored_files` (`id`)
+        ON DELETE SET NULL ON UPDATE RESTRICT,
     CONSTRAINT `chk_users_role`
         CHECK (`role` IN ('learner', 'admin')),
     CONSTRAINT `chk_users_status`
@@ -862,11 +878,16 @@ CREATE TABLE `content_blocks` (
     `type` VARCHAR(32) NOT NULL,
     `value` TEXT DEFAULT NULL,
     `previous_value` TEXT DEFAULT NULL,
+    `image_file_id` BIGINT UNSIGNED DEFAULT NULL,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_content_blocks_slug` (`slug`),
-    KEY `idx_content_blocks_parent` (`parent`)
+    KEY `idx_content_blocks_parent` (`parent`),
+    KEY `idx_content_blocks_image_file` (`image_file_id`),
+    CONSTRAINT `fk_content_blocks_image_file`
+        FOREIGN KEY (`image_file_id`) REFERENCES `stored_files` (`id`)
+        ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
