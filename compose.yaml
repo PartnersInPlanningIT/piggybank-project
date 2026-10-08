@@ -7,7 +7,7 @@ services:
       DEBUG: "false"
       APP_FULL_BASE_URL: "http://localhost:8081"
       SECURITY_SALT: ${SECURITY_SALT:?Set SECURITY_SALT in .env.compose}
-      DATABASE_URL: mysql://piggybank:${DB_PASSWORD:?Set DB_PASSWORD in .env.compose}@db/team151_app?encoding=utf8mb4
+      DATABASE_URL: mysql://piggybank:${DB_PASSWORD:?Set DB_PASSWORD in .env.compose}@db/piggy_bank_project?encoding=utf8mb4
     volumes:
       - app_uploads:/var/www/html/webroot/uploads
     depends_on:
@@ -18,7 +18,7 @@ services:
   db:
     image: mariadb:11.4
     environment:
-      MARIADB_DATABASE: team151_app
+      MARIADB_DATABASE: piggy_bank_project
       MARIADB_USER: piggybank
       MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.compose}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env.compose}
