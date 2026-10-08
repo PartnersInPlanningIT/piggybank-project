@@ -81,7 +81,7 @@ class CoursesController extends AppController
             ->innerJoinWith('Courses', fn($query) =>
             $query->where(['Courses.status' => 'published'])
             )
-            ->select(['Tags.id', 'Tags.name'])
+            ->select(['Tags.id', 'Tags.name', 'Tags.slug'])
             ->distinct()
             ->orderBy(['Tags.name' => 'ASC'])
             ->all();
