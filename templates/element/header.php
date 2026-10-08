@@ -101,9 +101,9 @@ if ($welcomeName === '') {
                 <?php endif; ?>
                 <?php if ($isLoggedIn) : ?>
                     <?php if ((string)$this->Identity->get('role') === 'admin') : ?>
-                        <a href="/admin/insights" class="nav-link">Welcome, <?= h($welcomeName) ?></a>
+                        <a href="/admin/insights" class="nav-link nav-dashboard-link">Welcome, <?= h($welcomeName) ?></a>
                     <?php else : ?>
-                        <a href="/dashboard" class="nav-link">Welcome, <?= h($welcomeName) ?></a>
+                        <a href="/dashboard" class="nav-link nav-dashboard-link">Welcome, <?= h($welcomeName) ?></a>
                     <?php endif; ?>
                     <?= $this->Html->link('Log out', '/auth/logout', [
                         'class' => 'btn btn-outline-danger btn-sm',
