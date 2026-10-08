@@ -380,6 +380,11 @@ return [
             'scopes' => null,
             'levels' => ['warning', 'error', 'critical', 'alert', 'emergency'],
         ],
+        'stderr' => [
+            'className' => \Cake\Log\Engine\ConsoleLog::class,
+            'stream' => 'php://stderr',
+            'levels' => ['warning', 'error', 'critical', 'alert', 'emergency'],
+        ],
         // To enable this dedicated query log, you need to set your datasource's log flag to true
         'queries' => [
             'className' => FileLog::class,
