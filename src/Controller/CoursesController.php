@@ -78,12 +78,11 @@ class CoursesController extends AppController
         $courses = $this->paginate($query);
 
         $tags = $this->Courses->Tags->find()
-            ->matching('Courses', function ($query) {
-                return $query->where([
-                    'Courses.status' => 'published',
-                ]);
-            })
-            ->distinct(['Tags.id'])
+            ->innerJoinWith('Courses', fn($query) =>
+            $query->where(['Courses.status' => 'published'])
+            )
+            ->select(['Tags.id', 'Tags.name'])
+            ->distinct()
             ->orderBy(['Tags.name' => 'ASC'])
             ->all();
 
