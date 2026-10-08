@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Course $course
@@ -13,27 +14,27 @@ $questions = $quiz?->quiz_questions ?? [];
 $attempts = $quiz?->quiz_attempts ?? [];
 ?>
 
-    <header class="admin-page-heading">
-        <div class="admin-page-heading-copy">
-            <?= $this->Html->link(
-                '← Course overview',
-                [
-                    'prefix' => 'Admin',
-                    'controller' => 'Courses',
-                    'action' => 'view',
-                    $course->id,
-                ],
-                ['class' => 'course-management-back-link']
-            ) ?>
+<header class="admin-page-heading">
+    <div class="admin-page-heading-copy">
+        <?= $this->Html->link(
+            '← Course overview',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Courses',
+                'action' => 'view',
+                $course->id,
+            ],
+            ['class' => 'course-management-back-link']
+        ) ?>
 
-            <span class="admin-page-eyebrow">
+        <span class="admin-page-eyebrow">
             <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
             <?= h($course->title) ?>
         </span>
 
-            <h1 class="admin-page-title">Manage final quiz</h1>
-        </div>
-    </header>
+        <h1 class="admin-page-title">Manage final quiz</h1>
+    </div>
+</header>
 
 <?php if ($quiz === null): ?>
     <section class="admin-state-card">
@@ -108,7 +109,7 @@ $attempts = $quiz?->quiz_attempts ?? [];
             <div class="course-management-item-actions">
                 <?= $this->Html->link(
                     '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                    '<span>Edit</span>',
+                        '<span>Edit</span>',
                     [
                         'prefix' => 'Admin',
                         'controller' => 'Quizzes',
@@ -118,7 +119,7 @@ $attempts = $quiz?->quiz_attempts ?? [];
                     ],
                     [
                         'class' =>
-                            'btn btn-sm btn-outline-primary ' .
+                        'btn btn-sm btn-outline-primary ' .
                             'course-management-edit-button',
                         'escape' => false,
                     ]
@@ -136,7 +137,7 @@ $attempts = $quiz?->quiz_attempts ?? [];
                     [
                         'class' => 'btn btn-sm btn-outline-danger',
                         'confirm' =>
-                            'Delete this quiz and all its questions? ' .
+                        'Delete this quiz and all its questions? ' .
                             'This cannot be undone.',
                     ]
                 ) ?>
@@ -156,16 +157,16 @@ $attempts = $quiz?->quiz_attempts ?? [];
             </div>
 
             <div class="course-management-section-actions">
-            <span class="course-management-count">
-                <?= count($questions) ?>
-                <?= count($questions) === 1
-                    ? 'question'
-                    : 'questions' ?>
-            </span>
+                <span class="course-management-count">
+                    <?= count($questions) ?>
+                    <?= count($questions) === 1
+                        ? 'question'
+                        : 'questions' ?>
+                </span>
 
                 <?= $this->Html->link(
                     '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                    '<span>Edit</span>',
+                        '<span>Edit</span>',
                     [
                         'prefix' => 'Admin',
                         'controller' => 'QuizQuestions',
@@ -175,8 +176,23 @@ $attempts = $quiz?->quiz_attempts ?? [];
                     ],
                     [
                         'class' =>
-                            'btn btn-sm btn-outline-primary ' .
+                        'btn btn-sm btn-outline-primary ' .
                             'course-management-edit-button',
+                        'escape' => false,
+                    ]
+                ) ?>
+                <?= $this->Html->link(
+                    '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
+                        '<span>Add Question</span>',
+                    [
+                        'prefix' => 'Admin',
+                        'controller' => 'QuizQuestions',
+                        'action' => 'add',
+                        $course->id,
+                        $quiz->id,
+                    ],
+                    [
+                        'class' => 'btn btn-sm btn-secondary',
                         'escape' => false,
                     ]
                 ) ?>
@@ -194,13 +210,13 @@ $attempts = $quiz?->quiz_attempts ?? [];
                 <ol class="course-management-question-preview">
                     <?php foreach ($questions as $question): ?>
                         <li>
-                        <span class="course-management-order">
-                            <?= h((string)$question->display_order) ?>
-                        </span>
+                            <span class="course-management-order">
+                                <?= h((string)$question->display_order) ?>
+                            </span>
 
                             <span>
-                            <?= h($question->prompt) ?>
-                        </span>
+                                <?= h($question->prompt) ?>
+                            </span>
                         </li>
                     <?php endforeach; ?>
                 </ol>

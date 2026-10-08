@@ -85,6 +85,22 @@ $blocks = $lesson->lesson_blocks ?? [];
                     'escape' => false,
                 ]
             ) ?>
+
+            <?= $this->Html->link(
+            '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
+                '<span>Add content block</span>',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'LessonBlocks',
+                'action' => 'add',
+                $course->id,
+                $lesson->id,
+            ],
+            [
+                'class' => 'btn btn-sm btn-primary',
+                'escape' => false,
+            ]
+        ) ?>
         </div>
     </div>
 

@@ -28,6 +28,24 @@ $questionList = is_array($questions)
 
         <h1 class="admin-page-title">Manage questions</h1>
     </div>
+
+    <div class="course-management-heading-actions">
+        <?= $this->Html->link(
+            '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
+                '<span>Add question</span>',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'QuizQuestions',
+                'action' => 'add',
+                $course->id,
+                $quiz->id,
+            ],
+            [
+                'class' => 'btn btn-info',
+                'escape' => false,
+            ]
+        ) ?>
+    </div>
 </header>
 
 <section class="admin-panel course-management-section">
@@ -77,18 +95,17 @@ $questionList = is_array($questions)
                         <ul class="course-management-option-list">
                             <?php foreach ($options as $option): ?>
                                 <li class="<?=
-                                $option->is_correct
-                                    ? 'is-correct'
-                                    : ''
-                                ?>">
+                                            $option->is_correct
+                                                ? 'is-correct'
+                                                : ''
+                                            ?>">
                                     <i
                                         class="<?=
-                                        $option->is_correct
-                                            ? 'fa-solid fa-circle-check'
-                                            : 'fa-regular fa-circle'
-                                        ?>"
-                                        aria-hidden="true"
-                                    ></i>
+                                                $option->is_correct
+                                                    ? 'fa-solid fa-circle-check'
+                                                    : 'fa-regular fa-circle'
+                                                ?>"
+                                        aria-hidden="true"></i>
 
                                     <span>
                                         <?= h($option->option_text) ?>
@@ -104,7 +121,7 @@ $questionList = is_array($questions)
                         <div class="course-management-item-actions">
                             <?= $this->Html->link(
                                 '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                                '<span>Edit</span>',
+                                    '<span>Edit</span>',
                                 [
                                     'prefix' => 'Admin',
                                     'controller' => 'QuizQuestions',
@@ -115,7 +132,7 @@ $questionList = is_array($questions)
                                 ],
                                 [
                                     'class' =>
-                                        'btn btn-sm btn-outline-primary ' .
+                                    'btn btn-sm btn-outline-primary ' .
                                         'course-management-edit-button',
                                     'escape' => false,
                                 ]
@@ -133,10 +150,10 @@ $questionList = is_array($questions)
                                 ],
                                 [
                                     'class' =>
-                                        'btn btn-sm ' .
+                                    'btn btn-sm ' .
                                         'btn-outline-danger',
                                     'confirm' =>
-                                        'Delete this question and its ' .
+                                    'Delete this question and its ' .
                                         'options? This cannot be undone.',
                                 ]
                             ) ?>
@@ -154,21 +171,3 @@ $questionList = is_array($questions)
         </div>
     <?php endif; ?>
 </section>
-
-<div class="course-management-bottom-action">
-    <?= $this->Html->link(
-        '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
-        '<span>Add question</span>',
-        [
-            'prefix' => 'Admin',
-            'controller' => 'QuizQuestions',
-            'action' => 'add',
-            $course->id,
-            $quiz->id,
-        ],
-        [
-            'class' => 'btn btn-info',
-            'escape' => false,
-        ]
-    ) ?>
-</div>

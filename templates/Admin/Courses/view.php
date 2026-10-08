@@ -223,7 +223,7 @@ $tags = $course->tags ?? [];
                 ]
             ) ?>
             <?= $this->Html->link(
-                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
                 '<span>Add lesson</span>',
                 [
                     'prefix' => 'Admin',
