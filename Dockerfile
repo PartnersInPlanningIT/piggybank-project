@@ -38,4 +38,4 @@ ENV PORT=10000 \
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "mkdir -p webroot/uploads/content-blocks webroot/uploads/avatars && chown www-data:www-data webroot/uploads webroot/uploads/content-blocks webroot/uploads/avatars && exec apache2-foreground"]
+CMD ["sh", "-c", "if [ -n \"$AIVEN_CA_CERT_B64\" ]; then printf '%s' \"$AIVEN_CA_CERT_B64\" | base64 -d > /tmp/aiven-ca.pem || exit 1; chmod 644 /tmp/aiven-ca.pem; fi; mkdir -p webroot/uploads/content-blocks webroot/uploads/avatars && chown www-data:www-data webroot/uploads webroot/uploads/content-blocks webroot/uploads/avatars && exec apache2-foreground"]
