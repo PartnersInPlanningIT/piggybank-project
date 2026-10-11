@@ -58,7 +58,7 @@ class AppController extends Controller
         if ($this->hasRole('learner')) {
             $recipients = $this->fetchTable('NotificationRecipients');
             $userId = $this->request->getAttribute('identity')->getIdentifier();
-            $conditions = ['NotificationRecipients.user_id' => $userId];
+            $conditions = ['NotificationRecipients.user_id' => $userId, 'NotificationRecipients.read_at IS' => null];
             $unreadCount = $recipients->find()->where($conditions)->where(['read_at IS' => null])->count();
             $this->set('notificationUnreadCount', $unreadCount);
             $this->set('recentNotifications', $recipients->find()->where($conditions)->contain(['Notifications'])
