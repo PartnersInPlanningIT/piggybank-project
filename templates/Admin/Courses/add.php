@@ -128,17 +128,16 @@ $this->set('activeAdminNav', 'courses');
 
                 <div class="course-management-field">
                     <?= $this->Form->control('status', [
-                        'label' => 'Course status',
+                        'label' => 'Course status <br> <span class="form-text text-muted">Courses must be in draft status until they have at least one lesson and one quiz question.</span>',
+                        'escape' => false,
                         'class' => 'form-select',
                         'options' => [
                             'draft' => 'Draft',
-                            'published' => 'Published',
-                            'archived' => 'Archived',
                         ],
                         'required' => true,
                         'help' =>
-                            'Draft courses are being prepared. Archived ' .
-                            'courses are no longer available.',
+                            'Courses must be in draft status until they have at least one published lesson and one published quiz question.',
+                        'disabled' => true, // Disable status selection on course creation (must be draft initially) - course must have at least one published lesson and one published quiz question before it can be published
                     ]) ?>
                 </div>
 

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller\Admin;
@@ -146,6 +147,11 @@ class CoursesController extends AppController
                 Course::STATUS_PUBLISHED
             ) {
                 $data['published_at'] = DateTime::now();
+
+                // Prevent publishing upon creation since no content exists yet
+                $course->setError('status', [
+                    'requirements' => 'A course must have at least one lesson and one quiz question before it can be published.',
+                ]);
             } else {
                 $data['published_at'] = null;
             }
@@ -165,7 +171,7 @@ class CoursesController extends AppController
             ) {
                 $course->setError('position', [
                     'range' =>
-                        'Choose a course position between 1 and ' .
+                    'Choose a course position between 1 and ' .
                         $maximumPosition . '.',
                 ]);
             }
@@ -182,7 +188,7 @@ class CoursesController extends AppController
             ) {
                 $course->setError('title', [
                     'unique' =>
-                        'A course with this title already exists.',
+                    'A course with this title already exists.',
                 ]);
             }
 
@@ -256,7 +262,7 @@ class CoursesController extends AppController
             $this->Flash->error(
                 __(
                     'The course could not be created. ' .
-                    'Please check the form and try again.'
+                        'Please check the form and try again.'
                 )
             );
         }
@@ -407,7 +413,7 @@ class CoursesController extends AppController
             ) {
                 $course->setError('position', [
                     'range' =>
-                        'Choose a course position between 1 and ' .
+                    'Choose a course position between 1 and ' .
                         $maximumPosition . '.',
                 ]);
             }
@@ -421,8 +427,35 @@ class CoursesController extends AppController
             ) {
                 $course->setError('title', [
                     'unique' =>
-                        'Another course already uses this title.',
+                    'Another course already uses this title.',
                 ]);
+            }
+
+            // 3. Apply custom validation checks AFTER patching
+            if ($course->status === Course::STATUS_PUBLISHED) {
+                $publishedLessonCount = $this->fetchTable('Lessons')
+                    ->find()
+                    ->where(['course_id' => $id, 'status' => 'published'])
+                    ->count();
+
+                $quiz = $this->fetchTable('Quizzes')
+                    ->find()
+                    ->where(['course_id' => $id, 'status' => 'published'])
+                    ->first();
+
+                $publishedQuestionCount = 0;
+                if ($quiz !== null) {
+                    $publishedQuestionCount = $this->fetchTable('QuizQuestions')
+                        ->find()
+                        ->where(['quiz_id' => $quiz->id])
+                        ->count();
+                }
+
+                if ($publishedLessonCount < 1 || $publishedQuestionCount < 1) {
+                    $course->setError('status', [
+                        'requirements' => 'A course must have at least one published lesson and one published quiz question before it can be published.',
+                    ]);
+                }
             }
 
             if (!$course->hasErrors()) {
@@ -447,7 +480,7 @@ class CoursesController extends AppController
                         $reorderedIds = array_values(array_filter(
                             $orderedCourseIds,
                             static fn(int $courseId): bool =>
-                                $courseId !== $id
+                            $courseId !== $id
                         ));
 
                         /*
@@ -493,7 +526,7 @@ class CoursesController extends AppController
             $this->Flash->error(
                 __(
                     'The course could not be updated. ' .
-                    'Please check the form and try again.'
+                        'Please check the form and try again.'
                 )
             );
         }
