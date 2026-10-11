@@ -1,4 +1,11 @@
 <?php
+
+/**
+ * @var \App\View\AppView $this
+ * @var \App\Model\Entity\Course $course
+ * @var \App\Model\Entity\Quiz|null $quiz
+ * @var \App\Model\Entity\QuizQuestion[]|\Cake\Collection\CollectionInterface $questions
+ */
 $this->assign('title', 'Manage quiz questions');
 $this->set('activeNav', 'admin');
 $this->set('activeAdminNav', 'courses');

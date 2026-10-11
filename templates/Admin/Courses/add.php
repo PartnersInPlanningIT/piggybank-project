@@ -132,12 +132,11 @@ $this->set('activeAdminNav', 'courses');
                         'escape' => false,
                         'class' => 'form-select',
                         'options' => [
-                            'draft' => 'Draft',
+                            'draft' => 'Draft', // Limits status selection on course creation (must be draft initially) - course must have at least one published lesson and one published quiz question before it can be published
                         ],
                         'required' => true,
                         'help' =>
                             'Courses must be in draft status until they have at least one published lesson and one published quiz question.',
-                        'disabled' => true, // Disable status selection on course creation (must be draft initially) - course must have at least one published lesson and one published quiz question before it can be published
                     ]) ?>
                 </div>
 

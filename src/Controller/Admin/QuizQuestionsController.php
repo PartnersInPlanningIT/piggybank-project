@@ -155,10 +155,9 @@ class QuizQuestionsController extends AppController
 
                     return $this->redirect([
                         'prefix' => 'Admin',
-                        'controller' => 'QuizQuestions',
+                        'controller' => 'Quizzes',
                         'action' => 'index',
-                        $courseId,
-                        $quizId,
+                        $courseId
                     ]);
                 }
             }
@@ -332,10 +331,9 @@ class QuizQuestionsController extends AppController
 
                     return $this->redirect([
                         'prefix' => 'Admin',
-                        'controller' => 'QuizQuestions',
+                        'controller' => 'Quizzes',
                         'action' => 'index',
-                        $courseId,
-                        $quizId,
+                        $courseId
                     ]);
                 }
             }
@@ -428,10 +426,9 @@ class QuizQuestionsController extends AppController
 
         return $this->redirect([
             'prefix' => 'Admin',
-            'controller' => 'QuizQuestions',
+            'controller' => 'Quizzes',
             'action' => 'index',
-            $courseId,
-            $quizId,
+            $courseId
         ]);
     }
 

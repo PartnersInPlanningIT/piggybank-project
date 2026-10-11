@@ -228,7 +228,7 @@ $tags = $course->tags ?? [];
                 [
                     'prefix' => 'Admin',
                     'controller' => 'Lessons',
-                    'action' => 'index',
+                    'action' => 'add',
                     $course->id,
                 ],
                 [
