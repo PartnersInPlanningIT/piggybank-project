@@ -33,7 +33,7 @@ $this->set('activeAdminNav', 'courses');
 
             <span class="admin-page-eyebrow">
             <i class="fa-solid fa-pen" aria-hidden="true"></i>
-            <?= h($lesson->title) ?>
+            <?= h($course->title) ?> - <?= h($lesson->title) ?>
         </span>
 
             <h1 class="admin-page-title">

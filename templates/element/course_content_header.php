@@ -33,9 +33,17 @@
             aria-hidden="true"
         ></span>
 
-        <span class="course-header-breadcrumb">
-            Courses
-        </span>
+        <?= $this->Html->link(
+                'Courses',
+                [
+                    'controller' => 'Courses',
+                    'action' => 'index',
+                ],
+                [
+                    'class' => 'course-sidebar-back',
+                    'style' => 'margin: 0;',
+                ]
+            ) ?>
 
         <span
             class="course-header-chevron"
