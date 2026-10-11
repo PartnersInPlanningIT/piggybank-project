@@ -129,25 +129,6 @@ $hasPreviousReply = $replyMessage !== ''
                     </dd>
                 </div>
                 <div>
-                    <dt>Confirmation</dt>
-                    <dd>
-                        <span class="enquiry-confirmation <?= $confirmationSent ? 'is-sent' : 'is-pending' ?>">
-                            <i
-                                class="fa-solid <?= $confirmationSent ? 'fa-circle-check' : 'fa-clock' ?>"
-                                aria-hidden="true"
-                            ></i>
-                            <?= $confirmationSent ? 'Sent' : 'Pending' ?>
-                        </span>
-                        <?php if ($confirmationSentAt !== null) : ?>
-                            <span class="admin-table-secondary"><?= h($formatDate($confirmationSentAt)) ?></span>
-                        <?php endif; ?>
-                    </dd>
-                </div>
-                <div>
-                    <dt>Assigned administrator</dt>
-                    <dd><?= h($assignedName !== '' ? $assignedName : 'Unassigned') ?></dd>
-                </div>
-                <div>
                     <dt>Last updated</dt>
                     <dd><?= h($formatDate($enquiry->modified ?? null)) ?></dd>
                 </div>
