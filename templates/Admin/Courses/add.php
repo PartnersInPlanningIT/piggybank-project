@@ -106,7 +106,7 @@ $this->set('activeAdminNav', 'courses');
                         'type' => 'textarea',
                         'class' => 'form-control',
                         'required' => true,
-                        'maxlength' => 500,
+                        'maxlength' => 100,
                         'rows' => 3,
                         'placeholder' =>
                             'Briefly explain what learners will gain.',
