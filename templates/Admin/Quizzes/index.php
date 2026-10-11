@@ -22,6 +22,7 @@ $attempts = $quiz?->quiz_attempts ?? [];
                 'prefix' => 'Admin',
                 'controller' => 'Courses',
                 'action' => 'view',
+                '#' => 'course-quiz',
                 $course->id,
             ],
             ['class' => 'course-management-back-link']

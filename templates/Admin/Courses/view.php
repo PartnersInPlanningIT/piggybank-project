@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Course $course
@@ -125,7 +126,7 @@ $tags = $course->tags ?? [];
         <div class="course-management-section-actions">
             <?= $this->Html->link(
                 '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                '<span>Edit</span>',
+                    '<span>Edit</span>',
                 [
                     'prefix' => 'Admin',
                     'controller' => 'Courses',
@@ -134,7 +135,7 @@ $tags = $course->tags ?? [];
                 ],
                 [
                     'class' =>
-                        'btn btn-sm btn-outline-primary ' .
+                    'btn btn-sm btn-outline-primary ' .
                         'course-management-edit-button',
                     'escape' => false,
                 ]
@@ -188,7 +189,7 @@ $tags = $course->tags ?? [];
     </div>
 </section>
 
-<section class="admin-panel course-management-section">
+<section class="admin-panel course-management-section" id="course-lessons">
     <div class="admin-panel-header">
         <div>
             <h2 class="admin-panel-title">
@@ -201,30 +202,14 @@ $tags = $course->tags ?? [];
         </div>
 
         <div class="course-management-section-actions">
-    <span class="course-management-count">
-        <?= count($lessons) ?>
-        <?= count($lessons) === 1 ? 'lesson' : 'lessons' ?>
-    </span>
+            <span class="course-management-count">
+                <?= count($lessons) ?>
+                <?= count($lessons) === 1 ? 'lesson' : 'lessons' ?>
+            </span>
 
             <?= $this->Html->link(
-                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                '<span>Edit</span>',
-                [
-                    'prefix' => 'Admin',
-                    'controller' => 'Lessons',
-                    'action' => 'index',
-                    $course->id,
-                ],
-                [
-                    'class' =>
-                        'btn btn-sm btn-outline-primary ' .
-                        'course-management-edit-button',
-                    'escape' => false,
-                ]
-            ) ?>
-            <?= $this->Html->link(
                 '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
-                '<span>Add lesson</span>',
+                    '<span>Add lesson</span>',
                 [
                     'prefix' => 'Admin',
                     'controller' => 'Lessons',
@@ -233,7 +218,7 @@ $tags = $course->tags ?? [];
                 ],
                 [
                     'class' =>
-                        'btn btn-sm btn-secondary',
+                    'btn btn-sm btn-secondary',
                     'escape' => false,
                 ]
             ) ?>
@@ -243,8 +228,8 @@ $tags = $course->tags ?? [];
     <?php if ($lessons === []): ?>
         <div class="admin-empty-state">
             <i class="fa-solid fa-list" aria-hidden="true"></i>
-            <strong>No lessons created</strong>
-            <p>This course does not currently contain any lessons.</p>
+            <strong>No lessons yet</strong>
+            <p>Add the first lesson to begin building this course.</p>
         </div>
     <?php else: ?>
         <div class="admin-panel-body">
@@ -252,6 +237,7 @@ $tags = $course->tags ?? [];
                 <?php foreach ($lessons as $lesson): ?>
                     <?php
                     $blocks = $lesson->lesson_blocks ?? [];
+                    $progress = $lesson->lesson_progress ?? [];
                     ?>
 
                     <li class="course-management-lesson-card">
@@ -261,14 +247,27 @@ $tags = $course->tags ?? [];
 
                         <div class="course-management-lesson-copy">
                             <div class="course-management-lesson-heading">
-                                <h3><?= h($lesson->title) ?></h3>
+                                <div>
+                                    <h3><?= h($lesson->title) ?></h3>
+
+                                    <span class="admin-table-secondary">
+                                        <?= h(
+                                            (string)$lesson
+                                                ->estimated_minutes
+                                        ) ?>
+                                        minutes ·
+                                        <?= count($blocks) ?>
+                                        <?= count($blocks) === 1
+                                            ? 'block'
+                                            : 'blocks' ?>
+                                    </span>
+                                </div>
 
                                 <span
                                     class="
                                         admin-status
                                         is-<?= h($lesson->status) ?>
-                                    "
-                                >
+                                    ">
                                     <?= h($lesson->status) ?>
                                 </span>
                             </div>
@@ -277,12 +276,53 @@ $tags = $course->tags ?? [];
                                 <p><?= h($lesson->summary) ?></p>
                             <?php endif; ?>
 
-                            <span class="admin-table-secondary">
-                                <?= h((string)$lesson->estimated_minutes) ?>
-                                minutes ·
-                                <?= count($blocks) ?>
-                                <?= count($blocks) === 1 ? 'block' : 'blocks' ?>
-                            </span>
+                            <div class="course-management-item-actions">
+                                <?= $this->Html->link(
+                                    '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                                        '<span>Edit</span>',
+                                    [
+                                        'prefix' => 'Admin',
+                                        'controller' => 'Lessons',
+                                        'action' => 'edit',
+                                        $course->id,
+                                        $lesson->id,
+                                    ],
+                                    [
+                                        'class' =>
+                                        'btn btn-sm btn-outline-primary ' .
+                                            'course-management-edit-button',
+                                        'escape' => false,
+                                    ]
+                                ) ?>
+
+                                <?= $this->Form->postLink(
+                                    'Delete',
+                                    [
+                                        'prefix' => 'Admin',
+                                        'controller' => 'Lessons',
+                                        'action' => 'delete',
+                                        $course->id,
+                                        $lesson->id,
+                                    ],
+                                    [
+                                        'class' =>
+                                        'btn btn-sm ' .
+                                            'btn-outline-danger',
+                                        'confirm' =>
+                                        'Delete “' .
+                                            $lesson->title .
+                                            '”? This cannot be undone.',
+                                        'disabled' => $progress !== [] ? true : false,
+                                    ]
+                                ) ?>
+
+                                <?php if ($progress !== []): ?>
+                                    <span class="admin-table-secondary">
+                                        Learner progress exists; deletion
+                                        will be blocked.
+                                    </span>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </li>
                 <?php endforeach; ?>
@@ -291,7 +331,7 @@ $tags = $course->tags ?? [];
     <?php endif; ?>
 </section>
 
-<section class="admin-panel course-management-section">
+<section class="admin-panel course-management-section" id="course-quiz">
     <div class="admin-panel-header">
         <div>
             <h2 class="admin-panel-title">
@@ -307,13 +347,13 @@ $tags = $course->tags ?? [];
         <div class="course-management-section-actions">
             <?php if ($quiz !== null): ?>
                 <span class="admin-status is-<?= h($quiz->status) ?>">
-            <?= h($quiz->status) ?>
-        </span>
+                    <?= h($quiz->status) ?>
+                </span>
             <?php endif; ?>
 
             <?= $this->Html->link(
                 '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                '<span>Edit</span>',
+                    '<span>Edit</span>',
                 [
                     'prefix' => 'Admin',
                     'controller' => 'Quizzes',
@@ -322,7 +362,7 @@ $tags = $course->tags ?? [];
                 ],
                 [
                     'class' =>
-                        'btn btn-sm btn-outline-primary ' .
+                    'btn btn-sm btn-outline-primary ' .
                         'course-management-edit-button',
                     'escape' => false,
                 ]
@@ -373,19 +413,17 @@ $tags = $course->tags ?? [];
                             ): ?>
                                 <li
                                     class="<?=
-                                    $option->is_correct
-                                        ? 'is-correct'
-                                        : ''
-                                    ?>"
-                                >
+                                            $option->is_correct
+                                                ? 'is-correct'
+                                                : ''
+                                            ?>">
                                     <i
                                         class="<?=
-                                        $option->is_correct
-                                            ? 'fa-solid fa-circle-check'
-                                            : 'fa-regular fa-circle'
-                                        ?>"
-                                        aria-hidden="true"
-                                    ></i>
+                                                $option->is_correct
+                                                    ? 'fa-solid fa-circle-check'
+                                                    : 'fa-regular fa-circle'
+                                                ?>"
+                                        aria-hidden="true"></i>
 
                                     <span><?= h($option->option_text) ?></span>
 

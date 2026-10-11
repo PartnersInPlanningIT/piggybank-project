@@ -163,8 +163,9 @@ class LessonBlocksController extends AppController
 
                     return $this->redirect([
                         'prefix' => 'Admin',
-                        'controller' => 'LessonBlocks',
-                        'action' => 'index',
+                        'controller' => 'Lessons',
+                        'action' => 'edit',
+                        '#' => 'lesson-content-blocks',
                         $courseId,
                         $lessonId,
                     ]);
@@ -310,8 +311,9 @@ class LessonBlocksController extends AppController
 
                     return $this->redirect([
                         'prefix' => 'Admin',
-                        'controller' => 'LessonBlocks',
-                        'action' => 'index',
+                        'controller' => 'Lessons',
+                        'action' => 'edit',
+                        '#' => 'lesson-content-blocks',
                         $courseId,
                         $lessonId,
                     ]);
@@ -375,8 +377,9 @@ class LessonBlocksController extends AppController
 
         return $this->redirect([
             'prefix' => 'Admin',
-            'controller' => 'LessonBlocks',
-            'action' => 'index',
+            'controller' => 'Lessons',
+            'action' => 'edit',
+            '#' => 'lesson-content-blocks',
             $courseId,
             $lessonId,
         ]);
