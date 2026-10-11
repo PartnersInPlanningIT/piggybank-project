@@ -32,7 +32,7 @@ $fontUrl = 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@'
         href="<?= h($fontUrl) ?>"
         rel="stylesheet"
     >
-    <?= $this->Html->css(['figma-landing', 'global', 'flash-toast', 'dashboard']) ?>
+    <?= $this->Html->css(['figma-landing', 'global', 'dashboard']) ?>
     <?= $this->fetch('css') ?>
     <?= $this->fetch('script') ?>
 </head>
