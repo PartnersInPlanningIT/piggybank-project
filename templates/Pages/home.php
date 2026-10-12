@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var iterable<\App\Model\Entity\Course> $courses
@@ -9,8 +10,10 @@
 $courses = $courses ?? [];
 $courseCount = $courseCount ?? count($courses);
 $lessonCount = $lessonCount ?? 0;
+$isLoggedIn = $this->Identity->isLoggedIn();
 
 $this->assign('title', 'The Piggy Bank Project');
+$this->Html->css('courses', ['block' => true]);
 ?>
 
 <!-- TODO: Turn inline svgs into own files to make code more reusable; also adjust styling for auth sections -->
@@ -24,29 +27,29 @@ $this->assign('title', 'The Piggy Bank Project');
             Learn money <em class="text-italic-accent">skills for life.</em>
         </h1>
         <p class="text-muted hero-subtitle">
-            Fun, practical online courses that help kids, teens and families build confidence with money.
+            Engaging, practical online courses that help young adults, families and retirees build confidence with money.
         </p>
         <div class="hero-actions">
             <?= $this->Html->link('Browse courses', '/courses', ['class' => 'btn btn-primary']) ?>
-            <!-- TODO: Decide if this should say "Create an account", or if it should check if the user is logged in and say "Start learning" or "Create an account" accordingly. For now, just linking to register page. -->
-            <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-secondary']) ?>
+            <?php if (!$isLoggedIn) : ?>
+                <?= $this->Html->link('Start learning', ['controller' => 'Auth', 'action' => 'register'], ['class' => 'btn btn-secondary']) ?>
+            <?php elseif ((string)$this->Identity->get('role') === 'learner') : ?>
+                <?= $this->Html->link('My dashboard', ['controller' => 'Dashboard', 'action' => 'index'], ['class' => 'btn btn-secondary']) ?>
+            <?php endif; ?>
         </div>
 
         <div class="grid-3">
             <div class="feature-card">
                 <div class="feature-icon">🖥️</div>
-                <div class="feature-title">Interactive lessons</div>
-                <div class="text-muted">Engaging and age-appropriate content</div>
+                <div class="feature-title">Engaging and easy-to-follow content</div>
             </div>
             <div class="feature-card">
                 <div class="feature-icon">🛠️</div>
-                <div class="feature-title">Real-world skills</div>
-                <div class="text-muted">Practical tools for everyday life</div>
+                <div class="feature-title">Practical tools for everyday life</div>
             </div>
             <div class="feature-card">
                 <div class="feature-icon">🏅</div>
-                <div class="feature-title">Certificates</div>
-                <div class="text-muted">Earn achievements as you learn</div>
+                <div class="feature-title">Earn achievements as you learn</div>
             </div>
         </div>
     </div>
@@ -54,7 +57,7 @@ $this->assign('title', 'The Piggy Bank Project');
     <!-- VISUAL BLOCK (Appears on Bottom on Mobile via Grid order) -->
     <div class="hero-visual">
         <div class="hero-image-wrapper">
-            <?= $this->Html->image('piggy-bank.jpg', ['alt' => 'Child putting coins into a piggy bank, learning to save']) ?>
+            <?= $this->Html->image('piggy-bank.jpg', ['alt' => 'A pink ceramic piggy bank, tipped over, with coins in front of it.']) ?>
         </div>
 
         <div class="floating-badge bottom-left">
@@ -109,7 +112,7 @@ $this->assign('title', 'The Piggy Bank Project');
 </section>
 
 <!-- WHAT YOU'LL LEARN (CURRICULUM) -->
- <!-- TODO: Update to match actual courses -->
+<!-- TODO: Update to match actual courses -->
 <section class="section-padding container">
     <div class="section-header">
         <div class="badge badge-teal">Curriculum</div>
@@ -178,28 +181,61 @@ $this->assign('title', 'The Piggy Bank Project');
 <section class="section-padding container">
     <div class="section-header">
         <div class="badge badge-teal">Audiences</div>
-        <h2 class="title-secondary">Who it's for</h2>
-        <p class="text-muted section-subtitle">Tailored learning for every stage of <em class="text-italic-accent">growing up.</em></p>
+
+        <h2 class="title-secondary">
+            Who it's for
+        </h2>
+
+        <p class="text-muted section-subtitle">
+            Practical financial learning for
+            <em class="text-italic-accent">every stage of life.</em>
+        </p>
     </div>
 
     <div class="grid-3">
         <div class="card">
-            <div class="card-icon">🧒</div>
-            <h3 class="card-title">Kids (6-12)</h3>
-            <p class="card-text">Fun, gamified lessons to introduce basic money concepts like identifying coins, understanding value, and starting to save.</p>
+            <div class="card-icon" aria-hidden="true">🌱</div>
+
+            <h3 class="card-title">
+                Young Adults
+            </h3>
+
+            <p class="card-text">
+                Build confidence with budgeting, saving, everyday
+                expenses and taking the first steps towards financial
+                independence.
+            </p>
         </div>
+
         <div class="card">
-            <div class="card-icon">🧑‍🎓</div>
-            <h3 class="card-title">Teens (13-17)</h3>
-            <p class="card-text">Practical skills for first jobs, managing debit cards, avoiding debt, and setting long-term financial goals.</p>
+            <div class="card-icon" aria-hidden="true">👨‍👩‍👧</div>
+
+            <h3 class="card-title">
+                Families
+            </h3>
+
+            <p class="card-text">
+                Plan household spending, prepare for unexpected costs
+                and work towards shared short-term and long-term
+                financial goals.
+            </p>
         </div>
+
         <div class="card">
-            <div class="card-icon">👨‍👩‍👧</div>
-            <h3 class="card-title">Parents & Families</h3>
-            <p class="card-text">Resources and conversation starters to help guide your children's financial education at home.</p>
+            <div class="card-icon" aria-hidden="true">🌤️</div>
+
+            <h3 class="card-title">
+                Retirees
+            </h3>
+
+            <p class="card-text">
+                Understand retirement finances, superannuation and
+                practical ways to manage money with confidence during
+                retirement.
+            </p>
         </div>
     </div>
 </section>
 
 <!-- CTA BANNER -->
-<!-- opening tag commented out?= $this->element('cta_quiz') ?> -->
+<?= $this->element('cta_quiz') ?>

@@ -14,6 +14,31 @@ $adminLinks = [
         'url' => '/admin/insights',
         'icon' => 'fa-chart-line',
     ],
+    'learners' => [
+        'label' => 'Learner results',
+        'url' => '/admin/learners',
+        'icon' => 'fa-user-graduate',
+    ],
+    'feedback' => [
+        'label' => 'Feedback',
+        'url' => '/admin/feedback',
+        'icon' => 'fa-star',
+    ],
+    'enquiries' => [
+        'label' => 'Enquiries',
+        'url' => '/admin/enquiries',
+        'icon' => 'fa-envelope',
+    ],
+    'notifications' => [
+        'label' => 'Notifications',
+        'url' => '/admin/notifications',
+        'icon' => 'fa-bell',
+    ],
+    'courses' => [
+        'label' => 'Manage courses',
+        'url' => '/admin/manage-courses',
+        'icon' => 'fa-book-open',
+    ],
     'content' => [
         'label' => 'Manage content',
         'url' => '/admin/manage-content',

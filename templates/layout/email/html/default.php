@@ -18,6 +18,16 @@
 <html>
 <head>
     <title><?= $this->fetch('title') ?></title>
+    <style>
+        .email-signature img {
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
+        .email-signature table {
+            max-width: 100% !important;
+        }
+    </style>
 </head>
 <body>
     <?= $this->fetch('content') ?>

@@ -12,7 +12,6 @@
     color: #26383f;
 }
 
-
 /* =========================================================
    PAGE CARDS
 ========================================================= */
@@ -27,8 +26,7 @@
 
     background: #fff;
 
-    box-shadow:
-        0 5px 20px rgba(31, 55, 72, 0.06);
+    box-shadow: 0 5px 20px rgba(31, 55, 72, 0.06);
 }
 
 .quiz-header > p:first-child,
@@ -37,7 +35,7 @@
 
     color: var(--teal);
 
-    font-size: 0.72rem;
+    font-size: var(--font-size-sm);
     font-weight: 800;
 
     text-transform: uppercase;
@@ -50,7 +48,6 @@
 
     line-height: 1.65;
 }
-
 
 /* =========================================================
    QUIZ TITLE CARD
@@ -69,8 +66,7 @@
 
     background: #fff;
 
-    box-shadow:
-        0 5px 20px rgba(31, 55, 72, 0.06);
+    box-shadow: 0 5px 20px rgba(31, 55, 72, 0.06);
 }
 
 .quiz-header > p:first-child {
@@ -80,7 +76,7 @@
     background: transparent;
     color: var(--teal);
 
-    font-size: 0.72rem;
+    font-size: var(--font-size-sm);
     font-weight: 800;
 
     text-transform: uppercase;
@@ -100,7 +96,6 @@
 
     letter-spacing: -0.035em;
 }
-
 
 /* =========================================================
    QUIZ TITLE SUMMARY
@@ -143,10 +138,9 @@
 .quiz-result-summary-item span {
     color: #78898f;
 
-    font-size: 0.72rem;
+    font-size: var(--font-size-sm);
     font-weight: 650;
 }
-
 
 /* =========================================================
    QUIZ QUESTIONS
@@ -162,16 +156,14 @@
     border-left: 4px solid var(--teal);
     border-radius: 16px;
 
-    background:
-        linear-gradient(
-            105deg,
-            rgba(226, 247, 248, 0.75) 0%,
-            rgba(240, 250, 251, 0.45) 18%,
-            #fff 42%
-        );
+    background: linear-gradient(
+        105deg,
+        rgba(226, 247, 248, 0.75) 0%,
+        rgba(240, 250, 251, 0.45) 18%,
+        #fff 42%
+    );
 
-    box-shadow:
-        0 4px 16px rgba(31, 55, 72, 0.06);
+    box-shadow: 0 4px 16px rgba(31, 55, 72, 0.06);
 }
 
 .quiz-question legend {
@@ -214,11 +206,10 @@
     background: #def5f6;
     color: #147e87;
 
-    font-size: 0.75rem;
+    font-size: var(--font-size-sm);
     font-weight: 800;
     line-height: 1;
 }
-
 
 /* =========================================================
    QUIZ OPTIONS
@@ -281,15 +272,13 @@
     background: #e7f8f9;
     color: #176f77;
 
-    box-shadow:
-        0 0 0 2px rgba(25, 190, 207, 0.1);
+    box-shadow: 0 0 0 2px rgba(25, 190, 207, 0.1);
 }
 
 .quiz-option label:has(input:focus-visible) {
     outline: 3px solid rgba(25, 190, 207, 0.22);
     outline-offset: 2px;
 }
-
 
 /* =========================================================
    RESULT HEADER
@@ -338,6 +327,22 @@
     line-height: 1;
 }
 
+.recommendation-quiz-result-page {
+    margin-top: var(--spacing-4xl);
+    margin-bottom: var(--spacing-8xl);
+}
+
+.recommendation-quiz-result-page header {
+    display: flex;
+}
+
+.recommendation-quiz-result-header-copy {
+    margin-right: var(--spacing-4xl);
+}
+
+.recommendation-quiz-result-actions a {
+    width: max-content;
+}
 
 /* =========================================================
    RESULT ANSWER LIST
@@ -375,24 +380,14 @@
     border-color: #a9d9c5;
     border-left-color: #47a77e;
 
-    background:
-        linear-gradient(
-            90deg,
-            rgba(232, 248, 241, 0.65),
-            #fff 25%
-        );
+    background: linear-gradient(90deg, rgba(232, 248, 241, 0.65), #fff 25%);
 }
 
 .quiz-result-answer.is-incorrect {
     border-color: #edcece;
     border-left-color: #d26d6d;
 
-    background:
-        linear-gradient(
-            90deg,
-            rgba(255, 240, 240, 0.7),
-            #fff 25%
-        );
+    background: linear-gradient(90deg, rgba(255, 240, 240, 0.7), #fff 25%);
 }
 
 .quiz-result-question-title {
@@ -409,18 +404,15 @@
     line-height: 1.45;
 }
 
-.quiz-result-answer.is-correct
-.quiz-result-question-number {
+.quiz-result-answer.is-correct .quiz-result-question-number {
     background: #e1f4eb;
     color: #328064;
 }
 
-.quiz-result-answer.is-incorrect
-.quiz-result-question-number {
+.quiz-result-answer.is-incorrect .quiz-result-question-number {
     background: #fbe7e7;
     color: #b84f4f;
 }
-
 
 /* =========================================================
    RESULT OPTIONS
@@ -465,10 +457,9 @@
 .quiz-result-option-status {
     flex: 0 0 auto;
 
-    font-size: 0.72rem;
+    font-size: var(--font-size-sm);
     font-weight: 800;
 }
-
 
 /* =========================================================
    RESULT EXPLANATION
@@ -484,14 +475,13 @@
     background: #fff9df !important;
     color: #665b30 !important;
 
-    font-size: 0.86rem;
+    font-size: var(--font-size-sm);
     line-height: 1.6;
 }
 
 .quiz-result-feedback strong {
     color: #7a6822;
 }
-
 
 /* =========================================================
    ACTIONS
@@ -522,7 +512,6 @@
     border: 1px solid transparent;
     border-radius: 11px;
 
-    font-size: 0.86rem;
     font-weight: 750;
 
     text-decoration: none;
@@ -547,8 +536,7 @@
     background: var(--teal);
     color: #fff;
 
-    box-shadow:
-        0 5px 14px rgba(25, 190, 207, 0.18);
+    box-shadow: 0 5px 14px rgba(25, 190, 207, 0.18);
 }
 
 .quiz-actions .button-secondary,
@@ -558,7 +546,6 @@
     background: #fff;
     color: #61747b;
 }
-
 
 /* =========================================================
    MOBILE
@@ -618,5 +605,16 @@
     .quiz-actions .button,
     .quiz-result-actions .button {
         width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .recommendation-quiz-result-page header {
+        display: block;
+    }
+
+    .recommendation-quiz-result-actions a {
+        width: 100%;
+        margin-top: 1rem;
     }
 }

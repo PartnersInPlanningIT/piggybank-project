@@ -7,11 +7,7 @@
  * @var string $original_message
  */
 
-$contentLines = explode("\n", (string)$original_message);
-$body = '';
-foreach ($contentLines as $line) {
-    $body .= '<p>' . h($line) . '</p>';
-}
+$messageLines = preg_split('/\R/u', (string)$original_message) ?: [];
 ?>
 
 <!doctype html>
@@ -392,10 +388,11 @@ foreach ($contentLines as $line) {
                                             <p>Hi <?= h($full_name) ?>,</p>
                                             <p>Thank you for contacting The Piggy Bank Project about <strong><?= h($subject) ?></strong>.</p>
                                             <p><strong>Here is your enquiry for reference:</strong></p>
-                                            <p><?= $body ?></p>
+                                            <?php foreach ($messageLines as $line) : ?>
+                                                <p><?= h($line) ?></p>
+                                            <?php endforeach; ?>
                                             <p>We appreciate your patience, and aim to answer your enquiry within the next 2 business days.</p>
                                             <p>Kind regards,<br>Piggy Bank Project Support</p>
-                                            <!-- TODO: Add any additional information or links as needed -->
                                         </td>
                                     </tr>
                                 </table>
@@ -411,8 +408,7 @@ foreach ($contentLines as $line) {
                         <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                             <tr>
                                 <td class="content-block">
-                                    <span class="apple-link">Copyright <?= date("Y") ?> Piggy Bank Project. All rights reserved. </span>
-                                    <!-- <br> Don't like these emails? <a href="#">Unsubscribe</a>. -->
+                                    <span class="apple-link">Copyright <?= date('Y') ?> Piggy Bank Project. All rights reserved. </span>
                                 </td>
                             </tr>
                         </table>

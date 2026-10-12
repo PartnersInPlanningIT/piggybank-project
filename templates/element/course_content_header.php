@@ -33,9 +33,17 @@
             aria-hidden="true"
         ></span>
 
-        <span class="course-header-breadcrumb">
-            Courses
-        </span>
+        <?= $this->Html->link(
+                'Courses',
+                [
+                    'controller' => 'Courses',
+                    'action' => 'index',
+                ],
+                [
+                    'class' => 'course-sidebar-back',
+                    'style' => 'margin: 0;',
+                ]
+            ) ?>
 
         <span
             class="course-header-chevron"
@@ -51,6 +59,9 @@
     </div>
 
     <div class="course-header-progress">
+        <?php if ((string)$this->Identity->get('role') === 'learner') : ?>
+            <?= $this->element('notification_bell') ?>
+        <?php endif; ?>
 
         <progress
             class="course-progress-bar"

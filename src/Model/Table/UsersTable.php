@@ -36,8 +36,20 @@ class UsersTable extends Table
         $this->addBehavior('Timestamp');
 
         $this->hasMany('Enrolments', [
-            'dependent' => true,
+            'dependent' => false,
             'foreignKey' => 'user_id',
+        ]);
+
+        $this->hasMany('Enquiries', [
+            'dependent' => true,
+            'cascadeCallbacks' => false,
+            'foreignKey' => 'user_id',
+        ]);
+
+        $this->belongsTo('ProfilePhotoFiles', [
+            'className' => 'StoredFiles',
+            'foreignKey' => 'profile_photo_file_id',
+            'joinType' => 'LEFT',
         ]);
     }
 
@@ -62,17 +74,33 @@ class UsersTable extends Table
             ->notEmptyString('last_name');
 
         $validator
+            ->scalar('display_name')
+            ->maxLength('display_name', 128)
+            ->allowEmptyString('display_name');
+
+        $validator
             ->email('email')
             ->maxLength('email', 254)
             ->requirePresence('email', 'create')
             ->notEmptyString('email');
 
         $validator
+            ->scalar('phone')
+            ->allowEmptyString('phone')
+            ->maxLength('phone', 32)
+            ->add('phone', 'validCharacters', [
+                'rule' => static function ($value): bool {
+                    return preg_match('/^[0-9+().\s-]+$/', (string)$value) === 1;
+                },
+                'message' => 'Phone number contains invalid characters',
+            ]);
+
+        $validator
             ->scalar('password')
             ->minLength(
                 'password',
                 8,
-                'Password must be at least 8 characters long'
+                'Password must be at least 8 characters long',
             )
             ->maxLength('password', 255)
             ->requirePresence('password', 'create')
@@ -129,7 +157,7 @@ class UsersTable extends Table
             ->minLength(
                 'password',
                 8,
-                'Password must be at least 8 characters long'
+                'Password must be at least 8 characters long',
             )
             ->maxLength('password', 255)
             ->requirePresence('password', 'create')

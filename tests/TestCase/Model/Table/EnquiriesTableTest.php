@@ -26,7 +26,6 @@ class EnquiriesTableTest extends TestCase
     protected array $fixtures = [
         'app.Enquiries',
         'app.Users',
-        'app.AssignedAdmins',
     ];
 
     /**
@@ -61,7 +60,26 @@ class EnquiriesTableTest extends TestCase
      */
     public function testValidationDefault(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $valid = $this->Enquiries->newEntity([
+            'full_name' => 'Jordan Sender',
+            'email' => 'jordan@example.com',
+            'subject' => 'Course access',
+            'message' => 'Could you help me access the budgeting course?',
+            'status' => 'new',
+        ]);
+
+        $this->assertFalse($valid->hasErrors());
+
+        $invalid = $this->Enquiries->newEntity([
+            'full_name' => 'Jordan Sender',
+            'email' => 'not-an-email',
+            'subject' => 'Course access',
+            'message' => 'Could you help?',
+            'status' => 'unexpected',
+        ]);
+
+        $this->assertArrayHasKey('email', $invalid->getErrors());
+        $this->assertArrayHasKey('status', $invalid->getErrors());
     }
 
     /**
@@ -72,6 +90,16 @@ class EnquiriesTableTest extends TestCase
      */
     public function testBuildRules(): void
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $enquiry = $this->Enquiries->newEntity([
+            'user_id' => '99999999-9999-4999-8999-999999999999',
+            'full_name' => 'Jordan Sender',
+            'email' => 'jordan@example.com',
+            'subject' => 'Course access',
+            'message' => 'Could you help?',
+            'status' => 'new',
+        ]);
+
+        $this->assertFalse($this->Enquiries->save($enquiry));
+        $this->assertArrayHasKey('user_id', $enquiry->getErrors());
     }
 }

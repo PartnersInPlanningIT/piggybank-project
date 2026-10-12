@@ -1,5 +1,21 @@
 # team151-app_fit3048
 
+## Database setup
+
+Use `config/schema/piggy_bank_project.sql` as the single application schema and `piggy_bank_project` as the database name
+in `config/app_local.php` (or `DATABASE_URL`). The duplicate legacy schema files have been retired.
+
+The SQL file includes all 20 application migrations, including
+notification tables, email preferences, lesson resume bookmarks, private feedback replies, the email signature and certificate template. Its migration
+ledger records those versions as applied, so importing it gives a current schema immediately.
+
+For a fresh local database, run `composer run-schema`. This imports the complete schema, checks for any newer
+migrations, imports `config/schema/sample-data.sql` into the same database, and runs the application seeds.
+The sample-data file contains optional demo records; it is not a separate database schema.
+
+For an existing database, run `php bin/cake.php migrations migrate` only. Do not re-import the fresh-install
+schema or demo data over an existing database. Notification email setup is documented in `docs/notifications.md`.
+
 ## Getting started
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.

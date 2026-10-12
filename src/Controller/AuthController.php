@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
@@ -7,6 +8,7 @@ use App\Authenticator\CaptchaFormAuthenticator;
 use App\Model\Entity\User;
 use App\Model\Table\UsersTable;
 use App\Security\NumericCaptcha;
+use App\Service\EmailSignatureService;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
 use Cake\Mailer\Mailer;
@@ -170,7 +172,7 @@ class AuthController extends AppController
 
                     $user->set(
                         'nonce_expiry',
-                        DateTime::now()->addDays(7)
+                        DateTime::now()->addHours(1),
                     );
 
                     if ($this->Users->save($user)) {
@@ -193,10 +195,13 @@ class AuthController extends AppController
                             ->viewBuilder()
                             ->setTemplate('reset_password');
 
+                        $emailSignature = (new EmailSignatureService())->getEmailSignature();
                         $mailer->setViewVars([
                             'resetUrl' => $resetUrl,
                             'firstName' => $user->first_name,
                             'lastName' => $user->last_name,
+                            'signatureHtml' => $emailSignature['html'],
+                            'signatureText' => $emailSignature['text'],
                         ]);
 
                         $mailer->deliver();
@@ -210,7 +215,7 @@ class AuthController extends AppController
             } catch (Throwable $exception) {
                 $this->log(
                     'Unable to process a password reset request: ' .
-                    $exception->getMessage(),
+                        $exception->getMessage(),
                     'error'
                 );
             }
@@ -222,7 +227,7 @@ class AuthController extends AppController
          */
         $this->Flash->success(
             'Please check your inbox (or spam folder) for an email regarding ' .
-            'how to reset your account password.'
+                'how to reset your account password.'
         );
 
         return $this->redirect([
@@ -321,9 +326,22 @@ class AuthController extends AppController
                         $this->Authentication->logout();
                     }
 
+                    try {
+                        $this->sendPasswordChangedEmail($user);
+                    } catch (Throwable $exception) {
+                        $this->log(
+                            'Password reset, but its confirmation email could not be sent: ' .
+                                $exception->getMessage(),
+                            'error',
+                        );
+                        $this->Flash->warning(
+                            'Your password was reset, but the confirmation email could not be sent.',
+                        );
+                    }
+
                     $this->Flash->success(
                         'Your password has been successfully reset. ' .
-                        'Please log in with your new password.'
+                            'Please log in with your new password.'
                     );
 
                     return $this->redirect([
@@ -340,6 +358,37 @@ class AuthController extends AppController
         $this->set(compact('user'));
 
         return null;
+    }
+
+    /**
+     * Send the account owner a password-change confirmation.
+     *
+     * @param \App\Model\Entity\User $user Updated user.
+     * @return void
+     */
+    private function sendPasswordChangedEmail(User $user): void
+    {
+        $emailSignature = (new EmailSignatureService())->getEmailSignature();
+        $mailer = new Mailer('default');
+
+        $mailer
+            ->setEmailFormat('both')
+            ->setTo($user->email)
+            ->setFrom(['admin@u26s1151.iedev.org' => 'Piggy Bank Project Support']) // TODO - use config value
+            ->setSubject('Your account password was changed');
+
+        $mailer
+            ->viewBuilder()
+            ->setTemplate('password_changed');
+
+        $mailer->setViewVars([
+            'firstName' => (string)$user->first_name,
+            'displayName' => (string)($user->display_name ?? ''),
+            'signatureHtml' => $emailSignature['html'],
+            'signatureText' => $emailSignature['text'],
+        ]);
+
+        $mailer->deliver();
     }
 
     /**

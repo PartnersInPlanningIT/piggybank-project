@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace ContentBlocks\Controller;
 
 use App\Controller\AppController;
+use App\Service\ImageStorageService;
 use Authorization\AuthorizationService;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
-use Cake\Log\Log;
-use Psr\Http\Message\UploadedFileInterface;
-use Cake\I18n\DateTime;
 use Cake\Http\Response;
-use Cake\I18n\FrozenTime;
+use Cake\I18n\DateTime;
+use Cake\Log\Log;
 use Cake\Mailer\Mailer;
 use HTMLPurifier;
 use HTMLPurifier_Config;
+use Psr\Http\Message\UploadedFileInterface;
+use RuntimeException;
 
 /**
  * ContentBlocks Controller
@@ -77,6 +78,20 @@ class ContentBlocksController extends AppController
 
         $this->set(compact('educationalResources'));
 
+        $emailContent = $this->ContentBlocks->find()
+            ->where(['parent' => 'Email Content'])
+            ->orderByAsc('id')
+            ->all();
+
+        $this->set(compact('emailContent'));
+
+        $certificateTemplate = $this->ContentBlocks->find()
+            ->select(['id', 'label', 'description', 'modified'])
+            ->where(['slug' => \App\Service\CertificateTemplateService::SLUG])
+            ->first();
+
+        $this->set(compact('certificateTemplate'));
+
         $globalWebsiteContent = $this->ContentBlocks->find()
             ->where(['parent' => 'Global Website Content'])
             ->orderByAsc('id')
@@ -103,24 +118,52 @@ class ContentBlocksController extends AppController
 
         $contentBlock = $this->ContentBlocks->get($id, contain: []);
 
+        if ($contentBlock->slug === \App\Service\CertificateTemplateService::SLUG) {
+            return $this->redirect('/admin/manage-content/certificate-template');
+        }
+
         if ($this->request->is(['patch', 'post', 'put'])) {
+            $oldImageFileId = $contentBlock->image_file_id !== null
+                ? (int)$contentBlock->image_file_id
+                : null;
+            $newImageFileId = null;
+            $imageStorage = new ImageStorageService();
+
             if ($contentBlock->type === 'image') {
-
                 $file = $this->request->getUploadedFile('value');
-                $uploadedPath = $this->uploadFile($file, $contentBlock->slug);
 
-                if (!$uploadedPath) {
-                    $this->Flash->error('Your image could not be uploaded. Please try again, or select a different image.');
-                    return $this->redirect(['action' => 'edit', $id]);
+                if ($file instanceof UploadedFileInterface && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+                    try {
+                        $storedFile = $imageStorage->storeCmsImage($file);
+                        $newImageFileId = (int)$storedFile->id;
+                        $contentBlock->set('image_file_id', $newImageFileId);
+                        $contentBlock->set('value', '/media/cms/' . $newImageFileId);
+                    } catch (RuntimeException $exception) {
+                        $this->Flash->error($exception->getMessage());
+
+                        return $this->redirect(['action' => 'edit', $id]);
+                    }
+                }
+            } elseif ($contentBlock->type === 'text') {
+                $value = (string)$this->request->getData('value');
+
+                if ($contentBlock->slug === 'footer-email-address') {
+                    $value = trim(html_entity_decode(
+                        $value,
+                        ENT_QUOTES | ENT_HTML5,
+                        'UTF-8',
+                    ));
+
+                    if (filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
+                        $contentBlock->setError('value', 'Please enter a valid email address.');
+                    }
                 }
 
-                $contentBlock->value = $uploadedPath;
-            } else if ($contentBlock->type === 'text') {
-                $contentBlock->value = htmlentities($this->request->getData('value'));
-            } else if ($contentBlock->type === 'html') {
+                $contentBlock->value = htmlentities($value);
+            } elseif ($contentBlock->type === 'html') {
                 // Sanitize the input to make it safe from XSS vulnerabilities.
-                $config = \HTMLPurifier_Config::createDefault();
-                $purifier = new \HTMLPurifier($config);
+                $config = HTMLPurifier_Config::createDefault();
+                $purifier = new HTMLPurifier($config);
                 $html = $purifier->purify($this->request->getData('value'));
                 $contentBlock->value = $html;
             }
@@ -131,14 +174,26 @@ class ContentBlocksController extends AppController
 
 
             // Update previous_value when value field has been updated
-            if ($contentBlock->isDirty('value'))
+            if ($contentBlock->type === 'image') {
+                $contentBlock->previous_value = null;
+            } elseif ($contentBlock->isDirty('value')) {
                 $contentBlock->previous_value = $contentBlock->getOriginal('value');
+            }
 
             if ($this->ContentBlocks->save($contentBlock)) {
+                if ($newImageFileId !== null) {
+                    $imageStorage->delete($oldImageFileId);
+                }
+
                 $this->Flash->success(__('The content block has been saved.'));
 
                 return $this->redirect(['action' => 'index']);
             }
+
+            if ($newImageFileId !== null) {
+                $imageStorage->delete($newImageFileId);
+            }
+
             $this->Flash->error(__('The content block could not be saved. Please, try again.'));
         }
         $this->set(compact('contentBlock'));
@@ -161,64 +216,33 @@ class ContentBlocksController extends AppController
         }
 
         $file = $this->request->getUploadedFile('upload');
-        $uploadedPath = $this->uploadFile($file, 'editor');
-
-        if (!$uploadedPath) {
+        if (!$file instanceof UploadedFileInterface || $file->getError() === UPLOAD_ERR_NO_FILE) {
             return $this->response
                 ->withType('application/json')
                 ->withStringBody(json_encode([
                     'error' => [
-                        'message' => 'Your image could not be uploaded. Please try again, or select a different image.',
+                        'message' =>
+                            'Please upload a valid PNG or JPEG image. ' .
+                            'Other file formats are not supported.',
                     ]
+                ]));
+        }
+
+        try {
+            $storedFile = (new ImageStorageService())->storeCmsImage($file);
+        } catch (RuntimeException $exception) {
+            return $this->response
+                ->withType('application/json')
+                ->withStringBody(json_encode([
+                    'error' => ['message' => $exception->getMessage()],
                 ]));
         }
 
         return $this->response
             ->withType('application/json')
             ->withStringBody(json_encode([
-                'url' => $uploadedPath,
+                'url' => '/media/cms/' . $storedFile->id,
             ]));
-    }
-
-    private function uploadFile(UploadedFileInterface $file, ?string $filenamePrefix = null)
-    {
-
-
-        $redirect = $this->requireRole('admin');
-        if ($redirect !== null) {
-            return $redirect;
-        }
-
-        if ($file->getError() !== 0) {
-
-            if ($file->getError() == 1) {
-                $this->Flash->error(__('The file you uploaded is too big'));
-            }
-
-            return false;
-        }
-
-        $prefix = $filenamePrefix ? $filenamePrefix . '.' : '';
-
-        // Don't use the filename from the end user. It could include unsafe characters such as '../../../../etc/passwd'.
-        // But we still want the extension from the client - so lets make that super safe by excluding everything except
-        // alphanumeric characters.
-        $extension = preg_replace(
-            "/[^a-z0-9]/",
-            '',
-            strtolower((new \SplFileInfo($file->getClientFilename()))->getExtension())
-        );
-
-        $newFilename =  $prefix . md5(random_bytes(10)) . '.' . $extension;
-
-        $destDir = new \SplFileInfo(WWW_ROOT . 'content-blocks' . DIRECTORY_SEPARATOR . 'uploads');
-        if (!$destDir->isDir()) {
-            mkdir($destDir->getPathname(), 0777, true);
-        }
-
-        $file->moveTo($destDir->getPathname() . DIRECTORY_SEPARATOR . $newFilename);
-
-        return '/content-blocks/uploads/' . $newFilename;
     }
 
     /**
@@ -239,6 +263,10 @@ class ContentBlocksController extends AppController
 
         $this->request->allowMethod(['post', 'delete']);
         $contentBlock = $this->ContentBlocks->get($id);
+
+        if ($contentBlock->slug === \App\Service\CertificateTemplateService::SLUG) {
+            return $this->redirect('/admin/manage-content/certificate-template');
+        }
 
         // Restore previous_value to value, then clear the previous_value field
         $contentBlock->value = $contentBlock->previous_value;
@@ -285,8 +313,8 @@ class ContentBlocksController extends AppController
         if ($this->request->is(['patch', 'post', 'put'])) {
 
             // Sanitize the input to make it safe from XSS vulnerabilities.
-            $config = \HTMLPurifier_Config::createDefault();
-            $purifier = new \HTMLPurifier($config);
+            $config = HTMLPurifier_Config::createDefault();
+            $purifier = new HTMLPurifier($config);
             $html = $purifier->purify($this->request->getData('value'));
             $newContentBlock->value = $html;
             $newContentBlock->label = $this->request->getData('label');
@@ -345,8 +373,12 @@ class ContentBlocksController extends AppController
         $this->request->allowMethod(['post']);
 
         $contentBlock = $this->ContentBlocks->get($id);
+        $imageFileId = $contentBlock->image_file_id !== null
+            ? (int)$contentBlock->image_file_id
+            : null;
 
         if ($this->ContentBlocks->delete($contentBlock)) {
+            (new ImageStorageService())->delete($imageFileId);
             $this->Flash->success(__('Content deleted.'));
         } else {
             $this->Flash->error(__('Unable to delete this content.'));

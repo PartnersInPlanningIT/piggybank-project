@@ -17,8 +17,11 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\NotificationEmailService;
 use Cake\Controller\Controller;
+use Cake\Event\EventInterface;
 use Cake\Http\Response;
+use Throwable;
 
 /**
  * Application Controller
@@ -31,6 +34,38 @@ use Cake\Http\Response;
  */
 class AppController extends Controller
 {
+    /** Deliver committed outbox entries without failing the original request on SMTP errors. */
+    public function afterFilter(EventInterface $event): void
+    {
+        parent::afterFilter($event);
+        if (
+            $this->request->is('post') && $this->request->getAttribute('identity') &&
+            $this->response->getStatusCode() < 400
+        ) {
+            try {
+                (new NotificationEmailService())->deliverPending(10);
+            } catch (Throwable) {
+                // The durable outbox can be drained by the CLI worker if delivery is unavailable.
+                $this->log('Notification outbox could not be processed.', 'error');
+            }
+        }
+    }
+
+    /** Populate the shared learner bell for each rendered page. */
+    public function beforeRender(EventInterface $event): void
+    {
+        parent::beforeRender($event);
+        if ($this->hasRole('learner')) {
+            $recipients = $this->fetchTable('NotificationRecipients');
+            $userId = $this->request->getAttribute('identity')->getIdentifier();
+            $conditions = ['NotificationRecipients.user_id' => $userId, 'NotificationRecipients.read_at IS' => null];
+            $unreadCount = $recipients->find()->where($conditions)->where(['read_at IS' => null])->count();
+            $this->set('notificationUnreadCount', $unreadCount);
+            $this->set('recentNotifications', $recipients->find()->where($conditions)->contain(['Notifications'])
+                ->orderBy(['Notifications.created' => 'DESC', 'NotificationRecipients.id' => 'DESC'])->limit(5)->all());
+        }
+    }
+
     /**
      * Initialization hook method.
      *
@@ -75,6 +110,7 @@ class AppController extends Controller
             'phone' => (string)$identity->get('phone'),
             'status' => (string)$identity->get('status'),
             'avatar_path' => (string)$identity->get('avatar_path'),
+            'profile_photo_file_id' => $identity->get('profile_photo_file_id'),
         ];
     }
 
@@ -89,7 +125,7 @@ class AppController extends Controller
     /**
      * Check whether the authenticated user has one of the supplied roles.
      *
-     * @param string|array<string> $roles Allowed role or roles.
+     * @param array<string>|string $roles Allowed role or roles.
      */
     protected function hasRole(string|array $roles): bool
     {
@@ -125,7 +161,7 @@ class AppController extends Controller
     /**
      * Require authentication and one of the supplied roles.
      *
-     * @param string|array<string> $roles Allowed role or roles.
+     * @param array<string>|string $roles Allowed role or roles.
      */
     protected function requireRole(string|array $roles): ?Response
     {

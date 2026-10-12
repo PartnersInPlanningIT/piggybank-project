@@ -5,13 +5,10 @@
  * @var string $sender
  * @var string $subject
  * @var string $original_message
+ * @var string $dashboardUrl
  */
 
-$contentLines = explode("\n", (string)$original_message);
-$body = '';
-foreach ($contentLines as $line) {
-    $body .= '<p>' . h($line) . '</p>';
-}
+$messageLines = preg_split('/\R/u', (string)$original_message) ?: [];
 ?>
 
 <!doctype html>
@@ -391,11 +388,14 @@ foreach ($contentLines as $line) {
                                         <td>
                                             <p>Hi Administrator,</p>
                                             <p>You have received an enquiry from <strong><?= h($sender) ?></strong>.</p>
-                                            <p>Subject: <?= $subject ?></p>
-                                            <p><?= $body ?></p>
-                                            <p>Click the link below to view all enquiries in the Piggy Bank Project administrator dashboard: </p>
-                                            <a href="https://sem2-prod.u26s1151.iedev.org/admin/messages/">https://sem2-prod.u26s1151.iedev.org/admin/messages/</a>
-                                            <!-- TODO: Update link to the actual admin dashboard once it is implemented. -->
+                                            <p>Subject: <?= h($subject) ?></p>
+                                            <?php foreach ($messageLines as $line) : ?>
+                                                <p><?= h($line) ?></p>
+                                            <?php endforeach; ?>
+                                            <p>Click this link to view this enquiry in the Piggy Bank Project administrator dashboard:</p>
+                                            <a href="<?= h($dashboardUrl) ?>"><?= h($dashboardUrl) ?></a>
+                                            <br>
+                                            <p>Alternatively, you can reply directly to this email.</p>
                                             <br>
                                             <p>Kind regards,<br>Piggy Bank Project Support</p>
                                         </td>
@@ -413,7 +413,7 @@ foreach ($contentLines as $line) {
                         <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                             <tr>
                                 <td class="content-block">
-                                    <span class="apple-link">Copyright <?= date("Y") ?> Piggy Bank Project. All rights reserved. </span>
+                                    <span class="apple-link">Copyright <?= date('Y') ?> Piggy Bank Project. All rights reserved. </span>
                                 </td>
                             </tr>
                         </table>

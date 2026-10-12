@@ -9,7 +9,11 @@
     overflow: hidden;
     padding: var(--spacing-7xl) 0;
     background:
-        radial-gradient(circle at 85% 15%, var(--bg-teal-light), transparent 30%),
+        radial-gradient(
+            circle at 85% 15%,
+            var(--bg-teal-light),
+            transparent 30%
+        ),
         linear-gradient(180deg, var(--white) 0%, var(--bg-light) 100%);
 }
 
@@ -45,7 +49,7 @@
 .error-page-help {
     margin: var(--spacing-3xl) 0 0;
     color: var(--text-muted);
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
 }
 
 .error-page-visual {
@@ -85,7 +89,7 @@
 .error-page-card-label {
     position: relative;
     color: var(--teal-text);
-    font-size: 0.8125rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -116,7 +120,7 @@
     align-items: center;
     gap: var(--spacing-base);
     color: var(--text-muted);
-    font-size: 0.9375rem;
+    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 

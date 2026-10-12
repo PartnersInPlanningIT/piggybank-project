@@ -65,18 +65,14 @@ $tag = $this->request->getQuery('tag');
                             Start here
                         </span>
 
-                        <h3>
+                        <p class="course-hero-card-title">
                             Build your money confidence.
-                        </h3>
+                        </p>
 
                         <p>
                             Learn budgeting, saving, spending and more
                             through practical, easy-to-follow lessons.
                         </p>
-
-                        <div class="mini-progress">
-                            <span></span>
-                        </div>
 
                         <div class="mini-progress-label">
                             <span>Your learning journey</span>
