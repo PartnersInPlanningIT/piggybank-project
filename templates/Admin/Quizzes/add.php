@@ -36,4 +36,5 @@ $this->set('activeAdminNav', 'courses');
     'course' => $course,
     'quiz' => $quiz,
     'submitLabel' => 'Create quiz',
+    'publishDisabled' => true, // Disable status selection on quiz creation (must be draft initially) - quiz must have at least one question before it can be published
 ]) ?>

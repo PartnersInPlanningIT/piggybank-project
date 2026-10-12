@@ -1,6 +1,21 @@
-<?php $this->assign('title', 'Sent notification'); $this->Html->css('notifications', ['block' => true]); ?>
-<div class="notifications-workspace">
-    <p><?= $this->Html->link('← All notifications', ['action' => 'index']) ?></p>
+<?php
+$this->assign('title', 'Sent notification');
+$this->Html->css('notifications', ['block' => true]);
+
+$this->set('activeNav', 'admin');
+$this->set('activeAdminNav', 'notifications');
+
+?>
+
+<?= $this->Html->link(
+    '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>All notifications</span>',
+    '/admin/notifications',
+    [
+        'class' => 'enquiry-back-link',
+        'escape' => false,
+    ],
+) ?>
+
     <section class="notification-panel">
         <p class="notification-eyebrow">SENT <?= h($notification->created->format('d M Y, H:i')) ?></p>
         <h1><?= h($notification->title) ?></h1>
@@ -15,4 +30,3 @@
         <?php endforeach; ?>
         <?= $this->element('notification_pagination') ?>
     </section>
-</div>

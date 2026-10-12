@@ -36,4 +36,5 @@ $this->set('activeAdminNav', 'courses');
     'course' => $course,
     'quiz' => $quiz,
     'submitLabel' => 'Save changes',
+    'publishDisabled' => false, // Enable status selection on quiz edit
 ]) ?>

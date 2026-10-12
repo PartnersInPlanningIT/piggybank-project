@@ -15,6 +15,7 @@ class NotificationsController extends AppController
     {
         $this->request->allowMethod(['get', 'post']);
         $this->set('activeAdminNav', 'notifications');
+        $this->viewBuilder()->setLayout('admin');
         $draft = $this->request->getSession()->read('NotificationDraft');
         // Audience selections are form fields, not columns in the notifications table.
         $formData = $this->fetchTable('Notifications')->newEmptyEntity();

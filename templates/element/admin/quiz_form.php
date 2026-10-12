@@ -4,7 +4,10 @@
  * @var \App\Model\Entity\Course $course
  * @var \App\Model\Entity\Quiz $quiz
  * @var string $submitLabel
+ * @var bool $publishDisabled
  */
+
+
 ?>
 
 <?= $this->Form->create($quiz, [
@@ -70,7 +73,8 @@
 
                 <div class="course-management-field">
                     <?= $this->Form->control('status', [
-                        'label' => 'Quiz status',
+                        'label' => $publishDisabled ? 'Quiz status <br> <span class="form-text text-muted">Quizzes must be in draft status until they have at least one quiz question.</span>' : 'Quiz status',
+                        'escape' => false,
                         'class' => 'form-select',
                         'options' => [
                             'draft' => 'Draft',
@@ -78,6 +82,7 @@
                             'archived' => 'Archived',
                         ],
                         'required' => true,
+                        'disabled' => $publishDisabled,
                     ]) ?>
                 </div>
             </div>

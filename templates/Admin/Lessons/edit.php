@@ -17,11 +17,12 @@ $blocks = $lesson->lesson_blocks ?? [];
 <header class="admin-page-heading">
     <div class="admin-page-heading-copy">
         <?= $this->Html->link(
-            '← Manage lessons',
+            '← Manage course',
             [
                 'prefix' => 'Admin',
-                'controller' => 'Lessons',
-                'action' => 'index',
+                'controller' => 'Courses',
+                'action' => 'view',
+                '#' => 'course-lessons',
                 $course->id,
             ],
             [
@@ -52,7 +53,7 @@ $blocks = $lesson->lesson_blocks ?? [];
     'submitLabel' => 'Save changes',
 ]) ?>
 
-<section class="admin-panel course-management-section">
+<section class="admin-panel course-management-section" id="lesson-content-blocks">
     <div class="admin-panel-header">
         <div>
             <h2 class="admin-panel-title">Content blocks</h2>
@@ -69,24 +70,6 @@ $blocks = $lesson->lesson_blocks ?? [];
             </span>
 
             <?= $this->Html->link(
-                '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
-                '<span>Edit</span>',
-                [
-                    'prefix' => 'Admin',
-                    'controller' => 'LessonBlocks',
-                    'action' => 'index',
-                    $course->id,
-                    $lesson->id,
-                ],
-                [
-                    'class' =>
-                        'btn btn-sm btn-outline-primary ' .
-                        'course-management-edit-button',
-                    'escape' => false,
-                ]
-            ) ?>
-
-            <?= $this->Html->link(
             '<i class="fa-solid fa-plus" aria-hidden="true"></i>' .
                 '<span>Add content block</span>',
             [
@@ -97,7 +80,7 @@ $blocks = $lesson->lesson_blocks ?? [];
                 $lesson->id,
             ],
             [
-                'class' => 'btn btn-sm btn-primary',
+                'class' => 'btn btn-sm btn-secondary',
                 'escape' => false,
             ]
         ) ?>
@@ -108,36 +91,76 @@ $blocks = $lesson->lesson_blocks ?? [];
         <div class="admin-empty-state">
             <i class="fa-solid fa-cubes" aria-hidden="true"></i>
             <strong>No content blocks yet</strong>
-            <p>Add content to build the learner lesson page.</p>
+            <p>Add the first block to begin writing this lesson.</p>
         </div>
     <?php else: ?>
         <div class="admin-panel-body">
-            <ol class="course-management-question-preview">
+            <ol class="course-management-lesson-list">
                 <?php foreach ($blocks as $block): ?>
-                    <?php
-                    $blockType = ucwords(str_replace(
-                        '_',
-                        ' ',
-                        (string)$block->block_type
-                    ));
+                    <li class="course-management-lesson-card">
+                        <span class="course-management-order">
+                            <?= h((string)$block->display_order) ?>
+                        </span>
 
-                    $blockTitle = trim((string)$block->title);
+                        <div class="course-management-lesson-copy">
+                            <div class="course-management-lesson-heading">
+                                <h3>
+                                    <?= h(
+                                        $block->title ?: ($blockTypes[$block->block_type] ??
+                                                ucfirst($block->block_type))
+                                    ) ?>
+                                </h3>
 
-                    if ($blockTitle === '') {
-                        $blockTitle = $blockType . ' block';
-                    }
-                    ?>
+                                <span class="admin-status">
+                                    <?= h(
+                                        $blockTypes[$block->block_type] ??
+                                            $block->block_type
+                                    ) ?>
+                                </span>
+                            </div>
 
-                    <li>
-                    <span class="course-management-order">
-                        <?= h((string)$block->display_order) ?>
-                    </span>
+                            <div class="course-management-item-actions">
+                                <?= $this->Html->link(
+                                    '<i class="fa-solid fa-pen" aria-hidden="true"></i>' .
+                                        '<span>Edit</span>',
+                                    [
+                                        'prefix' => 'Admin',
+                                        'controller' => 'LessonBlocks',
+                                        'action' => 'edit',
+                                        $course->id,
+                                        $lesson->id,
+                                        $block->id,
+                                    ],
+                                    [
+                                        'class' =>
+                                        'btn btn-sm btn-outline-primary ' .
+                                            'course-management-edit-button',
+                                        'escape' => false,
+                                    ]
+                                ) ?>
 
-                        <span class="course-management-preview-copy">
-                        <strong><?= h($blockTitle) ?></strong>
-
-                        <small><?= h($blockType) ?></small>
-                    </span>
+                                <?= $this->Form->postLink(
+                                    '<i class="fa-solid fa-trash" aria-hidden="true"></i><span>Delete</span>',
+                                    [
+                                        'prefix' => 'Admin',
+                                        'controller' => 'LessonBlocks',
+                                        'action' => 'delete',
+                                        $course->id,
+                                        $lesson->id,
+                                        $block->id,
+                                    ],
+                                    [
+                                        'class' =>
+                                        'btn btn-sm ' .
+                                            'btn-outline-danger',
+                                        'confirm' =>
+                                        'Delete this content block? ' .
+                                            'This cannot be undone.',
+                                            'escape' => false,
+                                    ]
+                                ) ?>
+                            </div>
+                        </div>
                     </li>
                 <?php endforeach; ?>
             </ol>

@@ -15,11 +15,12 @@ $this->set('activeAdminNav', 'courses');
     <header class="admin-page-heading">
         <div class="admin-page-heading-copy">
             <?= $this->Html->link(
-                '← Manage lessons',
+                '← Manage course',
                 [
                     'prefix' => 'Admin',
-                    'controller' => 'Lessons',
-                    'action' => 'index',
+                    'controller' => 'Courses',
+                    'action' => 'view',
+                    '#' => 'course-lessons',
                     $course->id,
                 ],
                 [

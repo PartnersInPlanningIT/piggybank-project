@@ -106,7 +106,7 @@ $this->set('activeAdminNav', 'courses');
                         'type' => 'textarea',
                         'class' => 'form-control',
                         'required' => true,
-                        'maxlength' => 500,
+                        'maxlength' => 100,
                         'rows' => 3,
                         'placeholder' =>
                             'Briefly explain what learners will gain.',
@@ -128,17 +128,15 @@ $this->set('activeAdminNav', 'courses');
 
                 <div class="course-management-field">
                     <?= $this->Form->control('status', [
-                        'label' => 'Course status',
+                        'label' => 'Course status <br> <span class="form-text text-muted">Courses must be in draft status until they have at least one lesson and one quiz question.</span>',
+                        'escape' => false,
                         'class' => 'form-select',
                         'options' => [
-                            'draft' => 'Draft',
-                            'published' => 'Published',
-                            'archived' => 'Archived',
+                            'draft' => 'Draft', // Limits status selection on course creation (must be draft initially) - course must have at least one published lesson and one published quiz question before it can be published
                         ],
                         'required' => true,
                         'help' =>
-                            'Draft courses are being prepared. Archived ' .
-                            'courses are no longer available.',
+                            'Courses must be in draft status until they have at least one published lesson and one published quiz question.',
                     ]) ?>
                 </div>
 

@@ -18,11 +18,11 @@ $this->set('activeAdminNav', 'courses');
     <header class="admin-page-heading">
         <div class="admin-page-heading-copy">
             <?= $this->Html->link(
-                '← Manage content blocks',
+                '← Manage lesson',
                 [
                     'prefix' => 'Admin',
-                    'controller' => 'LessonBlocks',
-                    'action' => 'index',
+                    'controller' => 'Lessons',
+                    'action' => 'edit',
                     $course->id,
                     $lesson->id,
                 ],
@@ -33,7 +33,7 @@ $this->set('activeAdminNav', 'courses');
 
             <span class="admin-page-eyebrow">
             <i class="fa-solid fa-plus" aria-hidden="true"></i>
-            <?= h($lesson->title) ?>
+            <?= h($course->title) ?> - <?= h($lesson->title) ?>
         </span>
 
             <h1 class="admin-page-title">

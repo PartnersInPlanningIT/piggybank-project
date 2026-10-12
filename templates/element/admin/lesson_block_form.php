@@ -269,8 +269,9 @@ $errors = $block->getErrors();
             'Cancel',
             [
                 'prefix' => 'Admin',
-                'controller' => 'LessonBlocks',
-                'action' => 'index',
+                'controller' => 'Lessons',
+                'action' => 'edit',
+                '#' => 'lesson-content-blocks',
                 $course->id,
                 $lesson->id,
             ],

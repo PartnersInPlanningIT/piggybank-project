@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var iterable<\ContentBlocks\Model\Entity\ContentBlock> $educationalResources
@@ -28,24 +29,47 @@ $contentSections = [
 ];
 ?>
 
-<div class="container-lg section-padding">
-    <h1 class="admin-header">Manage Content</h1>
-    <p class="text-muted admin-subtitle">
-        Adjust certificate wording, reusable email content and global website content from one place.
-    </p>
+<header class="admin-page-heading">
+    <div class="admin-page-heading-copy">
+        <span class="admin-page-eyebrow">
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+            Content management
+        </span>
 
-    <?php foreach ($contentSections as $section) : ?>
-        <section class="content-management-section">
-            <h2 class="admin-header admin-header-sm"><?= h($section['title']) ?></h2>
-            <p class="text-muted"><?= h($section['description']) ?></p>
+        <h1 class="admin-page-title">
+            Manage content
+        </h1>
 
-            <table class="admin-table">
+        <p class="admin-page-description">
+            Adjust certificate wording, reusable email content and global website content from one place.
+        </p>
+    </div>
+</header>
+
+
+<?php foreach ($contentSections as $section) : ?>
+    <section class="admin-panel" style="margin-bottom: 2rem;">
+
+        <div class="admin-panel-header">
+            <div>
+                <h2 class="admin-panel-title">
+                    <?= h($section['title']) ?>
+                </h2>
+
+                <p class="admin-panel-description">
+                    <?= h($section['description']) ?>
+                </p>
+            </div>
+        </div>
+
+        <div class="admin-table-scroll">
+            <table class="admin-data-table course-management-table">
                 <thead>
                     <tr>
-                        <th>Label</th>
-                        <th>Description</th>
-                        <th>Last edited</th>
-                        <th>Actions</th>
+                        <th style="width: 20%;">Label</th>
+                        <th style="width: 50%;">Description</th>
+                        <th style="width: 20%;">Last edited</th>
+                        <th style="width: 10%;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -55,8 +79,8 @@ $contentSections = [
                         <tr>
                             <td class="text-strong"><?= h($contentBlock?->label ?? 'Course completion certificate') ?></td>
                             <td><?= h(isset($section['editUrl'])
-                                ? 'Organisation name and approved wording displayed on certificates and PDF downloads.'
-                                : $contentBlock->description) ?></td>
+                                    ? 'Organisation name and approved wording displayed on certificates and PDF downloads.'
+                                    : $contentBlock->description) ?></td>
                             <td>
                                 <?= h($contentBlock?->modified?->i18nFormat(
                                     'dd/MM/yyyy HH:mm',
@@ -93,8 +117,8 @@ $contentSections = [
                     <?php endif; ?>
                 </tbody>
             </table>
-        </section>
-    <?php endforeach; ?>
-</div>
+        </div>
+    </section>
+<?php endforeach; ?>
 
 <!-- TODO: Fix styling of table (not enough padding, table border has disappeared - same for Edit page) -->

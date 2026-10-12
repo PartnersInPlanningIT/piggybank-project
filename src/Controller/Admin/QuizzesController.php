@@ -147,6 +147,19 @@ class QuizzesController extends AppController
 
             $quiz = $quizzesTable->patchEntity($quiz, $data);
 
+            if ($quiz->status === 'published') {
+                $publishedQuestionCount = $this->fetchTable('QuizQuestions')
+                        ->find()
+                        ->where(['quiz_id' => $quizId])
+                        ->count();
+
+                        if ($publishedQuestionCount < 1) {
+                    $quiz->setError('status', [
+                        'requirements' => 'A quiz must have at least one quiz question before it can be published.',
+                    ]);
+                }
+            }
+
             if ($quizzesTable->save($quiz)) {
                 $this->Flash->success(
                     __('The final quiz has been updated.')

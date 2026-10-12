@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Course $course
@@ -15,36 +16,36 @@ $this->set('activeNav', 'admin');
 $this->set('activeAdminNav', 'courses');
 ?>
 
-    <header class="admin-page-heading">
-        <div class="admin-page-heading-copy">
-            <?= $this->Html->link(
-                '← Manage content blocks',
-                [
-                    'prefix' => 'Admin',
-                    'controller' => 'LessonBlocks',
-                    'action' => 'index',
-                    $course->id,
-                    $lesson->id,
-                ],
-                [
-                    'class' => 'course-management-back-link',
-                ]
-            ) ?>
+<header class="admin-page-heading">
+    <div class="admin-page-heading-copy">
+        <?= $this->Html->link(
+            '← Manage lesson',
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Lessons',
+                'action' => 'edit',
+                $course->id,
+                $lesson->id,
+            ],
+            [
+                'class' => 'course-management-back-link',
+            ]
+        ) ?>
 
-            <span class="admin-page-eyebrow">
+        <span class="admin-page-eyebrow">
             <i class="fa-solid fa-pen" aria-hidden="true"></i>
-            <?= h($lesson->title) ?>
+            <?= h($course->title) ?> - <?= h($lesson->title) ?>
         </span>
 
-            <h1 class="admin-page-title">
-                Edit content block
-            </h1>
+        <h1 class="admin-page-title">
+            Edit content block
+        </h1>
 
-            <p class="admin-page-description">
-                Update this section of the learner lesson page.
-            </p>
-        </div>
-    </header>
+        <p class="admin-page-description">
+            Update this section of the learner lesson page.
+        </p>
+    </div>
+</header>
 
 <?= $this->element('admin/lesson_block_form', [
     'course' => $course,

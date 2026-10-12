@@ -99,7 +99,7 @@ CREATE TABLE `courses` (
     `category_id` BIGINT UNSIGNED NOT NULL,
     `title` VARCHAR(180) NOT NULL,
     `slug` VARCHAR(191) NOT NULL,
-    `short_description` VARCHAR(500) NOT NULL,
+    `short_description` VARCHAR(100) NOT NULL,
     `description` TEXT DEFAULT NULL,
     `difficulty` VARCHAR(20) NOT NULL DEFAULT 'beginner',
     `is_free` BOOLEAN NOT NULL DEFAULT TRUE,

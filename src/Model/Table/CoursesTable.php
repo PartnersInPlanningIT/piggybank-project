@@ -191,7 +191,7 @@ class CoursesTable extends Table
 
         $validator
             ->scalar('short_description')
-            ->maxLength('short_description', 500)
+            ->maxLength('short_description', 100)
             ->requirePresence('short_description', 'create')
             ->notEmptyString('short_description');
 

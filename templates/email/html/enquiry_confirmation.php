@@ -393,7 +393,6 @@ $messageLines = preg_split('/\R/u', (string)$original_message) ?: [];
                                             <?php endforeach; ?>
                                             <p>We appreciate your patience, and aim to answer your enquiry within the next 2 business days.</p>
                                             <p>Kind regards,<br>Piggy Bank Project Support</p>
-                                            <!-- TODO: Add any additional information or links as needed -->
                                         </td>
                                     </tr>
                                 </table>
@@ -410,7 +409,6 @@ $messageLines = preg_split('/\R/u', (string)$original_message) ?: [];
                             <tr>
                                 <td class="content-block">
                                     <span class="apple-link">Copyright <?= date('Y') ?> Piggy Bank Project. All rights reserved. </span>
-                                    <!-- <br> Don't like these emails? <a href="#">Unsubscribe</a>. -->
                                 </td>
                             </tr>
                         </table>

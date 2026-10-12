@@ -174,8 +174,9 @@ class LessonsController extends AppController
 
                     return $this->redirect([
                         'prefix' => 'Admin',
-                        'controller' => 'Lessons',
-                        'action' => 'index',
+                        'controller' => 'Courses',
+                        'action' => 'view',
+                        '#' => 'course-lessons',
                         $courseId,
                     ]);
                 }
@@ -354,8 +355,9 @@ class LessonsController extends AppController
 
                     return $this->redirect([
                         'prefix' => 'Admin',
-                        'controller' => 'Lessons',
-                        'action' => 'index',
+                        'controller' => 'Courses',
+                        'action' => 'view',
+                        '#' => 'course-lessons',
                         $courseId,
                     ]);
                 }
@@ -416,8 +418,9 @@ class LessonsController extends AppController
 
             return $this->redirect([
                 'prefix' => 'Admin',
-                'controller' => 'Lessons',
-                'action' => 'index',
+                'controller' => 'Courses',
+                'action' => 'view',
+                '#' => 'course-lessons',
                 $courseId,
             ]);
         }
@@ -455,8 +458,9 @@ class LessonsController extends AppController
 
         return $this->redirect([
             'prefix' => 'Admin',
-            'controller' => 'Lessons',
-            'action' => 'index',
+            'controller' => 'Courses',
+            'action' => 'view',
+            '#' => 'course-lessons',
             $courseId,
         ]);
     }
