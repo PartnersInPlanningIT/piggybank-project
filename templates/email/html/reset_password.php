@@ -6,6 +6,7 @@
  * @var string $resetUrl
  * @var string $firstName
  * @var string $lastName
+ * @var string $signatureHtml
  */
 
 $recipientName = trim($firstName . ' ' . $lastName);
@@ -32,3 +33,5 @@ $greetingName = $recipientName !== '' ? $recipientName : 'there';
 </p>
 
 <p>If you did not request a password reset, you can safely ignore this email.</p>
+
+<?= $this->element('email_signature', ['signatureHtml' => $signatureHtml ?? '']) ?>

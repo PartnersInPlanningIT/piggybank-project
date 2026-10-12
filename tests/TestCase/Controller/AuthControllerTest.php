@@ -6,11 +6,13 @@ namespace App\Test\TestCase\Controller;
 use App\Model\Entity\User;
 use App\Model\Table\UsersTable;
 use App\Security\NumericCaptcha;
+use App\Service\EmailSignatureService;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\I18n\DateTime;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Cake\TestSuite\TestEmailTransport;
 use Cake\Utility\Hash;
 
 /**
@@ -27,6 +29,9 @@ class AuthControllerTest extends TestCase
     private const CAPTCHA_ERROR =
         'The security answer is incorrect. Please try the new question.';
 
+    private const EMAIL_SIGNATURE_HTML = '<p>Kind regards,</p>'
+        . '<p><strong>Password Signature Team</strong></p>';
+
     /**
      * @var array<string>
      */
@@ -39,6 +44,10 @@ class AuthControllerTest extends TestCase
         parent::setUp();
 
         $this->Users = $this->fetchTable('Users');
+        $this->fetchTable('ContentBlocks.ContentBlocks')->updateAll(
+            ['value' => self::EMAIL_SIGNATURE_HTML],
+            ['slug' => EmailSignatureService::EMAIL_SIGNATURE_SLUG],
+        );
     }
 
     protected function tearDown(): void
@@ -135,7 +144,41 @@ class AuthControllerTest extends TestCase
         $this->assertSame(128, strlen($updatedUser->nonce));
         $this->assertNotNull($updatedUser->nonce_expiry);
         $this->assertGreaterThan(DateTime::now(), $updatedUser->nonce_expiry);
+        $this->assertGreaterThan(DateTime::now()->addMinutes(59), $updatedUser->nonce_expiry);
+        $this->assertLessThan(DateTime::now()->addMinutes(61), $updatedUser->nonce_expiry);
         $this->assertMailContains($updatedUser->nonce);
+        $this->assertMailContainsHtml('Password Signature Team');
+        $this->assertMailContainsText("Kind regards,\nPassword Signature Team");
+
+        $message = TestEmailTransport::getMessages()[0];
+        $htmlBody = $message->getBodyHtml();
+        $textBody = $message->getBodyText();
+        $this->assertLessThan(
+            strpos($htmlBody, 'Password Signature Team'),
+            strpos($htmlBody, 'If you did not request a password reset'),
+        );
+        $this->assertLessThan(
+            strpos($textBody, 'Password Signature Team'),
+            strpos($textBody, 'If you did not request a password reset'),
+        );
+    }
+
+    public function testBlankSignatureDoesNotPreventPasswordResetEmail(): void
+    {
+        $this->fetchTable('ContentBlocks.ContentBlocks')->updateAll(
+            ['value' => ''],
+            ['slug' => EmailSignatureService::EMAIL_SIGNATURE_SLUG],
+        );
+        $user = $this->createUser();
+
+        $this->enableCsrfToken();
+        $this->post('/auth/forget-password', ['email' => $user->email]);
+
+        $this->assertRedirect('/auth/login');
+        $this->assertMailCount(1);
+        $message = TestEmailTransport::getMessages()[0];
+        $this->assertStringNotContainsString('Password Signature Team', $message->getBodyHtml());
+        $this->assertStringNotContainsString('Password Signature Team', $message->getBodyText());
     }
 
     public function testResetPasswordChangesHashInvalidatesNonceAndCredentials(): void
@@ -160,6 +203,16 @@ class AuthControllerTest extends TestCase
         $this->assertFalse($hasher->check($oldPassword, $updatedUser->password));
         $this->assertNull($updatedUser->nonce);
         $this->assertNull($updatedUser->nonce_expiry);
+        $this->assertMailCount(1);
+        $this->assertMailSentTo($user->email);
+        $this->assertMailSubjectContains('Your account password was changed');
+        $this->assertMailContains('If you did not make this change');
+
+        $message = TestEmailTransport::getMessages()[0];
+        $this->assertStringNotContainsString($oldPassword, $message->getBodyText());
+        $this->assertStringNotContainsString($newPassword, $message->getBodyText());
+        $this->assertStringNotContainsString($oldPassword, $message->getBodyHtml());
+        $this->assertStringNotContainsString($newPassword, $message->getBodyHtml());
 
         $this->postLogin($user->email, $oldPassword);
         $this->assertResponseOk();
@@ -168,6 +221,42 @@ class AuthControllerTest extends TestCase
         $this->postLogin($user->email, $newPassword);
         $this->assertRedirect('/');
         $this->assertSessionHasKey('Auth');
+    }
+
+    public function testSuccessfulResetLinkCannotBeReused(): void
+    {
+        $user = $this->createUser();
+        $nonce = $this->setResetNonce($user);
+
+        $this->enableCsrfToken();
+        $this->post('/auth/reset-password/' . $nonce, [
+            'password' => 'NewSecurePassword456!',
+            'password_confirm' => 'NewSecurePassword456!',
+        ]);
+        $this->assertRedirect('/auth/login');
+
+        $this->get('/auth/reset-password/' . $nonce);
+
+        $this->assertRedirect('/auth/forget-password');
+        $this->assertFlashMessage('Your link is invalid or expired. Please try again.');
+    }
+
+    public function testRequestingAnotherResetInvalidatesPreviousToken(): void
+    {
+        $user = $this->createUser();
+
+        $this->enableCsrfToken();
+        $this->post('/auth/forget-password', ['email' => $user->email]);
+        $firstNonce = (string)$this->Users->get($user->id)->nonce;
+
+        $this->post('/auth/forget-password', ['email' => $user->email]);
+        $secondNonce = (string)$this->Users->get($user->id)->nonce;
+
+        $this->assertNotSame($firstNonce, $secondNonce);
+        $this->get('/auth/reset-password/' . $firstNonce);
+        $this->assertRedirect('/auth/forget-password');
+        $this->get('/auth/reset-password/' . $secondNonce);
+        $this->assertResponseOk();
     }
 
     public function testResetPasswordLogsOutExistingSession(): void
@@ -316,6 +405,23 @@ class AuthControllerTest extends TestCase
         ]);
 
         $this->assertRedirect('/courses');
+        $this->assertSessionHasKey('Auth');
+    }
+
+    public function testValidLoginReturnsToPendingCourse(): void
+    {
+        $this->createUser();
+        $this->session(['PendingCourse' => ['slug' => 'money-basics']]);
+
+        $captcha = $this->loadCaptcha('/auth/login');
+        $this->enableCsrfToken();
+        $this->post('/auth/login?redirect=%2Fcourses', [
+            'email' => 'learner@example.com',
+            'password' => 'SecurePassword123!',
+            ...$captcha,
+        ]);
+
+        $this->assertRedirect('/courses/money-basics');
         $this->assertSessionHasKey('Auth');
     }
 

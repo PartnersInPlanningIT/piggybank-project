@@ -2,6 +2,7 @@
 
 /**
  * @var \App\View\AppView $this
+ * @var bool $confirmationSent
  */
 $this->assign('title', 'Message received');
 $this->set('activeNav', 'contact');
@@ -30,6 +31,16 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
                     <p class="body">
                         We will get back to you within 1-2 business days. In the meantime, check out our courses!
                     </p>
+                    <?php if ($confirmationSent) : ?>
+                        <p class="body">
+                            We have also sent a confirmation email containing a copy of your enquiry.
+                        </p>
+                    <?php else : ?>
+                        <p class="body">
+                            Your enquiry was saved, but we could not send the usual confirmation email.
+                            There is no need to submit it again.
+                        </p>
+                    <?php endif; ?>
                     <div class="cta-actions">
                         <?= $this->Html->link('Browse courses', '/courses', ['class' => 'btn btn-primary']) ?>
                         <?= $this->Html->link('Submit another enquiry', '/contact', ['class' => 'btn btn-secondary']) ?>

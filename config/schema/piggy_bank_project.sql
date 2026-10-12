@@ -1,4 +1,8 @@
--- The Piggy Bank Project - complete MySQL/MariaDB schema.
+-- The Piggy Bank Project - canonical MySQL/MariaDB schema.
+-- This is the single application schema; the duplicate legacy files were retired.
+-- Includes all application migrations through 20260928030000 (AddCertificateTemplateContentBlock).
+-- The migration ledger below marks these changes as applied on a fresh import.
+-- Keep using `php bin/cake.php migrations migrate` for future upgrades.
 --
 -- This is a fresh-install schema for the database configured by
 -- config/app_local.php. It deliberately does not DROP an existing database.
@@ -25,6 +29,17 @@ SET time_zone = '+00:00';
 -- Accounts
 -- ---------------------------------------------------------------------------
 
+CREATE TABLE `stored_files` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `mime_type` VARCHAR(50) NOT NULL,
+    `byte_size` INT UNSIGNED NOT NULL,
+    `file_data` MEDIUMBLOB NOT NULL,
+    `is_public` TINYINT(1) NOT NULL DEFAULT 0,
+    `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_stored_files_public` (`is_public`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `users` (
     `id` CHAR(36) NOT NULL,
     `first_name` VARCHAR(128) NOT NULL,
@@ -36,15 +51,21 @@ CREATE TABLE `users` (
     `status` VARCHAR(20) NOT NULL DEFAULT 'active',
     `phone` VARCHAR(32) DEFAULT NULL,
     `avatar_path` VARCHAR(255) DEFAULT NULL,
+    `profile_photo_file_id` BIGINT UNSIGNED DEFAULT NULL,
     `last_login_at` TIMESTAMP NULL DEFAULT NULL,
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     `nonce` CHAR(128) DEFAULT NULL,
     `nonce_expiry` TIMESTAMP NULL DEFAULT NULL,
+    `notification_emails` BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_users_email` (`email`),
     KEY `idx_users_role_status` (`role`, `status`),
+    KEY `idx_users_profile_photo_file` (`profile_photo_file_id`),
+    CONSTRAINT `fk_users_profile_photo_file`
+        FOREIGN KEY (`profile_photo_file_id`) REFERENCES `stored_files` (`id`)
+        ON DELETE SET NULL ON UPDATE RESTRICT,
     CONSTRAINT `chk_users_role`
         CHECK (`role` IN ('learner', 'admin')),
     CONSTRAINT `chk_users_status`
@@ -78,7 +99,7 @@ CREATE TABLE `courses` (
     `category_id` BIGINT UNSIGNED NOT NULL,
     `title` VARCHAR(180) NOT NULL,
     `slug` VARCHAR(191) NOT NULL,
-    `short_description` VARCHAR(500) NOT NULL,
+    `short_description` VARCHAR(100) NOT NULL,
     `description` TEXT DEFAULT NULL,
     `difficulty` VARCHAR(20) NOT NULL DEFAULT 'beginner',
     `is_free` BOOLEAN NOT NULL DEFAULT TRUE,
@@ -247,7 +268,7 @@ CREATE TABLE `lesson_blocks` (
 
 CREATE TABLE `enrolments` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `user_id` CHAR(36) NOT NULL,
+    `user_id` CHAR(36) DEFAULT NULL,
     `course_id` BIGINT UNSIGNED NOT NULL,
     `status` VARCHAR(20) NOT NULL DEFAULT 'not_started',
     `enrolled_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -257,14 +278,19 @@ CREATE TABLE `enrolments` (
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
+    `last_lesson_id` BIGINT UNSIGNED DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_enrolments_user_course` (`user_id`, `course_id`),
     UNIQUE KEY `uq_enrolments_id_course` (`id`, `course_id`),
     KEY `idx_enrolments_user_status` (`user_id`, `status`),
     KEY `idx_enrolments_course_status` (`course_id`, `status`),
+    KEY `idx_enrolments_last_lesson` (`last_lesson_id`),
+    CONSTRAINT `fk_enrolments_last_lesson`
+        FOREIGN KEY (`last_lesson_id`) REFERENCES `lessons` (`id`)
+        ON DELETE SET NULL ON UPDATE RESTRICT,
     CONSTRAINT `fk_enrolments_user`
         FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-        ON UPDATE RESTRICT ON DELETE CASCADE,
+        ON UPDATE RESTRICT ON DELETE SET NULL,
     CONSTRAINT `fk_enrolments_course`
         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
         ON UPDATE RESTRICT ON DELETE RESTRICT,
@@ -341,6 +367,8 @@ CREATE TABLE `course_reviews` (
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
+    `admin_reply` TEXT DEFAULT NULL,
+    `replied_at` DATETIME DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_course_reviews_user_course` (`user_id`, `course_id`),
     KEY `idx_course_reviews_course_status`
@@ -647,50 +675,96 @@ CREATE TABLE `quiz_response_options` (
         CHECK (`was_correct_snapshot` IN (FALSE, TRUE))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Each placement-quiz option can contribute a weight to one or more courses.
-CREATE TABLE `recommendation_option_courses` (
-    `option_id` BIGINT UNSIGNED NOT NULL,
-    `course_id` BIGINT UNSIGNED NOT NULL,
-    `weight` DECIMAL(7,2) NOT NULL DEFAULT 1.00,
-    `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`option_id`, `course_id`),
-    KEY `idx_recommendation_option_courses_course`
-        (`course_id`, `option_id`),
-    CONSTRAINT `fk_recommendation_option_courses_option`
-        FOREIGN KEY (`option_id`) REFERENCES `quiz_question_options` (`id`)
+-- -- Each placement-quiz option can contribute a weight to one or more courses.
+-- CREATE TABLE `recommendation_option_courses` (
+--     `option_id` BIGINT UNSIGNED NOT NULL,
+--     `course_id` BIGINT UNSIGNED NOT NULL,
+--     `weight` DECIMAL(7,2) NOT NULL DEFAULT 1.00,
+--     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (`option_id`, `course_id`),
+--     KEY `idx_recommendation_option_courses_course`
+--         (`course_id`, `option_id`),
+--     CONSTRAINT `fk_recommendation_option_courses_option`
+--         FOREIGN KEY (`option_id`) REFERENCES `quiz_question_options` (`id`)
+--         ON UPDATE RESTRICT ON DELETE CASCADE,
+--     CONSTRAINT `fk_recommendation_option_courses_course`
+--         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
+--         ON UPDATE RESTRICT ON DELETE CASCADE
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Persist the ranked result so a recommendation remains reproducible after
+-- -- recommendation weights change.
+-- CREATE TABLE `course_recommendations` (
+--     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+--     `attempt_id` BIGINT UNSIGNED NOT NULL,
+--     `course_id` BIGINT UNSIGNED NOT NULL,
+--     `score` DECIMAL(9,2) NOT NULL,
+--     `recommendation_rank` SMALLINT UNSIGNED NOT NULL,
+--     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (`id`),
+--     UNIQUE KEY `uq_course_recommendations_attempt_course`
+--         (`attempt_id`, `course_id`),
+--     UNIQUE KEY `uq_course_recommendations_attempt_rank`
+--         (`attempt_id`, `recommendation_rank`),
+--     KEY `idx_course_recommendations_course` (`course_id`, `created`),
+--     CONSTRAINT `fk_course_recommendations_attempt`
+--         FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`)
+--         ON UPDATE RESTRICT ON DELETE CASCADE,
+--     CONSTRAINT `fk_course_recommendations_course`
+--         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
+--         ON UPDATE RESTRICT ON DELETE CASCADE,
+--     CONSTRAINT `chk_course_recommendations_rank`
+--         CHECK (`recommendation_rank` > 0)
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- Recommendation / CTA quiz
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE `recommendation_quiz` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `title` VARCHAR(180) NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `recommendation_quiz_questions` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `quiz_id` BIGINT UNSIGNED,
+    CONSTRAINT `fk_recommendation_quiz_questions_quiz`
+        FOREIGN KEY (`quiz_id`) REFERENCES `recommendation_quiz` (`id`)
         ON UPDATE RESTRICT ON DELETE CASCADE,
-    CONSTRAINT `fk_recommendation_option_courses_course`
+    `text` VARCHAR(180) NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `recommendation_quiz_question_options` (
+    `option_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `question_id` BIGINT UNSIGNED NOT NULL,
+    `option_text` VARCHAR(180) NOT NULL,
+    PRIMARY KEY (`option_id`, `question_id`),
+    CONSTRAINT `fk_recommendation_quiz_question_options_question`
+        FOREIGN KEY (`question_id`) REFERENCES `recommendation_quiz_questions` (`id`)
+        ON UPDATE RESTRICT ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `recommendation_quiz_option_courses` (
+    `option_id` BIGINT UNSIGNED NOT NULL,
+    `question_id` BIGINT UNSIGNED NOT NULL,
+    `course_id` BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (`option_id`, `question_id`, `course_id`),
+    CONSTRAINT `fk_recommendation_quiz_option_courses_option`
+        FOREIGN KEY (`option_id`, `question_id`) REFERENCES `recommendation_quiz_question_options` (`option_id`, `question_id`)
+        ON UPDATE RESTRICT ON DELETE CASCADE,
+    CONSTRAINT `fk_recommendation_quiz_option_courses_question`
+        FOREIGN KEY (`question_id`) REFERENCES `recommendation_quiz_questions` (`id`)
+        ON UPDATE RESTRICT ON DELETE CASCADE,
+    CONSTRAINT `fk_recommendation_quiz_option_courses_course`
         FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
         ON UPDATE RESTRICT ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Persist the ranked result so a recommendation remains reproducible after
--- recommendation weights change.
-CREATE TABLE `course_recommendations` (
-    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `attempt_id` BIGINT UNSIGNED NOT NULL,
-    `course_id` BIGINT UNSIGNED NOT NULL,
-    `score` DECIMAL(9,2) NOT NULL,
-    `recommendation_rank` SMALLINT UNSIGNED NOT NULL,
-    `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_course_recommendations_attempt_course`
-        (`attempt_id`, `course_id`),
-    UNIQUE KEY `uq_course_recommendations_attempt_rank`
-        (`attempt_id`, `recommendation_rank`),
-    KEY `idx_course_recommendations_course` (`course_id`, `created`),
-    CONSTRAINT `fk_course_recommendations_attempt`
-        FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`)
-        ON UPDATE RESTRICT ON DELETE CASCADE,
-    CONSTRAINT `fk_course_recommendations_course`
-        FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`)
-        ON UPDATE RESTRICT ON DELETE CASCADE,
-    CONSTRAINT `chk_course_recommendations_rank`
-        CHECK (`recommendation_rank` > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 -- ---------------------------------------------------------------------------
--- Certificates and contact enquiries
+-- Certificates and enquiries
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE `certificates` (
@@ -711,35 +785,84 @@ CREATE TABLE `certificates` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- user_id is nullable: both authenticated users and visitors can submit.
--- Sender details are snapshots and remain available if an account is removed.
-CREATE TABLE `contact_enquiries` (
+-- Learner enquiries are removed when their account is deleted.
+CREATE TABLE `enquiries` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `user_id` CHAR(36) DEFAULT NULL,
-    `sender_name` VARCHAR(180) NOT NULL,
-    `sender_email` VARCHAR(254) NOT NULL,
+    `full_name` VARCHAR(180) NOT NULL,
+    `email` VARCHAR(254) NOT NULL,
     `subject` VARCHAR(180) NOT NULL,
     `message` TEXT NOT NULL,
     `status` VARCHAR(20) NOT NULL DEFAULT 'new',
     `assigned_admin_id` CHAR(36) DEFAULT NULL,
-    `resolved_at` TIMESTAMP NULL DEFAULT NULL,
+    `resolved_at`  TIMESTAMP NULL DEFAULT NULL,
+    `confirmation_sent_at` TIMESTAMP NULL DEFAULT NULL,
+    `reply_subject` VARCHAR(255) DEFAULT NULL,
+    `reply_message` TEXT DEFAULT NULL,
+    `reply_from_email` VARCHAR(254) DEFAULT NULL,
+    `replied_at` TIMESTAMP NULL DEFAULT NULL,
     `created` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
-    KEY `idx_contact_enquiries_status_created` (`status`, `created`),
-    KEY `idx_contact_enquiries_user` (`user_id`, `created`),
-    KEY `idx_contact_enquiries_assignee`
+    KEY `idx_enquiries_status_created` (`status`, `created`),
+    KEY `idx_enquiries_user` (`user_id`, `created`),
+    KEY `idx_enquiries_assignee`
         (`assigned_admin_id`, `status`),
-    CONSTRAINT `fk_contact_enquiries_user`
+    CONSTRAINT `fk_enquiries_user`
         FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-        ON UPDATE RESTRICT ON DELETE SET NULL,
-    CONSTRAINT `fk_contact_enquiries_assignee`
+        ON UPDATE RESTRICT ON DELETE CASCADE,
+    CONSTRAINT `fk_enquiries_assignee`
         FOREIGN KEY (`assigned_admin_id`) REFERENCES `users` (`id`)
         ON UPDATE RESTRICT ON DELETE SET NULL,
-    CONSTRAINT `chk_contact_enquiries_status`
+    CONSTRAINT `chk_enquiries_status`
         CHECK (`status` IN ('new', 'in_progress', 'resolved', 'spam')),
-    CONSTRAINT `chk_contact_enquiries_resolved_at`
+    CONSTRAINT `chk_enquiries_resolved_at`
         CHECK (`status` <> 'resolved' OR `resolved_at` IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- Notifications and delivery limits
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE `notifications` (
+    `id` CHAR(36) NOT NULL,
+    `sender_id` CHAR(36) DEFAULT NULL,
+    `title` VARCHAR(180) NOT NULL,
+    `body` TEXT NOT NULL,
+    `audience` VARCHAR(20) NOT NULL,
+    `audience_label` VARCHAR(255) NOT NULL,
+    `course_id` BIGINT UNSIGNED DEFAULT NULL,
+    `recipient_count` INT NOT NULL,
+    `created` DATETIME NOT NULL,
+    `kind` VARCHAR(30) NOT NULL DEFAULT 'announcement',
+    `event_key` VARCHAR(190) DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `event_key` (`event_key`),
+    KEY `created` (`created`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `notification_recipients` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `notification_id` CHAR(36) NOT NULL,
+    `user_id` CHAR(36) NOT NULL,
+    `read_at` DATETIME DEFAULT NULL,
+    `email_status` VARCHAR(20) NOT NULL DEFAULT 'skipped',
+    `email_attempted_at` DATETIME DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `notification_id` (`notification_id`, `user_id`),
+    KEY `user_id` (`user_id`, `read_at`),
+    KEY `email_status` (`email_status`),
+    CONSTRAINT `notification_recipients_notification_id`
+        FOREIGN KEY (`notification_id`) REFERENCES `notifications` (`id`)
+        ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `notification_rate_limits` (
+    `scope` VARCHAR(190) NOT NULL,
+    `window_start` BIGINT NOT NULL,
+    `attempts` INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`scope`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
@@ -755,11 +878,16 @@ CREATE TABLE `content_blocks` (
     `type` VARCHAR(32) NOT NULL,
     `value` TEXT DEFAULT NULL,
     `previous_value` TEXT DEFAULT NULL,
+    `image_file_id` BIGINT UNSIGNED DEFAULT NULL,
     `modified` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_content_blocks_slug` (`slug`),
-    KEY `idx_content_blocks_parent` (`parent`)
+    KEY `idx_content_blocks_parent` (`parent`),
+    KEY `idx_content_blocks_image_file` (`image_file_id`),
+    CONSTRAINT `fk_content_blocks_image_file`
+        FOREIGN KEY (`image_file_id`) REFERENCES `stored_files` (`id`)
+        ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
@@ -887,60 +1015,29 @@ CREATE TABLE `cake_migrations` (
     UNIQUE KEY `uq_cake_migrations_version_plugin` (`version`, `plugin`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20260809000000, 'CreateUsers', NULL,
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20260809000000 AND `plugin` IS NULL
-);
-
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20260809220000, 'AddPasswordResetToUsers', NULL,
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20260809220000 AND `plugin` IS NULL
-);
-
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20260817010000, 'CreateCourseCatalogueForAnalytics', NULL,
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20260817010000 AND `plugin` IS NULL
-);
-
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20260817011000, 'CreateLearningProgressForAnalytics', NULL,
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20260817011000 AND `plugin` IS NULL
-);
-
-INSERT INTO `cake_migrations` (
-    `version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`
-)
-SELECT
-    20230402063959, 'ContentBlocksMigration', 'ContentBlocks',
-    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
-WHERE NOT EXISTS (
-    SELECT 1 FROM `cake_migrations`
-    WHERE `version` = 20230402063959 AND `plugin` = 'ContentBlocks'
-);
+INSERT INTO `cake_migrations` (`version`, `migration_name`, `plugin`, `start_time`, `end_time`, `breakpoint`)
+VALUES
+    (20260809000000, 'CreateUsers', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260809220000, 'AddPasswordResetToUsers', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260817010000, 'CreateCourseCatalogueForAnalytics', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260817011000, 'CreateLearningProgressForAnalytics', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260817012000, 'CreateQuizAnalytics', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260824043000, 'CreateBaseEnquiries', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260824050000, 'CreateEnquiries', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260824051000, 'MigrateLegacyContactEnquiries', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260827010000, 'ClarifyFooterEmailContentBlock', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260827011000, 'RestoreAdministratorEmailContentBlockMetadata', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260827012000, 'AddEmailSignatureContentBlock', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260827013000, 'ExpandEmailSignatureContentBlock', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260907010000, 'AddLearnerDashboardSupport', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260914010000, 'AddUserProfileFields', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260914020000, 'PrepareLearnerAccountDeletion', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260917010000, 'CreateCourseReviewsIfMissing', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260921010000, 'CreateNotifications', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260928010000, 'ExpandNotifications', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260928020000, 'AddLastLessonToEnrolments', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20260928030000, 'AddCertificateTemplateContentBlock', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
+    (20230402063959, 'ContentBlocksMigration', 'ContentBlocks', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
 
 -- ---------------------------------------------------------------------------
 -- Stable catalogue reference data (no users or learning history)
@@ -970,6 +1067,27 @@ ON DUPLICATE KEY UPDATE
     `minimum_age` = VALUES(`minimum_age`),
     `maximum_age` = VALUES(`maximum_age`),
     `display_order` = VALUES(`display_order`);
+
+-- Final content produced by AddEmailSignatureContentBlock and ExpandEmailSignatureContentBlock.
+-- Other content blocks are populated by ContentBlocksSeed without replacing this row.
+INSERT INTO `content_blocks`
+    (`parent`, `slug`, `label`, `description`, `type`, `value`, `previous_value`, `modified`)
+VALUES (
+    'Email Content', 'email-signature', 'Email Signature',
+    'Signature appended below enquiry replies and password reset emails.',
+    'html', '<p>Kind regards,</p><p><strong>Piggy Bank Project Support</strong></p>',
+    NULL, CURRENT_TIMESTAMP
+);
+
+-- Certificate template defaults, shared by the HTML and PDF renderers.
+INSERT INTO `content_blocks`
+    (`parent`, `slug`, `label`, `description`, `type`, `value`, `previous_value`, `modified`)
+VALUES (
+    'Certificate Template', 'certificate-template', 'Course completion certificate',
+    'Approved branding and wording used on certificate pages and downloaded PDFs.',
+    'text', '{"brand":"The Piggy Bank Project","eyebrow":"CELEBRATING YOUR ACHIEVEMENT","title":"Certificate of completion","award_text":"This certificate is awarded to","completion_text":"for completing all course content and successfully passing the final quiz for","date_label":"Completion date","code_label":"Certificate code","footer":"Knowledge today. Confidence for tomorrow."}',
+    NULL, CURRENT_TIMESTAMP
+);
 
 -- No user, course, lesson or quiz sample rows are inserted here. Use CakePHP
 -- seeders for application content so passwords are always hashed and content

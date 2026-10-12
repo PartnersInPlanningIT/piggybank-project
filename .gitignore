@@ -2,10 +2,15 @@
 ##########################
 /config/app_local.php
 /config/.env
+config/Migrations/schema-dump-default.lock
+/.env.compose
 /logs/*
 /tmp/*
 /vendor/*
 bin/cake
+
+# Deployment #
+.env.compose
 
 # OS generated files #
 ######################
@@ -52,3 +57,6 @@ nbproject/*
 # yarn
 yarn-debug.log
 yarn-error.log
+/webroot/uploads/avatars/*
+!/webroot/uploads/avatars/.gitkeep
+/webroot/content-blocks/uploads/*

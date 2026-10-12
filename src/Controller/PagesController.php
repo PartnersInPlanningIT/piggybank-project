@@ -100,7 +100,7 @@ class PagesController extends AppController
          * Load published lessons so the homepage stats match
          * the actual course content available to users.
          */
-        $courses = $coursesTable
+        $query = $coursesTable
             ->find('all')
             ->where([
                 'Courses.status' => 'published',
@@ -115,8 +115,18 @@ class PagesController extends AppController
             ])
             ->orderBy([
                 'Courses.display_order' => 'ASC',
-            ])
-            ->toArray();
+            ]);
+
+        $userId = $this->request->getAttribute('identity')?->getIdentifier();
+        if ($userId) {
+            $query->contain(['Enrolments' => function ($query) use ($userId) {
+                return $query->where([
+                    'Enrolments.user_id' => $userId,
+                    'Enrolments.status !=' => 'withdrawn',
+                ]);
+            }]);
+        }
+        $courses = $query->toArray();
 
         /*
          * Homepage statistics.

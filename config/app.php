@@ -90,7 +90,7 @@ return [
      * enable timestamping regardless of debug value.
      */
     'Asset' => [
-        //'timestamp' => true,
+        'timestamp' => 'force',
         // 'cacheTime' => '+1 year'
     ],
 
@@ -254,13 +254,29 @@ return [
     'Email' => [
         'default' => [
             'transport' => 'default',
-            'from' => 'you@localhost',
+            'from' => env('EMAIL_DEFAULT_FROM', 'admin@u26s1151.iedev.org'),
+            'returnPath' => env(
+                'EMAIL_RETURN_PATH',
+                env('EMAIL_DEFAULT_FROM', 'admin@u26s1151.iedev.org'),
+            ),
             /*
              * Will by default be set to config value of App.encoding, if that exists otherwise to UTF-8.
              */
             //'charset' => 'utf-8',
             //'headerCharset' => 'utf-8',
         ],
+    ],
+
+    /*
+     * Fixed delivery addresses for Contact Us confirmations, notifications,
+     * and administrator replies. These values are not managed by Content Blocks.
+     */
+    'EnquiryMail' => [
+        'to' => env('ENQUIRY_MAIL_TO', 'admin@u26s1151.iedev.org'),
+        'from' => env(
+            'ENQUIRY_MAIL_FROM',
+            env('EMAIL_DEFAULT_FROM', 'admin@u26s1151.iedev.org'),
+        ),
     ],
 
     /*
@@ -362,6 +378,11 @@ return [
             'file' => 'error',
             'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
+            'levels' => ['warning', 'error', 'critical', 'alert', 'emergency'],
+        ],
+        'stderr' => [
+            'className' => \Cake\Log\Engine\ConsoleLog::class,
+            'stream' => 'php://stderr',
             'levels' => ['warning', 'error', 'critical', 'alert', 'emergency'],
         ],
         // To enable this dedicated query log, you need to set your datasource's log flag to true

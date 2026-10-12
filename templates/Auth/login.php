@@ -96,10 +96,7 @@ $this->Html->css('auth', ['block' => true]);
                                 'action' => 'register',
                             ]) ?>
                         </p>
-                        <?= $this->Html->link('Return to home', [
-                            'controller' => 'Pages',
-                            'action' => 'home',
-                        ], ['class' => 'auth-home-link']) ?>
+                        <?= $this->Html->link('Return to previous page', $this->request->referer(), ['class' => 'auth-home-link']) ?>
                     </div>
                 </div>
             </div>

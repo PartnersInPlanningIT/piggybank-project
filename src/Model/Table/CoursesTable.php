@@ -59,6 +59,7 @@ class CoursesTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->addBehavior('LearningNotifications');
 
         $this->belongsTo('Categories', [
             'foreignKey' => 'category_id',
@@ -97,6 +98,10 @@ class CoursesTable extends Table
         $this->hasMany('Lessons', [
             'dependent' => true,
             'foreignKey' => 'course_id',
+            'sort' => [
+                'Lessons.display_order' => 'ASC',
+                'Lessons.id' => 'ASC',
+            ],
         ]);
         $this->hasMany('QuizAttempts', [
             'foreignKey' => 'course_id',
@@ -186,7 +191,7 @@ class CoursesTable extends Table
 
         $validator
             ->scalar('short_description')
-            ->maxLength('short_description', 500)
+            ->maxLength('short_description', 100)
             ->requirePresence('short_description', 'create')
             ->notEmptyString('short_description');
 
@@ -236,7 +241,20 @@ class CoursesTable extends Table
             ->allowEmptyString('theme_colour');
 
         $validator
-            ->notEmptyString('display_order');
+            ->integer(
+                'display_order',
+                'Course position must be a whole number'
+            )
+            ->requirePresence('display_order', 'create')
+            ->notEmptyString(
+                'display_order',
+                'Course position is required'
+            )
+            ->range(
+                'display_order',
+                [1, 65535],
+                'Course position is outside the supported range'
+            );
 
         $validator
             ->dateTime('published_at')

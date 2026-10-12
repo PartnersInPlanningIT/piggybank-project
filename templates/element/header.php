@@ -27,10 +27,15 @@ $layoutConfig = [
 ];
 
 $isLoggedIn = $this->Identity->isLoggedIn();
+$welcomeName = trim((string)$this->Identity->get('display_name'));
+
+if ($welcomeName === '') {
+    $welcomeName = trim((string)$this->Identity->get('first_name'));
+}
 ?>
 
 <header class="site-nav header-relative">
-    <nav class="container-lg nav-layout">
+    <nav class="site-nav-container nav-layout">
 
         <a class="link-teal visually-hidden-focusable" href="#content">Skip to main content</a>
 
@@ -64,6 +69,18 @@ $isLoggedIn = $this->Identity->isLoggedIn();
                         ) ?>
                     </li>
                 <?php endforeach; ?>
+                <?php if ($isLoggedIn && (string)$this->Identity->get('role') === 'learner') : ?>
+                    <li>
+                        <?= $this->Html->link(
+                            'My learning',
+                            '/dashboard',
+                            [
+                                'class' => 'nav-item' . ($activeNav === 'dashboard' ? ' active' : ''),
+                                'data-site-nav-close' => '1',
+                            ],
+                        ) ?>
+                    </li>
+                <?php endif; ?>
                 <?php if ((string)$this->Identity->get('role') === 'admin') : ?>
                     <li>
                         <?= $this->Html->link(
@@ -78,11 +95,16 @@ $isLoggedIn = $this->Identity->isLoggedIn();
                 <?php endif; ?>
             </ul>
 
-            <div class="nav-auth-panel ms-lg-auto">
+            <div class="nav-auth-panel">
+                <?php if ($isLoggedIn && (string)$this->Identity->get('role') === 'learner') : ?>
+                    <?= $this->element('notification_bell') ?>
+                <?php endif; ?>
                 <?php if ($isLoggedIn) : ?>
-                    <span class="text-muted">
-                        Welcome, <?= h((string)$this->Identity->get('first_name')) ?>
-                    </span>
+                    <?php if ((string)$this->Identity->get('role') === 'admin') : ?>
+                        <a href="/admin/insights" class="nav-link nav-dashboard-link">Welcome, <?= h($welcomeName) ?></a>
+                    <?php else : ?>
+                        <a href="/dashboard" class="nav-link nav-dashboard-link">Welcome, <?= h($welcomeName) ?></a>
+                    <?php endif; ?>
                     <?= $this->Html->link('Log out', '/auth/logout', [
                         'class' => 'btn btn-outline-danger btn-sm',
                         'data-site-nav-close' => '1',

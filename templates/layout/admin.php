@@ -75,6 +75,6 @@ $activeAdminNav = $activeAdminNav ?? '';
         crossorigin="anonymous"
     ></script>
     <script src="https://kit.fontawesome.com/9af2e5b07e.js" crossorigin="anonymous"></script>
-    <?= $this->Html->script('pipfoundation') ?>
+    <?= $this->Html->script(['pipfoundation', 'accessiyes']) ?>
 </body>
 </html>

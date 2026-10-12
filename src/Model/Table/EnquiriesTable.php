@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $AssignedAdmins
- *
  * @method \App\Model\Entity\Enquiry newEmptyEntity()
  * @method \App\Model\Entity\Enquiry newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Enquiry> newEntities(array $data, array $options = [])
@@ -27,11 +25,32 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Enquiry>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Enquiry> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Enquiry>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Enquiry>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Enquiry>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Enquiry> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class EnquiriesTable extends Table
 {
+    public const MAX_MESSAGE_LENGTH = 16000;
+
+    public const STATUS_NEW = 'new';
+
+    public const STATUS_IN_PROGRESS = 'in_progress';
+
+    public const STATUS_RESOLVED = 'resolved';
+
+    public const STATUS_SPAM = 'spam';
+
+    /**
+     * Human-readable enquiry statuses for form controls and filters.
+     *
+     * @var array<string, string>
+     */
+    public const STATUS_OPTIONS = [
+        self::STATUS_NEW => 'New',
+        self::STATUS_IN_PROGRESS => 'In progress',
+        self::STATUS_RESOLVED => 'Resolved',
+        self::STATUS_SPAM => 'Spam',
+    ];
+
     /**
      * Initialize method
      *
@@ -47,6 +66,7 @@ class EnquiriesTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->addBehavior('LearningNotifications');
 
         $this->belongsTo('Users', [
             'foreignKey' => 'user_id',
@@ -77,6 +97,7 @@ class EnquiriesTable extends Table
 
         $validator
             ->scalar('email')
+            ->email('email')
             ->maxLength('email', 254)
             ->requirePresence('email', 'create')
             ->notEmptyString('email');
@@ -89,12 +110,18 @@ class EnquiriesTable extends Table
 
         $validator
             ->scalar('message')
+            ->maxLength(
+                'message',
+                self::MAX_MESSAGE_LENGTH,
+                'Your message must be no more than 16,000 characters.',
+            )
             ->requirePresence('message', 'create')
             ->notEmptyString('message');
 
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
+            ->inList('status', array_keys(self::STATUS_OPTIONS))
             ->notEmptyString('status');
 
         $validator
@@ -104,6 +131,29 @@ class EnquiriesTable extends Table
         $validator
             ->dateTime('resolved_at')
             ->allowEmptyDateTime('resolved_at');
+
+        $validator
+            ->dateTime('confirmation_sent_at')
+            ->allowEmptyDateTime('confirmation_sent_at');
+
+        $validator
+            ->scalar('reply_subject')
+            ->maxLength('reply_subject', 255)
+            ->allowEmptyString('reply_subject');
+
+        $validator
+            ->scalar('reply_message')
+            ->allowEmptyString('reply_message');
+
+        $validator
+            ->scalar('reply_from_email')
+            ->email('reply_from_email')
+            ->maxLength('reply_from_email', 254)
+            ->allowEmptyString('reply_from_email');
+
+        $validator
+            ->dateTime('replied_at')
+            ->allowEmptyDateTime('replied_at');
 
         return $validator;
     }

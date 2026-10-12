@@ -76,7 +76,7 @@ class LearnersControllerTest extends TestCase
 
         $this->get('/admin/learners');
 
-        $this->assertResponseCode(403);
+        $this->assertRedirect('/dashboard');
     }
 
     public function testAdminCanViewLearnerResultsProgressAndLowScoringQuestions(): void

@@ -15,6 +15,7 @@
 
 $this->Html->css('course-content', ['block' => true]);
 $this->Html->css('course-quiz', ['block' => true]);
+$this->Html->css('certificates', ['block' => true]);
 
 $this->assign('title', 'Quiz result');
 $this->set('courseContentLayout', true);
@@ -99,6 +100,53 @@ $passed = (bool)$attempt->passed;
 
         </header>
 
+
+        <?php if (
+            $passed &&
+            $enrolment->status === 'completed' &&
+            $completedLessonCount === $lessonCount
+        ): ?>
+            <section class="quiz-completion-notice" aria-labelledby="course-completed-title">
+                <span class="quiz-completion-icon" aria-hidden="true">🎉</span>
+                <h2 id="course-completed-title">Course completed!</h2>
+                <p>
+                    You completed all lessons and passed the final quiz for
+                    <strong><?= h($course->title) ?></strong>.
+                </p>
+                <p>
+                    Completed on <?= h($enrolment->completed_at?->format('j F Y')) ?>.
+                    Your certificate is ready.
+                </p>
+                <?= $this->Html->link(
+                    __('View certificate'),
+                    [
+                        'controller' => 'Certificates',
+                        'action' => 'completion',
+                        $course->slug,
+                    ],
+                    ['class' => 'achievement-button'],
+                ) ?>
+            </section>
+
+            <section class="quiz-feedback-prompt" aria-labelledby="course-feedback-title">
+                <span class="quiz-feedback-icon" aria-hidden="true">★</span>
+                <div class="quiz-feedback-copy">
+                    <h2 id="course-feedback-title">How was this course?</h2>
+                    <p>Your feedback helps us improve our courses for future learners.</p>
+                </div>
+                <?= $this->Html->link(
+                    __('Share feedback'),
+                    [
+                        'controller' => 'CourseFeedback',
+                        'action' => 'edit',
+                        $course->slug,
+                    ],
+                    [
+                        'class' => 'achievement-button is-secondary quiz-feedback-button',
+                    ],
+                ) ?>
+            </section>
+        <?php endif; ?>
 
         <section class="quiz-result-answers">
 
@@ -252,14 +300,24 @@ $passed = (bool)$attempt->passed;
         <div class="quiz-result-actions">
 
             <?php if ($passed): ?>
-
-                <span></span>
-
                 <?= $this->Html->link(
-                    __('Finish course 🎉'),
+                    __('Return to course'),
                     [
                         'controller' => 'Courses',
-                        'action' => 'index',
+                        'action' => 'content',
+                        $course->slug,
+                    ],
+                    [
+                        'class' => 'button button-secondary',
+                    ]
+                ) ?>
+
+                <?= $this->Html->link(
+                    __('View completion summary'),
+                    [
+                        'controller' => 'Certificates',
+                        'action' => 'completion',
+                        $course->slug,
                     ],
                     [
                         'class' => 'button button-primary',

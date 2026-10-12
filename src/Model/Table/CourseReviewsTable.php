@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
  * @property \App\Model\Table\CoursesTable&\Cake\ORM\Association\BelongsTo $Courses
- *
  * @method \App\Model\Entity\CourseReview newEmptyEntity()
  * @method \App\Model\Entity\CourseReview newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\CourseReview> newEntities(array $data, array $options = [])
@@ -27,7 +25,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\CourseReview>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\CourseReview> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\CourseReview>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\CourseReview>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\CourseReview>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\CourseReview> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class CourseReviewsTable extends Table
@@ -47,6 +44,7 @@ class CourseReviewsTable extends Table
         $this->setPrimaryKey('id');
 
         $this->addBehavior('Timestamp');
+        $this->addBehavior('LearningNotifications');
 
         $this->belongsTo('Users', [
             'foreignKey' => 'user_id',
@@ -75,10 +73,15 @@ class CourseReviewsTable extends Table
 
         $validator
             ->requirePresence('rating', 'create')
-            ->notEmptyString('rating');
+            ->notEmptyString('rating')
+            ->add('rating', 'validRating', [
+                'rule' => static fn($value): bool => preg_match('/^[1-5]$/', (string)$value) === 1,
+                'message' => 'Choose a rating from 1 to 5 stars.',
+            ]);
 
         $validator
             ->scalar('review_text')
+            ->maxLength('review_text', 2000)
             ->allowEmptyString('review_text');
 
         $validator
@@ -98,7 +101,10 @@ class CourseReviewsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['user_id', 'course_id']), ['errorField' => 'user_id', 'message' => __('This combination of user_id and course_id already exists')]);
+        $rules->add($rules->isUnique(['user_id', 'course_id']), [
+            'errorField' => 'user_id',
+            'message' => __('Feedback has already been given for this course.'),
+        ]);
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
         $rules->add($rules->existsIn(['course_id'], 'Courses'), ['errorField' => 'course_id']);
 

@@ -265,7 +265,7 @@ $supportedBlockTypes = [
              MAIN LESSON
         ========================================= -->
 
-        <main class="course-content-main">
+        <div class="course-content-main">
 
             <header class="course-lesson-header">
 
@@ -456,7 +456,7 @@ $supportedBlockTypes = [
 
             </footer>
 
-        </main>
+        </div>
 
     </div>
 
