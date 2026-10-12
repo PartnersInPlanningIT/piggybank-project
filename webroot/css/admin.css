@@ -521,7 +521,7 @@
 }
 
 .admin-data-table td {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     color: var(--text-color);
 }
 
@@ -542,7 +542,7 @@
 .admin-table-secondary {
     display: block;
     margin-top: var(--spacing-xs);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     color: var(--text-muted);
 }
 

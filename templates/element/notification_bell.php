@@ -19,7 +19,7 @@ $unreadCount = $notificationUnreadCount ?? 0;
                     <small><?= h($item->notification->created->format('d M Y, H:i')) ?><?= $item->read_at === null ? ' · Unread' : '' ?></small>
                 </a>
             <?php endforeach; ?>
-            <?php if (empty($recentNotifications) || count($recentNotifications) === 0) : ?><p>No notifications yet.</p><?php endif; ?>
+            <?php if (empty($recentNotifications) || count($recentNotifications) === 0) : ?><p>No unread notifications.</p><?php endif; ?>
         </div>
         <?= $this->Html->link('View all notifications', ['prefix' => false, 'controller' => 'Notifications', 'action' => 'index'], ['class' => 'notification-all']) ?>
     </div>
