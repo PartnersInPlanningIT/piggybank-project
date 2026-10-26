@@ -214,6 +214,7 @@ class EnquiriesControllerTest extends TestCase
         $this->assertResponseOk();
         $this->assertNoMailSent();
         $this->assertSame(0, $this->fetchTable('Enquiries')->find()->count());
+        $this->assertResponseContains('Enter a valid email address.');
         $this->assertResponseContains('not-an-email');
     }
 

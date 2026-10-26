@@ -421,7 +421,7 @@ class SettingsControllerTest extends TestCase
             'last_name' => '  Wilson  ',
             'display_name' => '  Maggie  ',
             'email' => 'maggie@example.com',
-            'phone' => '+61 400 123 456',
+            'phone' => '0412345678',
             'role' => 'admin',
             'status' => 'disabled',
         ]);
@@ -433,7 +433,7 @@ class SettingsControllerTest extends TestCase
         $this->assertSame('Maggie', $learner->display_name);
         $this->assertSame('Maggie', $learner->full_name);
         $this->assertSame('maggie@example.com', $learner->email);
-        $this->assertSame('+61 400 123 456', $learner->phone);
+        $this->assertSame('0412345678', $learner->phone);
         $this->assertSame('learner', $learner->role);
         $this->assertSame('active', $learner->status);
         $this->assertSession('Maggie', 'Auth.display_name');
@@ -466,11 +466,11 @@ class SettingsControllerTest extends TestCase
             'first_name' => 'Margaret',
             'last_name' => 'Learner',
             'email' => 'margaret@example.com',
-            'phone' => 'call-me<script>',
+            'phone' => '0412 345 678',
         ]);
 
         $this->assertResponseOk();
-        $this->assertResponseContains('Phone number contains invalid characters');
+        $this->assertResponseContains('Enter a 10-digit phone number without spaces.');
         $learner = $this->fetchTable('Users')->get(self::LEARNER_ID);
         $this->assertNull($learner->phone);
     }

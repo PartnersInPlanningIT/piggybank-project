@@ -389,7 +389,7 @@ $tags = $course->tags ?? [];
 
                 <span class="course-management-pass-mark">
                     Pass mark:
-                    <?= h((string)$quiz->pass_percentage) ?>%
+                    <?= h(number_format((float)$quiz->pass_percentage, 0)) ?>%
                 </span>
             </div>
 

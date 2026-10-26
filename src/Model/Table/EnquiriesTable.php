@@ -97,10 +97,10 @@ class EnquiriesTable extends Table
 
         $validator
             ->scalar('email')
-            ->email('email')
+            ->email('email', false, 'Enter a valid email address.')
             ->maxLength('email', 254)
             ->requirePresence('email', 'create')
-            ->notEmptyString('email');
+            ->notEmptyString('email', 'Enter your email address.');
 
         $validator
             ->scalar('subject')
