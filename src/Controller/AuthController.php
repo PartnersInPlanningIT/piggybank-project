@@ -409,6 +409,14 @@ class AuthController extends AppController
             $result &&
             $result->isValid()
         ) {
+            if ($this->hasRole(User::ROLE_ADMIN)) {
+                return $this->redirect([
+                    'prefix' => 'Admin',
+                    'controller' => 'Insights',
+                    'action' => 'index',
+                ]);
+            }
+
             /*
              * If the user clicked a course before being asked
              * to log in, take them directly to that course.
