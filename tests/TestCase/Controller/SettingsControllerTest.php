@@ -475,6 +475,23 @@ class SettingsControllerTest extends TestCase
         $this->assertNull($learner->phone);
     }
 
+    public function testPlaceholderPhoneIsRejected(): void
+    {
+        $this->loginAs(self::LEARNER_ID);
+        $this->enableCsrfToken();
+
+        $this->post('/settings', [
+            'first_name' => 'Margaret',
+            'last_name' => 'Learner',
+            'email' => 'margaret@example.com',
+            'phone' => '0000000000',
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Enter a 10-digit phone number without spaces.');
+        $this->assertNull($this->fetchTable('Users')->get(self::LEARNER_ID)->phone);
+    }
+
     public function testNonImageAvatarIsRejected(): void
     {
         $temporaryFile = tempnam(sys_get_temp_dir(), 'avatar-test-');

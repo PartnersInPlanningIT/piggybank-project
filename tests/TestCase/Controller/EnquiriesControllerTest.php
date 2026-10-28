@@ -218,6 +218,23 @@ class EnquiriesControllerTest extends TestCase
         $this->assertResponseContains('not-an-email');
     }
 
+    public function testRepeatedEmailDomainSectionsAreRejected(): void
+    {
+        $this->enableCsrfToken();
+        $this->enableSecurityToken();
+        $this->post('/contact', [
+            'full_name' => 'Maggie Wilson',
+            'email' => 'maggie_wilson@u26s1151.iedev.org.au.org.au.org',
+            'subject' => 'Help with a course',
+            'message' => 'Could you please help?',
+        ]);
+
+        $this->assertResponseOk();
+        $this->assertNoMailSent();
+        $this->assertSame(0, $this->fetchTable('Enquiries')->find()->count());
+        $this->assertResponseContains('Enter a valid email address.');
+    }
+
     public function testOverlongMessageIsRejectedBeforePersistence(): void
     {
         $this->enableCsrfToken();
