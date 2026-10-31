@@ -419,10 +419,10 @@ class AuthController extends AppController
 
             /*
              * If the user clicked a course before being asked
-             * to log in, take them directly to that course.
+             * to log in, finish enrolment before showing their dashboard.
              *
-             * CoursesController::content() will consume the
-             * pending course and create the enrolment.
+             * CoursesController::content() will consume the pending course
+             * without marking its first lesson as started.
              */
             $session = $this->request->getSession();
 

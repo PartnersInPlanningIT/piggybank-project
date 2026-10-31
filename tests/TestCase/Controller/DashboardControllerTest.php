@@ -376,7 +376,7 @@ class DashboardControllerTest extends TestCase
         $this->loginAs(self::EMPTY_LEARNER_ID);
         $this->enableCsrfToken();
         $this->post('/courses/money-basics/enrol', ['last_lesson_id' => 2]);
-        $this->assertRedirect('/courses/money-basics');
+        $this->assertRedirect('/dashboard');
         $this->get('/dashboard');
         $this->assertResponseOk();
         $this->assertSame(1, $this->viewVariable('featuredCourse')['resume_lesson']->id);
@@ -385,6 +385,7 @@ class DashboardControllerTest extends TestCase
         $this->assertResponseOk();
         $this->assertSame(1, $this->viewVariable('currentLesson')->id);
         $this->assertSame(self::EMPTY_LEARNER_ID, $this->viewVariable('enrolment')->user_id);
+        $this->assertSame('in_progress', $this->viewVariable('enrolment')->status);
     }
 
     public function testDashboardHasNoFeaturedCourseWhenLearningIsComplete(): void
@@ -623,7 +624,7 @@ class DashboardControllerTest extends TestCase
         $this->enableCsrfToken();
 
         $this->post('/courses/money-basics/enrol', ['user_id' => self::OTHER_LEARNER_ID]);
-        $this->assertRedirect('/courses/money-basics');
+        $this->assertRedirect('/dashboard');
 
         $this->get('/dashboard');
         $this->assertResponseOk();
@@ -631,16 +632,42 @@ class DashboardControllerTest extends TestCase
         $card = $this->courseCard('Money basics');
         $this->assertSame(self::EMPTY_LEARNER_ID, $card['enrolment']->user_id);
         $this->assertSame('not_started', $card['enrolment']->status);
+        $this->assertNull($card['enrolment']->started_at);
         $this->assertSame(0, $card['progress_percentage']);
         $this->assertResponseNotContains('Saving smarter');
         $this->assertResponseContains('Start course');
 
         $this->post('/courses/money-basics/enrol');
-        $this->assertRedirect('/courses/money-basics');
+        $this->assertRedirect('/dashboard');
         $this->assertSame(1, $this->getTableLocator()->get('Enrolments')->find()->where([
             'user_id' => self::EMPTY_LEARNER_ID,
             'course_id' => 1,
         ])->count());
+    }
+
+    public function testPendingCourseEnrolmentStaysNotStartedUntilLessonIsOpened(): void
+    {
+        $this->loginAs(self::EMPTY_LEARNER_ID);
+        $this->session(['PendingCourse' => ['slug' => 'money-basics']]);
+
+        $this->get('/courses/money-basics');
+
+        $this->assertRedirect('/dashboard');
+        $this->assertSessionNotHasKey('PendingCourse.slug');
+        $enrolment = $this->fetchTable('Enrolments')->find()
+            ->where(['user_id' => self::EMPTY_LEARNER_ID, 'course_id' => 1])
+            ->firstOrFail();
+        $this->assertSame('not_started', $enrolment->status);
+        $this->assertNull($enrolment->started_at);
+        $this->assertSame(0, $this->fetchTable('LessonProgress')->find()
+            ->where(['enrolment_id' => $enrolment->id])->count());
+
+        // Synthetic requests do not carry the response session into the next request.
+        $this->session(['PendingCourse' => []]);
+        $this->get('/courses/money-basics');
+
+        $this->assertResponseOk();
+        $this->assertSame('in_progress', $this->fetchTable('Enrolments')->get($enrolment->id)->status);
     }
 
     public function testReenrollingRestoresWithdrawnCourseWithoutLosingProgress(): void
@@ -648,7 +675,7 @@ class DashboardControllerTest extends TestCase
         $this->loginAs(self::LEARNER_ID);
         $this->enableCsrfToken();
         $this->post('/courses/investing-essentials/enrol');
-        $this->assertRedirect('/courses/investing-essentials');
+        $this->assertRedirect('/dashboard');
 
         $this->get('/dashboard');
         $this->assertResponseOk();

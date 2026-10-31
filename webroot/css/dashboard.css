@@ -931,6 +931,103 @@
     gap: var(--spacing-xl);
 }
 
+.my-courses-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.my-courses-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-base);
+}
+
+.my-courses-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-base);
+    min-height: var(--spacing-5xl);
+    padding: var(--spacing-base) var(--spacing-lg);
+
+    border: 1px solid var(--dashboard-border);
+    border-radius: var(--radius-full);
+
+    background: var(--dashboard-surface);
+    color: var(--dashboard-text-soft);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.my-courses-filter:hover,
+.my-courses-filter[aria-current="page"] {
+    border-color: var(--dashboard-accent);
+
+    background: var(--dashboard-accent);
+    color: var(--white);
+}
+
+.my-courses-filter:focus-visible,
+.my-courses-sort select:focus-visible {
+    outline: 3px solid var(--dashboard-accent);
+    outline-offset: 3px;
+}
+
+.my-courses-filter-count {
+    display: inline-grid;
+    min-width: var(--spacing-xl);
+    padding-inline: var(--spacing-xs);
+    place-items: center;
+
+    border: 1px solid currentColor;
+    border-radius: var(--radius-full);
+}
+
+.my-courses-sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-base);
+    max-width: 100%;
+    margin: 0;
+}
+
+.my-courses-sort label {
+    color: var(--dashboard-text-soft);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
+.my-courses-sort select {
+    min-height: var(--spacing-5xl);
+    max-width: 100%;
+    padding: var(--spacing-base);
+
+    border: 1px solid var(--dashboard-border);
+    border-radius: var(--radius-lg);
+
+    background: var(--dashboard-surface);
+    color: var(--text-dark);
+    font: inherit;
+    font-size: var(--font-size-sm);
+}
+
+.my-courses-filter-empty .dashboard-button {
+    margin-top: var(--spacing-xl);
+}
+
+.my-courses-filter-empty h2 {
+    margin: 0;
+
+    color: var(--text-dark);
+    font-size: 1.25rem;
+}
+
 .my-courses-list {
     max-height: var(--my-courses-list-height, 850px);
     overflow-y: auto;
