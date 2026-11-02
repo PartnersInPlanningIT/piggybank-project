@@ -22,6 +22,8 @@ class LearnerAnalyticsService
         'users',
         'course_categories',
         'courses',
+        'tags',
+        'courses_tags',
         'lessons',
         'enrolments',
         'lesson_progress',
@@ -39,8 +41,8 @@ class LearnerAnalyticsService
     /**
      * Return the complete admin learner-report payload.
      *
-     * Course categories are exposed as topics because they are the application's
-     * existing taxonomy for grouping related course content.
+     * Topics match both a course's primary category and its tags with the same
+     * topic slug, so courses covering multiple topics stay in the report.
      *
      * @return array<string, mixed>
      */
@@ -321,9 +323,22 @@ SQL;
             $types['course_id'] = 'integer';
         }
         if ($topicId !== null) {
-            $conditions[] = 'c.category_id = :topic_id';
+            $conditions[] = <<<SQL
+(
+    c.category_id = :topic_id
+    OR EXISTS (
+        SELECT 1
+        FROM courses_tags ct
+        INNER JOIN tags t ON t.id = ct.tag_id
+        INNER JOIN course_categories topic ON topic.slug = t.slug
+        WHERE ct.course_id = c.id AND topic.id = :tag_topic_id
+    )
+)
+SQL;
             $params['topic_id'] = $topicId;
             $types['topic_id'] = 'integer';
+            $params['tag_topic_id'] = $topicId;
+            $types['tag_topic_id'] = 'integer';
         }
 
         return [

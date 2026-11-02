@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Controller\Admin;
 
 use Cake\Database\Connection;
+use Cake\Database\Schema\TableSchema;
 use Cake\Datasource\ConnectionManager;
 use Cake\I18n\DateTime;
 use Cake\TestSuite\IntegrationTestTrait;
@@ -42,6 +43,16 @@ class LearnersControllerTest extends TestCase
 
     private Connection $connection;
 
+    /**
+     * @var list<string>
+     */
+    private array $createdTagTables = [];
+
+    /**
+     * @var list<int>
+     */
+    private array $insertedTagIds = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -50,6 +61,7 @@ class LearnersControllerTest extends TestCase
         $connection = ConnectionManager::get('test');
         $this->connection = $connection;
 
+        $this->createTagTables();
         $this->seedUsers();
         $this->seedCoursesAndProgress();
         $this->seedQuizResults();
@@ -57,6 +69,15 @@ class LearnersControllerTest extends TestCase
 
     protected function tearDown(): void
     {
+        foreach ($this->insertedTagIds as $tagId) {
+            $this->connection->delete('courses_tags', ['tag_id' => $tagId]);
+            $this->connection->delete('tags', ['id' => $tagId]);
+        }
+        foreach (array_reverse($this->createdTagTables) as $table) {
+            foreach ((new TableSchema($table))->dropSql($this->connection) as $sql) {
+                $this->connection->execute($sql);
+            }
+        }
         unset($this->connection);
 
         parent::tearDown();
@@ -151,6 +172,60 @@ class LearnersControllerTest extends TestCase
         $this->assertMetricValue('Quiz attempts', '4');
     }
 
+    public function testCombinedTopicAndCourseFiltersIncludeMatchingCourseTags(): void
+    {
+        $this->seedTaggedMoneyBasics();
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/admin/learners?topic=3&course=1');
+
+        $this->assertResponseOk();
+        $this->assertSame(['course' => 1, 'topic' => 3], $this->viewVariable('filters'));
+        $this->assertCount(2, $this->viewVariable('learnerResults'));
+        $this->assertCount(2, $this->viewVariable('lowScoringQuestions'));
+        $this->assertSame(2, $this->viewVariable('summary')['learner_count']);
+        $this->assertSame(3, $this->viewVariable('summary')['quiz_attempt_count']);
+        $this->assertSame(60.0, $this->viewVariable('summary')['average_score']);
+        $this->assertSame(50.0, $this->viewVariable('summary')['completion_rate']);
+        $this->assertStringContainsString('Money Basics', $this->tableText('learner-results-table'));
+        $this->assertResponseContains('Which cost should be paid first?');
+        $this->assertResponseNotContains('What does diversification reduce?');
+    }
+
+    public function testTopicFilterIncludesTaggedCoursesWithoutADuplicateCount(): void
+    {
+        $this->seedTaggedMoneyBasics();
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        foreach ([3, 1] as $topicId) {
+            $this->get('/admin/learners?topic=' . $topicId);
+
+            $this->assertResponseOk();
+            $this->assertCount(2, $this->viewVariable('learnerResults'));
+            $this->assertSame(2, $this->viewVariable('summary')['enrolment_count']);
+            $this->assertSame(3, $this->viewVariable('summary')['quiz_attempt_count']);
+            $this->assertSame(60.0, $this->viewVariable('summary')['average_score']);
+            $this->assertCount(2, $this->viewVariable('lowScoringQuestions'));
+            $this->assertSame([3, 3], array_column($this->viewVariable('lowScoringQuestions'), 'response_count'));
+        }
+    }
+
+    public function testTopicAndCourseWithoutAnyMatchingCategoryOrTagRemainEmpty(): void
+    {
+        $this->seedTaggedMoneyBasics();
+        $this->loginAs(self::ADMIN_ID, 'admin');
+
+        $this->get('/admin/learners?topic=3&course=2');
+
+        $this->assertResponseOk();
+        $this->assertSame(['course' => 2, 'topic' => 3], $this->viewVariable('filters'));
+        $this->assertSame([], $this->viewVariable('learnerResults'));
+        $this->assertSame([], $this->viewVariable('lowScoringQuestions'));
+        $this->assertSame(0, $this->viewVariable('summary')['learner_count']);
+        $this->assertSame(0, $this->viewVariable('summary')['quiz_attempt_count']);
+        $this->assertResponseContains('No learner results match these filters');
+    }
+
     public function testMatchingResultsAndLowQuestionsAreNotSilentlyTruncated(): void
     {
         for ($index = 1; $index <= 251; $index++) {
@@ -214,6 +289,46 @@ class LearnersControllerTest extends TestCase
         $this->post('/admin/learners');
 
         $this->assertResponseCode(405);
+    }
+
+    private function createTagTables(): void
+    {
+        // These legacy catalogue tables are supplied by the SQL schema, not the migrations.
+        $availableTables = $this->connection->getSchemaCollection()->listTables();
+        $tags = new TableSchema('tags');
+        $tags->addColumn('id', ['type' => 'integer']);
+        $tags->addColumn('name', ['type' => 'string', 'length' => 100]);
+        $tags->addColumn('slug', ['type' => 'string', 'length' => 100]);
+        $tags->addConstraint('primary', ['type' => 'primary', 'columns' => ['id']]);
+        $courseTags = new TableSchema('courses_tags');
+        $courseTags->addColumn('course_id', ['type' => 'integer']);
+        $courseTags->addColumn('tag_id', ['type' => 'integer']);
+        $courseTags->addConstraint('primary', ['type' => 'primary', 'columns' => ['course_id', 'tag_id']]);
+        foreach ([$tags, $courseTags] as $schema) {
+            if (in_array($schema->name(), $availableTables, true)) {
+                continue;
+            }
+            foreach ($schema->createSql($this->connection) as $sql) {
+                $this->connection->execute($sql);
+            }
+            $this->createdTagTables[] = $schema->name();
+        }
+    }
+
+    private function seedTaggedMoneyBasics(): void
+    {
+        $this->connection->update('courses', ['title' => 'Money Basics', 'slug' => 'money-basics'], ['id' => 1]);
+        $this->connection->insert('course_categories', [
+            'id' => 3, 'name' => 'Budgeting', 'slug' => 'budgeting', 'display_order' => 3, 'is_active' => true,
+        ]);
+        // Tag IDs deliberately differ from category IDs; topics match by their slug.
+        $tagId = (int)$this->connection->execute('SELECT COALESCE(MAX(id), 0) + 100 FROM tags')->fetchColumn(0);
+        foreach (['Budgeting' => 'budgeting', 'Money foundations' => 'money-foundations'] as $name => $slug) {
+            $this->connection->insert('tags', ['id' => $tagId, 'name' => $name, 'slug' => $slug]);
+            $this->insertedTagIds[] = $tagId;
+            $this->connection->insert('courses_tags', ['course_id' => 1, 'tag_id' => $tagId]);
+            $tagId++;
+        }
     }
 
     private function seedUsers(): void
