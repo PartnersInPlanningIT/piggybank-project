@@ -60,7 +60,7 @@ $this->set('courseContentLayout', true);
 
             <div class="quiz-header-summary-item">
                 <strong>
-                    <?= h((string)$quiz->pass_percentage) ?>%
+                    <?= h(number_format((float)$quiz->pass_percentage, 0)) ?>%
                 </strong>
 
                 <span><?= __('Required to pass') ?></span>

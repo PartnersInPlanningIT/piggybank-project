@@ -80,6 +80,26 @@ class UsersTable extends Table
 
         $validator
             ->email('email')
+            ->add('email', 'validDomainStructure', [
+                'rule' => static function ($value): bool {
+                    $domain = strtolower((string)substr(strrchr((string)$value, '@') ?: '', 1));
+                    $labels = explode('.', $domain);
+
+                    if (count($labels) < 2 || count($labels) > 6) {
+                        return false;
+                    }
+
+                    foreach ($labels as $label) {
+                        if (preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/', $label) !== 1) {
+                            return false;
+                        }
+                    }
+
+                    return count($labels) === count(array_unique($labels))
+                        && preg_match('/^[a-z]{2,24}$/', (string)end($labels)) === 1;
+                },
+                'message' => 'The provided value must be an e-mail address',
+            ])
             ->maxLength('email', 254)
             ->requirePresence('email', 'create')
             ->notEmptyString('email');
@@ -87,12 +107,11 @@ class UsersTable extends Table
         $validator
             ->scalar('phone')
             ->allowEmptyString('phone')
-            ->maxLength('phone', 32)
-            ->add('phone', 'validCharacters', [
+            ->add('phone', 'australianPhone', [
                 'rule' => static function ($value): bool {
-                    return preg_match('/^[0-9+().\s-]+$/', (string)$value) === 1;
+                    return preg_match('/^(?:04[0-9]{8}|0[2378][0-9]{8})$/', (string)$value) === 1;
                 },
-                'message' => 'Phone number contains invalid characters',
+                'message' => 'Enter a 10-digit phone number without spaces.',
             ]);
 
         $validator

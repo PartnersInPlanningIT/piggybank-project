@@ -42,10 +42,14 @@ $this->Html->css('auth', ['block' => true]); // borrowed from auth pages for for
                                 'onInput' => "this.value = this.value.replace(/\d/g, '')",
                             ]) ?>
                             <?= $this->Form->control('email', [
+                                'type' => 'email',
                                 'label' => ['text' => 'Email address', 'class' => 'form-label'],
                                 'class' => 'form-control',
                                 'placeholder' => 'name@example.com',
                                 'value' => $enquiry['email'],
+                                'maxlength' => 254,
+                                'autocomplete' => 'email',
+                                'required' => true,
                             ]) ?>
                             <?= $this->Form->control('subject', [
                                 'label' => ['text' => 'Subject', 'class' => 'form-label'],
