@@ -10,7 +10,7 @@ use Cake\Http\Exception\ForbiddenException;
 
 class MyCoursesController extends AppController
 {
-    /** Filter and sort the learner's current enrolments, including unavailable courses. */
+    /** Filter and sort the learner's current enrolments. */
     public function index(): void
     {
         $this->request->allowMethod(['get']);
@@ -21,23 +21,23 @@ class MyCoursesController extends AppController
 
         $courseCards = (new LearnerCoursesService())->forLearner((string)$identity->getIdentifier(), true);
         $statusOptions = [
-            'enrolled' => __('Enrolled'),
             Enrolment::STATUS_IN_PROGRESS => __('In progress'),
             Enrolment::STATUS_COMPLETED => __('Completed'),
         ];
         $sortOptions = [
             'recent' => __('Most recent activity'),
-            'title' => __('Course name (A–Z)'),
+            'title' => __('Course name (A-Z)'),
             'progress_desc' => __('Progress (high to low)'),
             'progress_asc' => __('Progress (low to high)'),
         ];
-        $status = $this->request->getQuery('status', 'enrolled');
-        $status = is_string($status) && isset($statusOptions[$status]) ? $status : 'enrolled';
+        $status = $this->request->getQuery('status', Enrolment::STATUS_IN_PROGRESS);
+        $status = is_string($status) && isset($statusOptions[$status]) ? $status : Enrolment::STATUS_IN_PROGRESS;
         $sort = $this->request->getQuery('sort', 'recent');
         $sort = is_string($sort) && isset($sortOptions[$sort]) ? $sort : 'recent';
 
         $courseCounts = array_fill_keys(array_keys($statusOptions), 0);
-        $courseCounts['enrolled'] = count($courseCards);
+        $totalCourses = count($courseCards);
+
         foreach ($courseCards as $card) {
             $enrolmentStatus = $card['enrolment']->status;
             if (isset($courseCounts[$enrolmentStatus])) {
@@ -45,12 +45,10 @@ class MyCoursesController extends AppController
             }
         }
 
-        if ($status !== 'enrolled') {
-            $courseCards = array_values(array_filter(
-                $courseCards,
-                static fn(array $card): bool => $card['enrolment']->status === $status,
-            ));
-        }
+        $courseCards = array_values(array_filter(
+            $courseCards,
+            static fn(array $card): bool => $card['enrolment']->status === $status,
+        ));
 
         if ($sort !== 'recent') {
             usort($courseCards, static function (array $left, array $right) use ($sort): int {
@@ -69,6 +67,6 @@ class MyCoursesController extends AppController
 
         $this->viewBuilder()->setLayout('learner');
         $this->set('activeLearnerNav', 'my-courses');
-        $this->set(compact('courseCards', 'courseCounts', 'statusOptions', 'sortOptions', 'status', 'sort'));
+        $this->set(compact('courseCards', 'courseCounts', 'totalCourses', 'statusOptions', 'sortOptions', 'status', 'sort'));
     }
 }

@@ -224,9 +224,9 @@ class CoursesController extends AppController
 
         $this->Flash->success(__('You are now enrolled in this course.'));
 
-        return $this->redirect([
-            'controller' => 'Dashboard',
-            'action' => 'index',
+       return $this->redirect([
+            'action' => 'content',
+            $course->slug,
         ]);
     }
 

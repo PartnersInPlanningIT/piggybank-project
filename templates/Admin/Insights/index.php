@@ -208,7 +208,6 @@ $journeySteps = [
                 <span class="admin-kpi-icon" aria-hidden="true"><i class="fa-solid fa-book-open-reader"></i></span>
             </div>
             <div class="admin-kpi-value"><?= h($formatCount($totalEnrolments)) ?></div>
-            <p class="admin-kpi-meta">Withdrawn enrolments are shown separately</p>
         </article>
 
         <article class="admin-kpi-card">

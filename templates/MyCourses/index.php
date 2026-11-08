@@ -3,6 +3,7 @@
  * @var \App\View\AppView $this
  * @var list<array<string, mixed>> $courseCards
  * @var array<string, int> $courseCounts
+ * @var int $totalCourses
  * @var array<string, string> $statusOptions
  * @var array<string, string> $sortOptions
  * @var string $status
@@ -18,14 +19,10 @@ $this->set('activeNav', 'dashboard');
                 <div>
                     <p class="dashboard-eyebrow">My learning</p>
                     <h1 id="my-courses-title">My courses</h1>
-                    <p>View all your enrolled courses, or find those in progress and completed.</p>
+                    <p>View all of the courses that are in progress or completed.</p>
                 </div>
                 <span class="dashboard-section-count">
-                    <?= count($courseCards) ?>
-                    <?php if ($status !== 'enrolled') : ?>
-                        of <?= $courseCounts['enrolled'] ?>
-                    <?php endif; ?>
-                    <?= $courseCounts['enrolled'] === 1 ? 'course' : 'courses' ?>
+                    <?= count($courseCards) ?> of <?= $totalCourses ?> <?= $totalCourses === 1 ? 'course' : 'courses' ?>
                 </span>
             </div>
             <div class="my-courses-toolbar">
@@ -60,7 +57,7 @@ $this->set('activeNav', 'dashboard');
                 <div class="my-courses-list" role="region" aria-label="<?= h($statusOptions[$status]) ?> courses" tabindex="0">
                     <?= $this->element('learner/course_cards', compact('courseCards')) ?>
                 </div>
-            <?php elseif ($courseCounts['enrolled'] > 0) : ?>
+            <?php elseif ($totalCourses > 0) : ?>
                 <div class="dashboard-content-empty my-courses-filter-empty" role="status">
                     <div class="dashboard-empty-icon" aria-hidden="true">📚</div>
                     <h2><?= $status === 'completed' ? 'No completed courses yet' : 'No courses in progress' ?></h2>
@@ -69,9 +66,6 @@ $this->set('activeNav', 'dashboard');
                             ? 'Keep learning! Your completed courses will appear here.'
                             : 'Start one of your enrolled courses to see it here.' ?>
                     </p>
-                    <?= $this->Html->link('View enrolled courses', [
-                        'action' => 'index', '?' => ['status' => 'enrolled', 'sort' => $sort],
-                    ], ['class' => 'dashboard-button dashboard-button--secondary']) ?>
                 </div>
             <?php else : ?>
                 <?= $this->element('learner/course_cards', compact('courseCards')) ?>
