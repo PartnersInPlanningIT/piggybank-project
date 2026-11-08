@@ -420,6 +420,10 @@ p {
     /* padding: var(--spacing-md); */
 }
 
+.course-header-auth-panel {
+    justify-self: flex-end;
+}
+
 .navbar-toggler {
     border: none;
     background: transparent;
@@ -431,7 +435,7 @@ p {
 }
 
 .nav-dashboard-link {
-    padding: var(--spacing-base);
+    padding: var(--spacing-md);
 
     border: 1px solid transparent;
     border-radius: var(--radius-xl);
@@ -1215,7 +1219,6 @@ article.course-card-button {
     .site-nav .nav-auth-panel .btn {
         text-align: center;
         justify-content: center;
-        padding: var(--spacing-md) var(--spacing-4xl);
         font-size: var(--font-size-sm);
     }
     .site-nav .nav-layout {

@@ -61,9 +61,6 @@ $tag = $this->request->getQuery('tag');
                     </div>
 
                     <div class="course-hero-card-content">
-                        <span class="eyebrow">
-                            Start here
-                        </span>
 
                         <p class="course-hero-card-title">
                             Build your money confidence.
