@@ -127,7 +127,7 @@ class CoursesController extends AppController
     }
 
     /**
-     * Enrol the current learner in a course and open its content.
+     * Enrol the current learner in a course without starting a lesson.
      *
      * @param string|null $courseSlug Course slug.
      * @return \Cake\Http\Response
@@ -224,7 +224,7 @@ class CoursesController extends AppController
 
         $this->Flash->success(__('You are now enrolled in this course.'));
 
-        return $this->redirect([
+       return $this->redirect([
             'action' => 'content',
             $course->slug,
         ]);
@@ -305,25 +305,39 @@ class CoursesController extends AppController
         $session = $this->request->getSession();
         $pendingCourseSlug = $session->read('PendingCourse.slug');
 
-        if (
-            !$enrolment &&
-            $pendingCourseSlug === $course->slug
-        ) {
-            $now = new \Cake\I18n\DateTime();
+        if ($pendingCourseSlug === $course->slug) {
+            if (!$enrolment) {
+                $enrolment = $this->Courses->Enrolments->find()
+                    ->where([
+                        'Enrolments.user_id' => $userId,
+                        'Enrolments.course_id' => $course->id,
+                    ])
+                    ->first();
 
-            $enrolment = $this->Courses->Enrolments->newEntity([
-                'user_id' => $userId,
-                'course_id' => $course->id,
-                'status' => 'not_started',
-                'enrolled_at' => $now,
-                'last_accessed_at' => $now,
-            ]);
-
-            $this->Courses->Enrolments->saveOrFail($enrolment);
-
-            $enrolment->lesson_progress = [];
+                if ($enrolment?->status === Enrolment::STATUS_WITHDRAWN) {
+                    $enrolment->status = $enrolment->completed_at
+                        ? Enrolment::STATUS_COMPLETED
+                        : ($enrolment->started_at ? Enrolment::STATUS_IN_PROGRESS : Enrolment::STATUS_NOT_STARTED);
+                    $this->Courses->Enrolments->saveOrFail($enrolment);
+                } elseif (!$enrolment) {
+                    $now = new \Cake\I18n\DateTime();
+                    $enrolment = $this->Courses->Enrolments->newEntity([
+                        'user_id' => $userId,
+                        'course_id' => $course->id,
+                        'status' => Enrolment::STATUS_NOT_STARTED,
+                        'enrolled_at' => $now,
+                        'last_accessed_at' => $now,
+                    ]);
+                    $this->Courses->Enrolments->saveOrFail($enrolment);
+                }
+            }
 
             $session->delete('PendingCourse.slug');
+
+            return $this->redirect([
+                'controller' => 'Dashboard',
+                'action' => 'index',
+            ]);
         }
 
         if (!$enrolment) {

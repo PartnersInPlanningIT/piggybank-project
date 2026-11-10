@@ -120,7 +120,6 @@ $selectedCourse = (string)$valueOf(
 
 $totalEnrolments = $asNumber($valueOf($summary, 'total_enrolments', 0));
 $participatingLearners = $asNumber($valueOf($summary, 'participating_learners', 0));
-$participationRate = $asNumber($valueOf($summary, 'participation_rate', 0));
 $completions = $asNumber($valueOf($summary, 'completions', 0));
 $completionRate = $asNumber($valueOf($summary, 'completion_rate', 0));
 $notStarted = $asNumber($valueOf($summary, 'not_started', 0));
@@ -209,7 +208,6 @@ $journeySteps = [
                 <span class="admin-kpi-icon" aria-hidden="true"><i class="fa-solid fa-book-open-reader"></i></span>
             </div>
             <div class="admin-kpi-value"><?= h($formatCount($totalEnrolments)) ?></div>
-            <p class="admin-kpi-meta">Withdrawn enrolments are shown separately</p>
         </article>
 
         <article class="admin-kpi-card">
@@ -218,7 +216,11 @@ $journeySteps = [
                 <span class="admin-kpi-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
             </div>
             <div class="admin-kpi-value"><?= h($formatCount($participatingLearners)) ?></div>
-            <p class="admin-kpi-meta"><?= h($formatPercent($participationRate)) ?> participation rate</p>
+            <p class="admin-kpi-meta">
+                <?= $selectedCourse !== ''
+                    ? 'Learners with an in-progress or completed enrolment in this course.'
+                    : 'Unique learners with at least one in-progress or completed course enrolment.' ?>
+            </p>
         </article>
 
         <article class="admin-kpi-card">

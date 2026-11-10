@@ -84,7 +84,7 @@ $attempts = $quiz?->quiz_attempts ?? [];
             <dl class="course-management-details">
                 <div>
                     <dt>Pass mark</dt>
-                    <dd><?= h((string)$quiz->pass_percentage) ?>%</dd>
+                    <dd><?= h(number_format((float)$quiz->pass_percentage, 0)) ?>%</dd>
                 </div>
 
                 <div>

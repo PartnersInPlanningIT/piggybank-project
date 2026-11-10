@@ -32,7 +32,6 @@ $this->set('activeAdminNav', 'notifications');
         <?= $this->Form->control('audience', ['label' => 'Send to', 'options' => ['all' => 'All learners', 'course' => 'Learners enrolled in a course', 'selected' => 'Selected learners'], 'id' => 'notification-audience']) ?>
         <div data-audience="course">
             <?= $this->Form->control('audience_course_id', ['label' => 'Recipient course', 'options' => $courses, 'empty' => 'Choose a course']) ?>
-            <p class="notification-help">Learners who have withdrawn from this course are excluded.</p>
         </div>
         <fieldset data-audience="selected">
             <legend>Select learners</legend>

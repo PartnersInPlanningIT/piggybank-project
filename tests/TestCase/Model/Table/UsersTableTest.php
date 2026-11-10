@@ -64,6 +64,30 @@ class UsersTableTest extends TestCase
         $this->assertArrayHasKey('password_confirm', $errors);
     }
 
+    public function testValidationRejectsRepeatedEmailDomainSections(): void
+    {
+        $user = $this->Users->newEntity($this->validUserData([
+            'email' => 'maggie_wilson@u26s1151.iedev.org.au.org.au.org',
+        ]));
+
+        $this->assertArrayHasKey('email', $user->getErrors());
+    }
+
+    public function testValidationAcceptsAustralianPhoneNumbers(): void
+    {
+        foreach (['0412345678', '0391234567'] as $phone) {
+            $user = $this->Users->newEntity($this->validUserData(['phone' => $phone]));
+            $this->assertArrayNotHasKey('phone', $user->getErrors());
+        }
+    }
+
+    public function testValidationRejectsPlaceholderPhoneNumber(): void
+    {
+        $user = $this->Users->newEntity($this->validUserData(['phone' => '0000000000']));
+
+        $this->assertArrayHasKey('phone', $user->getErrors());
+    }
+
     public function testValidationRejectsUnknownRole(): void
     {
         $user = $this->Users->newEntity($this->validUserData([

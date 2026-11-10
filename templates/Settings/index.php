@@ -117,13 +117,13 @@ $initials = $initials !== '' ? $initials : 'L';
                     'label' => 'Phone number (optional)',
                     'class' => 'form-control',
                     'inputmode' => 'numeric',
-                    'pattern' => '[0-9]{10}',
+                    'pattern' => '(?:04[0-9]{8}|0[2378][0-9]{8})',
                     'minlength' => 10,
                     'maxlength' => 10,
                     'autocomplete' => 'tel',
                 ]) ?>
                 <p class="settings-field-help">
-                    Enter exactly 10 digits without spaces, for example 0412345678.
+                    Enter a 10-digit Australian mobile or landline number without spaces.
                 </p>
 
                 <div class="settings-actions">
