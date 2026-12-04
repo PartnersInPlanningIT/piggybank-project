@@ -1,125 +1,153 @@
-# team151-app_fit3048
+# Piggy Bank Project
 
-## Database setup
+A financial-literacy learning website. Learners sign up, take short courses on money topics (needs vs. wants,
+saving, smart spending, goal setting), complete quizzes and earn certificates. Administrators manage courses and
+site content, reply to enquiries and feedback, message learners and view usage insights.
 
-Use `config/schema/piggy_bank_project.sql` as the single application schema and `piggy_bank_project` as the database name
-in `config/app_local.php` (or `DATABASE_URL`). The duplicate legacy schema files have been retired.
+Built with PHP 8.3 / [CakePHP 5](https://book.cakephp.org/5/en/index.html) and MySQL/MariaDB.
 
-The SQL file includes all 20 application migrations, including
-notification tables, email preferences, lesson resume bookmarks, private feedback replies, the email signature and certificate template. Its migration
-ledger records those versions as applied, so importing it gives a current schema immediately.
+## Features
 
-For a fresh local database, run `composer run-schema`. This imports the complete schema, checks for any newer
-migrations, imports `config/schema/sample-data.sql` into the same database, and runs the application seeds.
-The sample-data file contains optional demo records; it is not a separate database schema.
+**Public site**
+- Home, About Us, Privacy Policy and Terms pages (text editable by admins)
+- Course catalogue
+- "Find a course" recommendation quiz
+- Contact form (enquiries are emailed to the site admin)
+- Accessibility widget (font size, contrast, keyboard navigation)
 
-For an existing database, run `php bin/cake.php migrations migrate` only. Do not re-import the fresh-install
-schema or demo data over an existing database. Notification email setup is documented in `docs/notifications.md`.
+**Learners**
+- Register, log in (with captcha), forgotten-password reset
+- Dashboard with progress overview and "resume where you left off"
+- Course lessons, end-of-course quizzes and results
+- Downloadable PDF certificates on course completion
+- Course feedback / reviews
+- In-app notifications, with optional email alerts
+- Account settings: profile, change password, delete account
 
-## Getting started
+**Administrators** (`/admin`)
+- Course builder: courses, lessons, lesson content blocks, quizzes and questions, with preview
+- Site content editor (page text, footer, email signature, certificate template)
+- Enquiries inbox with replies and status tracking
+- Learner list and learner feedback with private replies
+- Send notifications to all learners, a course's learners or selected learners
+- Insights dashboard (enrolments, completions, quiz analytics)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-- [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Project structure
 
 ```
-cd existing_repo
-git remote add origin https://git.infotech.monash.edu/UGIE/ugie-2026/team151/team151-app_fit3048.git
-git branch -M main
-git push -uf origin main
+config/              App configuration
+  app.php              Default settings (reads environment variables)
+  app_local.example.php  Template for local settings -> copy to app_local.php
+  routes.php           URL routes
+  Migrations/          Database migrations
+  Seeds/               Default users and site content
+  schema/              Full SQL schema (piggy_bank_project.sql) and optional demo data (sample-data.sql)
+src/
+  Controller/          Public and learner pages
+  Controller/Admin/    Admin area
+  Model/               Database tables and entities
+  Service/             Business logic (certificates, notifications, analytics, email, image storage)
+  Command/             CLI commands (e.g. sending queued notification emails)
+templates/           Page templates (HTML/PHP), emails and layouts
+webroot/             Public files: CSS, JS, images, user uploads
+plugins/cakephp-content-blocks/  Editable site content plugin
+scripts/             Database setup helpers (used by `composer run-schema`)
+tests/               PHPUnit tests
+docs/                Data dictionary, migration notes, notification docs
+Dockerfile, compose.yaml  Container setup
 ```
 
-## Integrate with your tools
+## Running it
 
-- [Set up project integrations](https://git.infotech.monash.edu/UGIE/ugie-2026/team151/team151-app_fit3048/-/settings/integrations)
+### Option A: Docker (recommended)
 
-## Collaborate with your team
+Requires Docker with Compose.
 
-- [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-- [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-- [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-- [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-- [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+1. Create the secrets file and fill in every value:
 
-## Test and Deploy
+   ```sh
+   cp .env.compose.example .env.compose
+   ```
 
-Use the built-in continuous integration in GitLab.
+   Use long random alphanumeric values, e.g. `openssl rand -hex 32`.
 
-- [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-- [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-- [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-- [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-- [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+2. Build and start the app and database:
 
----
+   ```sh
+   docker compose --env-file .env.compose up -d --build
+   ```
 
-# Editing this README
+3. First run only: set up the database.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+   ```sh
+   # Load the schema
+   docker compose --env-file .env.compose exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"' < config/schema/piggy_bank_project.sql
 
-## Suggestions for a good README
+   # Apply any newer migrations and load default site content and users
+   docker compose --env-file .env.compose exec app php bin/cake.php migrations migrate
+   docker compose --env-file .env.compose exec app php bin/cake.php seeds run ContentBlocksSeed
+   docker compose --env-file .env.compose exec app php bin/cake.php seeds run DefaultUsersSeed
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+   # Optional: demo courses and data
+   docker compose --env-file .env.compose exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" piggy_bank_project' < config/schema/sample-data.sql
+   ```
 
-## Name
+4. Open http://localhost:8081.
 
-Choose a self-explaining name for your project.
+The app listens only on `127.0.0.1:8081`. To serve it publicly, put a reverse proxy (e.g. Caddy or nginx) with
+HTTPS in front of it and set `APP_FULL_BASE_URL` in `compose.yaml` to the public URL.
 
-## Description
+Uploaded files and the database are kept in the Docker volumes `app_uploads` and `mariadb_data`. Back these up.
 
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Option B: Local PHP (for development)
 
-## Badges
+Requires PHP 8.2+ (extensions: intl, mbstring, pdo_mysql, gd, zip), [Composer](https://getcomposer.org/) and
+MySQL or MariaDB.
 
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```sh
+composer install
+cp config/app_local.example.php config/app_local.php
+# Edit config/app_local.php: set the database username/password (database name: piggy_bank_project)
+composer run-schema     # creates the database, loads demo data and default users
+bin/cake server         # http://localhost:8765
+```
 
-## Visuals
+`composer run-schema` is for a fresh database only. To update an existing database, run
+`bin/cake migrations migrate` instead.
 
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Default accounts
 
-## Installation
+The `DefaultUsersSeed` creates an admin and two learner accounts with known passwords (see
+`config/Seeds/DefaultUsersSeed.php`). **Change these passwords, or delete the accounts, before going live.**
 
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Configuration
 
-## Usage
+Settings come from environment variables (or `config/app_local.php`). The main ones:
 
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+| Variable | Purpose |
+|---|---|
+| `SECURITY_SALT` | Secret key for the app. Must be long, random and kept private. |
+| `DATABASE_URL` | e.g. `mysql://user:pass@host/piggy_bank_project?encoding=utf8mb4` |
+| `APP_FULL_BASE_URL` | Public URL of the site, used in email links |
+| `DEBUG` | `false` in production |
+| `EMAIL_TRANSPORT_DEFAULT_URL` | SMTP server for outgoing email |
+| `EMAIL_DEFAULT_FROM` | Sender address for emails |
+| `ENQUIRY_MAIL_TO` | Where contact-form enquiries are sent |
 
-## Support
+### Notification emails
 
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Queued notification emails are sent while people use the site. To also send them when the site is idle, run this
+every minute (e.g. with cron):
 
-## Roadmap
+```sh
+php bin/cake.php send_notification_emails
+```
 
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+See `docs/notifications.md` for details.
 
-## Contributing
+## Development
 
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-
-Show your appreciation to those who have contributed to the project.
-
-## License
-
-For open source projects, say how it is licensed.
-
-## Project status
-
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
-
----
-
-## Notes for developers
-
-Code should be reusable wherever possible. If near-identical functionality is used in multiple places, just with some minor changes, then a reusable function should be created that can take parameters to match each use case, instead of creating separate functions.
+- Branches: work on feature branches → merge into `dev` → merge `dev` into `prod` to release. `prod` is what's deployed.
+- Tests: `composer test` (uses `DATABASE_TEST_URL`, never point it at the real database)
+- Code style: `composer cs-check` / `composer cs-fix`
+- Database changes: add a migration in `config/Migrations/` and run `bin/cake migrations migrate`
