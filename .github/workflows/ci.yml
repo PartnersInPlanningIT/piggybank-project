@@ -97,15 +97,24 @@ jobs:
 
       - name: Start MySQL 8
         run: |
+          # A CA and a server certificate issued for the hostname the app connects to, as Aiven provides.
+          mkdir certs && cd certs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Test CA" -keyout ca-key.pem -out ca.pem
+          openssl req -newkey rsa:2048 -nodes -subj "/CN=mysql" -keyout server-key.pem -out server.csr
+          printf 'subjectAltName=DNS:mysql\n' > san.ext
+          openssl x509 -req -in server.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -days 2 \
+            -extfile san.ext -out server-cert.pem
+          chmod 644 *.pem && cd ..
           docker network create net
           docker run -d --name mysql --network net \
-            -e MYSQL_ROOT_PASSWORD=rootpw \
-            mysql:8.0 --sql-require-primary-key=ON --require-secure-transport=ON
+            -e MYSQL_ROOT_PASSWORD=rootpw -v "$PWD/certs:/certs:ro" \
+            mysql:8.0 --sql-require-primary-key=ON --require-secure-transport=ON \
+            --ssl-ca=/certs/ca.pem --ssl-cert=/certs/server-cert.pem --ssl-key=/certs/server-key.pem
           for i in $(seq 60); do docker exec mysql mysqladmin ping -uroot -prootpw --silent && break; sleep 2; done
           sleep 5
           docker exec mysql mysql -uroot -prootpw -e \
             "CREATE USER 'avnadmin'@'%' IDENTIFIED BY 'apppw'; GRANT ALL ON *.* TO 'avnadmin'@'%';"
-          docker exec mysql cat /var/lib/mysql/ca.pem > ca.pem
+          cp certs/ca.pem ca.pem
 
       - name: Build image
         run: docker build -t piggybank .
