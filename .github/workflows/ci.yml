@@ -20,7 +20,6 @@ jobs:
         env:
           MARIADB_ROOT_PASSWORD: root
           MARIADB_DATABASE: test_db
-          MARIADB_EXTRA_FLAGS: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
         ports:
           - 3306:3306
         options: >-
@@ -43,6 +42,9 @@ jobs:
           coverage: none
 
       - uses: ramsey/composer-install@v3
+
+      - name: Match the schema's collation
+        run: mysql -h127.0.0.1 -uroot -proot -e "ALTER DATABASE test_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 
       - name: Run PHPUnit
         run: vendor/bin/phpunit
