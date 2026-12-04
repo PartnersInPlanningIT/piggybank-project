@@ -20,6 +20,7 @@ jobs:
         env:
           MARIADB_ROOT_PASSWORD: root
           MARIADB_DATABASE: test_db
+          MARIADB_EXTRA_FLAGS: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
         ports:
           - 3306:3306
         options: >-
@@ -36,7 +37,8 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          # Dev dependencies in composer.lock (PHPUnit 13) need PHP 8.4; the app itself runs on 8.3.
+          php-version: '8.4'
           extensions: mbstring, intl, pdo_mysql, gd, zip
           coverage: none
 

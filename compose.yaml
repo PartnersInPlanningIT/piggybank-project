@@ -20,6 +20,9 @@ services:
 
   db:
     image: mariadb:11.4
+    # Match the schema's collation; MariaDB 11.4 defaults to utf8mb4_uca1400_ai_ci,
+    # which breaks queries that compare against the schema's utf8mb4_unicode_ci columns.
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     environment:
       MARIADB_DATABASE: piggy_bank_project
       MARIADB_USER: piggybank
