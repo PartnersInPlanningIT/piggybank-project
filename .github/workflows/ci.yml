@@ -2,80 +2,98 @@ name: CI
 
 on:
   push:
-    branches:
-      - '5.x'
-      - '5.next'
-      - '6.x'
+    branches: [dev, prod]
   pull_request:
-    branches:
-      - '*'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  testsuite:
+  tests:
+    name: PHPUnit
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - php-version: '8.2'
-            dependencies: 'lowest'
-          - php-version: '8.5'
-            dependencies: 'highest'
-          - php-version: '8.5'
-            dependencies: 'highest'
+
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: test_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      SECURITY_SALT: ci-only-salt-0123456789abcdef0123456789abcdef
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/piggy_bank_project?encoding=utf8mb4
+      DATABASE_TEST_URL: mysql://root:root@127.0.0.1:3306/test_db?encoding=utf8mb4
 
     steps:
-    - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: ${{ matrix.php-version }}
-        extensions: mbstring, intl, pdo_sqlite
-        ini-values: zend.assertions=1
-        coverage: none
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_mysql, gd, zip
+          coverage: none
 
-    - name: Composer install
-      uses: ramsey/composer-install@v3
-      with:
-        dependency-versions: ${{ matrix.dependencies }}
-        composer-options: ${{ matrix.composer-options }}
+      - uses: ramsey/composer-install@v3
 
-    - name: Composer post install
-      run: composer run-script post-install-cmd --no-interaction
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit
 
-    - name: Run PHPUnit
-      run: vendor/bin/phpunit
-      env:
-        DATABASE_TEST_URL: sqlite://./testdb.sqlite
-
-  coding-standard:
-    name: Coding Standard & Static Analysis
+  docker:
+    name: Docker build and smoke test
     runs-on: ubuntu-24.04
 
     steps:
-    - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: '8.2'
-        extensions: mbstring, intl
-        coverage: none
-        tools: cs2pr, phpstan:1.12
+      - name: Create .env.compose
+        run: |
+          {
+            echo "DB_PASSWORD=$(openssl rand -hex 24)"
+            echo "DB_ROOT_PASSWORD=$(openssl rand -hex 24)"
+            echo "SECURITY_SALT=$(openssl rand -hex 32)"
+          } > .env.compose
 
-    - name: Composer install
-      uses: ramsey/composer-install@v3
+      - name: Build and start
+        run: docker compose --env-file .env.compose up -d --build --wait
 
-    - name: Run PHP CodeSniffer
-      run: vendor/bin/phpcs --report=checkstyle | cs2pr
+      - name: Set up database (same steps as README)
+        run: |
+          dc="docker compose --env-file .env.compose"
+          $dc exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"' < config/schema/piggy_bank_project.sql
+          $dc exec -T app php bin/cake.php migrations migrate
+          $dc exec -T app php bin/cake.php seeds run ContentBlocksSeed
+          $dc exec -T app php bin/cake.php seeds run DefaultUsersSeed
+          $dc exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" piggy_bank_project' < config/schema/sample-data.sql
 
-    - name: Run phpstan
-      if: always()
-      run: phpstan
-      env:
-        SECURITY_SALT: f76f1c8475585c46c6acd3ddcb8f5e0f15de524637bb4080a08c4afe7cfc9144
+      - name: Check pages load
+        run: |
+          fail=0
+          check() {
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://127.0.0.1:8081$1")
+            echo "$code $1"
+            case "$code" in
+              2??|302) ;;
+              *) fail=1; head -c 3000 /tmp/page.html; echo ;;
+            esac
+          }
+          for path in / /about-us /privacy-policy /terms-and-conditions /courses /contact \
+                      /recommendation-quiz /auth/login /auth/register /auth/forget-password \
+                      /dashboard /my-courses /admin; do
+            check "$path"
+          done
+          # The 404 page should be a 404, not a server error
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/no-such-page-404)" = 404 ] || fail=1
+          exit $fail
+
+      - name: Show logs
+        if: always()
+        run: |
+          docker compose --env-file .env.compose logs app | tail -100
+          docker compose --env-file .env.compose exec -T app sh -c 'tail -n 200 logs/*.log' || true
