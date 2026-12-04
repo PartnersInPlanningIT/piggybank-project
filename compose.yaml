@@ -11,6 +11,8 @@ services:
       EMAIL_TRANSPORT_DEFAULT_URL: ${EMAIL_TRANSPORT_DEFAULT_URL:?Set EMAIL_TRANSPORT_DEFAULT_URL in .env.compose}
       EMAIL_DEFAULT_FROM: ${EMAIL_DEFAULT_FROM:?Set EMAIL_DEFAULT_FROM in .env.compose}
       ENQUIRY_MAIL_TO: ${ENQUIRY_MAIL_TO:?Set ENQUIRY_MAIL_TO in .env.compose}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
     volumes:
       - app_uploads:/var/www/html/webroot/uploads
     depends_on:
