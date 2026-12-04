@@ -440,7 +440,9 @@ return [
      * To use database sessions, load the SQL file located at config/schema/sessions.sql
      */
     'Session' => [
-        'defaults' => 'php',
+        // Stored in the database so logins survive container restarts on hosts with
+        // temporary disks (e.g. Render Free). Table created by the CreateSessions migration.
+        'defaults' => 'database',
     ],
 
     /**

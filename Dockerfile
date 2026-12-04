@@ -38,4 +38,6 @@ ENV PORT=10000 \
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "if [ -n \"$AIVEN_CA_CERT_B64\" ]; then printf '%s' \"$AIVEN_CA_CERT_B64\" | base64 -d > /tmp/aiven-ca.pem || exit 1; chmod 644 /tmp/aiven-ca.pem; fi; mkdir -p webroot/uploads/content-blocks webroot/uploads/avatars && chown www-data:www-data webroot/uploads webroot/uploads/content-blocks webroot/uploads/avatars && exec apache2-foreground"]
+# On start: write the optional database CA certificate, prepare the database (fresh install or
+# pending migrations, see scripts/PrepareDatabase.php), then start Apache.
+CMD ["sh", "-c", "if [ -n \"$AIVEN_CA_CERT_B64\" ]; then printf '%s' \"$AIVEN_CA_CERT_B64\" | base64 -d > /tmp/aiven-ca.pem || exit 1; chmod 644 /tmp/aiven-ca.pem; fi; php scripts/PrepareDatabase.php || exit 1; chown -R www-data:www-data tmp logs; mkdir -p webroot/uploads/content-blocks webroot/uploads/avatars && chown www-data:www-data webroot/uploads webroot/uploads/content-blocks webroot/uploads/avatars && exec apache2-foreground"]

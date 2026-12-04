@@ -53,8 +53,8 @@ jobs:
       - name: Run PHPUnit
         run: vendor/bin/phpunit
 
-  docker:
-    name: Docker build and smoke test
+  compose:
+    name: Docker Compose (local setup)
     runs-on: ubuntu-24.04
 
     steps:
@@ -70,42 +70,97 @@ jobs:
             echo "EMAIL_TRANSPORT_DEFAULT_URL=smtp://localhost:25"
             echo "EMAIL_DEFAULT_FROM=ci@example.com"
             echo "ENQUIRY_MAIL_TO=ci@example.com"
+            echo "INITIAL_ADMIN_EMAIL=admin@example.com"
+            echo "INITIAL_ADMIN_PASSWORD=$(openssl rand -hex 16)"
           } > .env.compose
 
-      - name: Build and start
-        run: docker compose --env-file .env.compose up -d --build --wait
-
-      - name: Set up database (same steps as README)
+      - name: Build and start (sets up the database automatically)
         run: |
-          dc="docker compose --env-file .env.compose"
-          $dc exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"' < config/schema/piggy_bank_project.sql
-          $dc exec -T app php bin/cake.php migrations migrate
-          $dc exec -T app php bin/cake.php seeds run ContentBlocksSeed
-          $dc exec -T app php bin/cake.php seeds run DefaultUsersSeed
-          $dc exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" piggy_bank_project' < config/schema/sample-data.sql
+          docker compose --env-file .env.compose up -d --build
+          for i in $(seq 60); do curl -sf -o /dev/null http://localhost:8081/auth/login && break; sleep 2; done
 
       - name: Check pages load
+        run: .github/scripts/check-pages.sh http://localhost:8081
+
+      - name: Show logs
+        if: always()
+        run: docker compose --env-file .env.compose logs app | tail -150
+
+  render:
+    name: Render + Aiven simulation
+    runs-on: ubuntu-24.04
+    # Mimics production: MySQL 8 with Aiven's primary-key requirement, TLS with a CA certificate,
+    # and the app container preparing the database itself (no shell or manual steps, as on Render Free).
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start MySQL 8
         run: |
-          fail=0
-          check() {
-            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://localhost:8081$1")
-            echo "$code $1"
-            case "$code" in
-              2??|302) ;;
-              *) fail=1; head -c 3000 /tmp/page.html; echo ;;
-            esac
-          }
-          for path in / /about-us /privacy-policy /terms-and-conditions /courses /contact \
-                      /recommendation-quiz /auth/login /auth/register /auth/forget-password \
-                      /dashboard /my-courses /admin; do
-            check "$path"
-          done
-          # The 404 page should be a 404, not a server error
-          [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/no-such-page-404)" = 404 ] || fail=1
-          exit $fail
+          # A CA and a server certificate issued for the hostname the app connects to, as Aiven provides.
+          mkdir certs && cd certs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Test CA" -keyout ca-key.pem -out ca.pem
+          openssl req -newkey rsa:2048 -nodes -subj "/CN=mysql" -keyout server-key.pem -out server.csr
+          printf 'subjectAltName=DNS:mysql\n' > san.ext
+          openssl x509 -req -in server.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -days 2 \
+            -extfile san.ext -out server-cert.pem
+          chmod 644 *.pem && cd ..
+          docker network create net
+          docker run -d --name mysql --network net \
+            -e MYSQL_ROOT_PASSWORD=rootpw -v "$PWD/certs:/certs:ro" \
+            mysql:8.0 --sql-require-primary-key=ON --require-secure-transport=ON \
+            --ssl-ca=/certs/ca.pem --ssl-cert=/certs/server-cert.pem --ssl-key=/certs/server-key.pem
+          for i in $(seq 60); do docker exec mysql mysqladmin ping -uroot -prootpw --silent && break; sleep 2; done
+          sleep 5
+          docker exec mysql mysql -uroot -prootpw -e \
+            "CREATE USER 'avnadmin'@'%' IDENTIFIED BY 'apppw'; GRANT ALL ON *.* TO 'avnadmin'@'%';"
+          cp certs/ca.pem ca.pem
+
+      - name: Build image
+        run: docker build -t piggybank .
+
+      - name: Start app (first start installs the database)
+        run: |
+          cat > app.env <<ENV
+          DEBUG=false
+          SECURITY_SALT=$(openssl rand -hex 32)
+          APP_FULL_BASE_URL=http://localhost:10000
+          AIVEN_CA_CERT_B64=$(base64 -w0 ca.pem)
+          DATABASE_URL=mysql://avnadmin:apppw@mysql:3306/piggy_bank_project?encoding=utf8mb4&ssl_ca=/tmp/aiven-ca.pem
+          EMAIL_TRANSPORT_DEFAULT_URL=smtp://localhost:25
+          EMAIL_DEFAULT_FROM=ci@example.com
+          ENQUIRY_MAIL_TO=ci@example.com
+          INITIAL_ADMIN_EMAIL=admin@example.com
+          INITIAL_ADMIN_PASSWORD=$(openssl rand -hex 16)
+          ENV
+          docker run -d --name app --network net -p 10000:10000 --env-file app.env piggybank
+          for i in $(seq 60); do curl -sf -o /dev/null http://localhost:10000/auth/login && break; sleep 2; done
+          docker logs app 2>&1 | grep prepare-database
+
+      - name: Check pages load
+        run: .github/scripts/check-pages.sh http://localhost:10000
+
+      - name: Check database contents
+        run: |
+          q() { docker exec mysql mysql -uroot -prootpw -N -e "$1" piggy_bank_project; }
+          set -x
+          [ "$(q "SELECT COUNT(*) FROM courses WHERE status='published'")" -gt 0 ]
+          [ "$(q "SELECT COUNT(*) FROM users WHERE email='admin@gmail.com'")" = 0 ]
+          [ "$(q "SELECT COUNT(*) FROM users WHERE email='admin@example.com' AND role='admin'")" = 1 ]
+          [ "$(q "SELECT COUNT(*) FROM enrolments")" = 0 ]
+          [ "$(q "SELECT COUNT(*) FROM content_blocks WHERE slug='header-logo'")" = 1 ]
+          [ "$(q "SELECT COUNT(*) FROM sessions")" -gt 0 ]
+
+      - name: Restart app (later starts only apply migrations)
+        run: |
+          docker restart app
+          for i in $(seq 60); do curl -sf -o /dev/null http://localhost:10000/auth/login && break; sleep 2; done
+          docker logs app 2>&1 | grep prepare-database
+          docker logs app 2>&1 | grep -q "Existing database found"
+          .github/scripts/check-pages.sh http://localhost:10000
 
       - name: Show logs
         if: always()
         run: |
-          docker compose --env-file .env.compose logs app | tail -100
-          docker compose --env-file .env.compose exec -T app sh -c 'tail -n 200 logs/*.log' || true
+          docker logs app 2>&1 | tail -150
+          docker exec app sh -c 'tail -n 100 logs/*.log' || true
