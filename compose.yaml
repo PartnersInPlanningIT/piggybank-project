@@ -5,9 +5,12 @@ services:
       - "127.0.0.1:8081:10000"
     environment:
       DEBUG: "false"
-      APP_FULL_BASE_URL: "http://localhost:8081"
+      APP_FULL_BASE_URL: ${APP_FULL_BASE_URL:-http://localhost:8081}
       SECURITY_SALT: ${SECURITY_SALT:?Set SECURITY_SALT in .env.compose}
       DATABASE_URL: mysql://piggybank:${DB_PASSWORD:?Set DB_PASSWORD in .env.compose}@db/piggy_bank_project?encoding=utf8mb4
+      EMAIL_TRANSPORT_DEFAULT_URL: ${EMAIL_TRANSPORT_DEFAULT_URL:?Set EMAIL_TRANSPORT_DEFAULT_URL in .env.compose}
+      EMAIL_DEFAULT_FROM: ${EMAIL_DEFAULT_FROM:?Set EMAIL_DEFAULT_FROM in .env.compose}
+      ENQUIRY_MAIL_TO: ${ENQUIRY_MAIL_TO:?Set ENQUIRY_MAIL_TO in .env.compose}
     volumes:
       - app_uploads:/var/www/html/webroot/uploads
     depends_on:
@@ -17,6 +20,9 @@ services:
 
   db:
     image: mariadb:11.4
+    # Match the schema's collation; MariaDB 11.4 defaults to utf8mb4_uca1400_ai_ci,
+    # which breaks queries that compare against the schema's utf8mb4_unicode_ci columns.
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     environment:
       MARIADB_DATABASE: piggy_bank_project
       MARIADB_USER: piggybank
