@@ -58,6 +58,10 @@ jobs:
             echo "DB_PASSWORD=$(openssl rand -hex 24)"
             echo "DB_ROOT_PASSWORD=$(openssl rand -hex 24)"
             echo "SECURITY_SALT=$(openssl rand -hex 32)"
+            echo "APP_FULL_BASE_URL=http://localhost:8081"
+            echo "EMAIL_TRANSPORT_DEFAULT_URL=smtp://localhost:25"
+            echo "EMAIL_DEFAULT_FROM=ci@example.com"
+            echo "ENQUIRY_MAIL_TO=ci@example.com"
           } > .env.compose
 
       - name: Build and start
@@ -76,7 +80,7 @@ jobs:
         run: |
           fail=0
           check() {
-            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://127.0.0.1:8081$1")
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://localhost:8081$1")
             echo "$code $1"
             case "$code" in
               2??|302) ;;
@@ -89,7 +93,7 @@ jobs:
             check "$path"
           done
           # The 404 page should be a 404, not a server error
-          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/no-such-page-404)" = 404 ] || fail=1
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/no-such-page-404)" = 404 ] || fail=1
           exit $fail
 
       - name: Show logs

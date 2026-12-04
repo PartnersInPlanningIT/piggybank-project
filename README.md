@@ -69,7 +69,9 @@ Requires Docker with Compose.
    cp .env.compose.example .env.compose
    ```
 
-   Use long random alphanumeric values, e.g. `openssl rand -hex 32`.
+   Use long random alphanumeric values for the passwords and salt, e.g. `openssl rand -hex 32`.
+   `APP_FULL_BASE_URL` must be the exact address people will use (e.g. `https://learn.example.org`):
+   requests for any other hostname are rejected with "400 Bad Request".
 
 2. Build and start the app and database:
 
@@ -95,7 +97,7 @@ Requires Docker with Compose.
 4. Open http://localhost:8081.
 
 The app listens only on `127.0.0.1:8081`. To serve it publicly, put a reverse proxy (e.g. Caddy or nginx) with
-HTTPS in front of it and set `APP_FULL_BASE_URL` in `compose.yaml` to the public URL.
+HTTPS in front of it. The proxy must pass the original `Host` header through.
 
 Uploaded files and the database are kept in the Docker volumes `app_uploads` and `mariadb_data`. Back these up.
 
@@ -128,11 +130,18 @@ Settings come from environment variables (or `config/app_local.php`). The main o
 |---|---|
 | `SECURITY_SALT` | Secret key for the app. Must be long, random and kept private. |
 | `DATABASE_URL` | e.g. `mysql://user:pass@host/piggy_bank_project?encoding=utf8mb4` |
-| `APP_FULL_BASE_URL` | Public URL of the site, used in email links |
+| `APP_FULL_BASE_URL` | Public URL of the site. Required when `DEBUG` is off: requests for other hostnames are rejected. Also used in email links. |
 | `DEBUG` | `false` in production |
 | `EMAIL_TRANSPORT_DEFAULT_URL` | SMTP server for outgoing email |
 | `EMAIL_DEFAULT_FROM` | Sender address for emails |
 | `ENQUIRY_MAIL_TO` | Where contact-form enquiries are sent |
+
+If `EMAIL_DEFAULT_FROM` / `ENQUIRY_MAIL_TO` are not set, they fall back to the original developers' address
+(`admin@u26s1151.iedev.org`), so always set them.
+
+For a managed MySQL database that needs a CA certificate (e.g. Aiven), set `AIVEN_CA_CERT_B64` to the
+base64-encoded certificate; the container writes it to `/tmp/aiven-ca.pem`. Then add
+`&ssl_ca=/tmp/aiven-ca.pem` to `DATABASE_URL`.
 
 ### Notification emails
 
@@ -141,6 +150,9 @@ every minute (e.g. with cron):
 
 ```sh
 php bin/cake.php send_notification_emails
+
+# With Docker, from the project folder on the host:
+docker compose --env-file .env.compose exec -T app php bin/cake.php send_notification_emails
 ```
 
 See `docs/notifications.md` for details.
